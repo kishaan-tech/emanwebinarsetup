@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" role="img" aria-label="Placeholder: Emanuel Ruiz photo">
+  <rect width="600" height="700" fill="#EDEAE3"/>
+  <circle cx="300" cy="270" r="110" fill="#F97316" fill-opacity="0.18"/>
+  <path d="M300 300c60 0 100-46 100-104S360 92 300 92s-100 46-100 104 40 104 100 104zm0 40c-96 0-176 54-196 132h392c-20-78-100-132-196-132z" fill="#F97316" fill-opacity="0.30"/>
+  <text x="300" y="600" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#16150F">PLACEHOLDER</text>
+  <text x="300" y="636" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" fill="#56544C">Emanuel Ruiz photo</text>
+</svg>

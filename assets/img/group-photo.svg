@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Placeholder: group or student photo">
+  <rect width="960" height="540" fill="#EDEAE3"/>
+  <g fill="#F97316" fill-opacity="0.22">
+    <circle cx="300" cy="230" r="70"/><rect x="230" y="315" width="140" height="150" rx="50"/>
+    <circle cx="480" cy="205" r="80"/><rect x="400" y="300" width="160" height="170" rx="56"/>
+    <circle cx="660" cy="230" r="70"/><rect x="590" y="315" width="140" height="150" rx="50"/>
+  </g>
+  <text x="480" y="500" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#16150F">PLACEHOLDER: group / student photo</text>
+</svg>

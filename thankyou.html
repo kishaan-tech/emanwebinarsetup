@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>You're registered · The Brand Operator</title>
+  <meta name="robots" content="noindex" />
+
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,700,800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="site-header">
+    <div class="container">
+      <a class="wordmark" href="index.html" aria-label="The Brand Operator home">
+        <img src="assets/img/logo.svg" alt="" width="26" height="26" />
+        <span data-cfg="brandName">THE BRAND OPERATOR</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- =================================================================== -->
+    <!-- CONFIRMATION HERO                                                   -->
+    <!-- =================================================================== -->
+    <section class="hero" aria-labelledby="ty-title">
+      <div class="container center">
+        <div class="success-mark reveal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+
+        <!-- PLACEHOLDER START: confirmation headline + subhead -->
+        <h1 id="ty-title" class="reveal">
+          You're registered<span data-firstname-wrap>, <span data-firstname>there</span></span>.
+        </h1>
+        <p class="subhead reveal">
+          Your seat is saved for the live training on
+          <strong data-cfg="webinarDateLabel">August 6, 2026</strong> at
+          <strong data-cfg="webinarTimeLabel">6:00 PM</strong>
+          <span data-cfg="timezoneLabel">PT</span>.
+        </p>
+        <!-- PLACEHOLDER END -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- EVENT DETAILS + ADD TO CALENDAR                                     -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="details-title" style="padding-top:0">
+      <div class="container">
+        <div class="card reveal">
+          <h2 id="details-title" style="margin-bottom:var(--sp-3)">Event details</h2>
+          <div class="ty-details">
+            <div class="ty-detail-row">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+              <span><strong data-cfg="webinarDateLabel">August 6, 2026</strong></span>
+            </div>
+            <div class="ty-detail-row">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span><strong data-cfg="webinarTimeLabel">6:00 PM</strong> <span data-cfg="timezoneLabel">PT</span></span>
+            </div>
+            <div class="ty-detail-row">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 1 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span data-cfg="eventLocation">Online</span>
+            </div>
+          </div>
+
+          <div class="cal-buttons">
+            <a class="btn" data-gcal href="#" rel="noopener"><!-- PLACEHOLDER -->Add to Google Calendar</a>
+            <a class="btn btn--ghost" data-ics href="#"><!-- PLACEHOLDER -->Download .ics</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- DO THESE 3 THINGS NOW                                               -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="steps-title">
+      <div class="container">
+        <div class="card reveal">
+          <h2 id="steps-title" style="margin-bottom:var(--sp-4)">Do these 3 things now</h2>
+
+          <!-- PLACEHOLDER START: next steps -->
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num" aria-hidden="true"></span>
+              <span>
+                <span class="line" style="font-weight:700">Check your inbox for the confirmation and join link.</span>
+                <span class="sub ink-soft" style="display:block; font-size:15px">If it is not there in a few minutes, check spam and add us to your contacts.</span>
+              </span>
+            </li>
+            <li class="step-item">
+              <span class="step-num" aria-hidden="true"></span>
+              <span>
+                <span class="line" style="font-weight:700">Add the training to your calendar.</span>
+                <span class="sub ink-soft" style="display:block; font-size:15px">Use the buttons above so you get a reminder before it starts.</span>
+              </span>
+            </li>
+            <li class="step-item">
+              <span class="step-num" aria-hidden="true"></span>
+              <span>
+                <span class="line" style="font-weight:700">Join the reminder group so you do not miss it.</span>
+                <span class="sub ink-soft" style="display:block; font-size:15px; margin-bottom:12px">We send the go-live link there when the room opens.</span>
+                <a class="btn btn--ghost" data-reminder-link href="#" rel="noopener"><!-- PLACEHOLDER -->Join the reminder group</a>
+              </span>
+            </li>
+          </ol>
+          <!-- PLACEHOLDER END -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- WHILE YOU WAIT (soft next step)                                     -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="wait-title" style="padding-top:0">
+      <div class="container">
+        <div class="card reveal">
+          <div class="two-col media-right">
+            <div class="media">
+              <div class="media-frame">
+                <img src="assets/img/eman-video.svg" alt="Placeholder for a short video from Emanuel Ruiz" />
+              </div>
+            </div>
+            <div>
+              <div class="pill" style="margin-bottom:var(--sp-2)">While you wait</div>
+              <!-- PLACEHOLDER START: while-you-wait copy -->
+              <h2 id="wait-title">A short note from Eman before we meet live</h2>
+              <p class="ink-soft">
+                Watch this quick video for what to bring and how to get the most out of the training.
+                No preparation required. Just come ready to take notes.
+              </p>
+              <!-- PLACEHOLDER END -->
+              <a class="btn" data-watch-link href="#" rel="noopener" style="margin-top:var(--sp-1)"><!-- PLACEHOLDER -->Watch the video</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER (same disclaimers as landing) -->
+  <footer class="site-footer">
+    <div class="container">
+      <!-- PLACEHOLDER START: footer disclaimers -->
+      <p class="disclaimer">
+        This site is not part of, or endorsed by, Facebook, Instagram, or Meta Platforms, Inc.
+        FACEBOOK and INSTAGRAM are trademarks of Meta Platforms, Inc.
+      </p>
+      <p class="disclaimer">
+        Earnings and results disclaimer: this training is educational. We do not guarantee any income
+        or specific outcome. Any figures or student results mentioned are illustrative and are not
+        typical. Building an Amazon business takes work, time, and capital, and involves risk,
+        including the risk of loss. Your results depend on your own effort, decisions, and market
+        conditions.
+      </p>
+      <!-- PLACEHOLDER END -->
+      <p>
+        <small>&copy; <span data-cfg="year">2026</span> Eman LA / The Brand Operator. All rights reserved.</small>
+      </p>
+      <div class="footer-links">
+        <a href="#" data-cfg-href="privacyUrl"><!-- PLACEHOLDER -->Privacy Policy</a>
+        <a href="#" data-cfg-href="termsUrl"><!-- PLACEHOLDER -->Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
