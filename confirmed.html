@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your spot is confirmed &middot; The Brand Operator</title>
+  <meta name="robots" content="noindex" />
+
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,700,800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <!-- Page-level confetti burst. JS fills this on load; empty and invisible
+       with JS off or under reduced motion, so it can never block the page. -->
+  <div class="celebrate-layer" data-celebrate aria-hidden="true"></div>
+
+  <!-- TOP BAR -->
+  <header class="site-header">
+    <div class="container">
+      <a class="wordmark" href="index.html" aria-label="The Brand Operator home">
+        <img src="assets/img/logo.svg" alt="" width="26" height="26" />
+        <span data-cfg="brandName">THE BRAND OPERATOR</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- =================================================================== -->
+    <!-- PROGRESS BAR — complete.                                            -->
+    <!-- Deliberately NOT data-progress: this page is the end of the flow, so -->
+    <!-- the bar is a finished 100% in the markup itself and needs no JS.     -->
+    <!-- =================================================================== -->
+    <div class="progress-band">
+      <div class="container">
+        <div class="progress-head">
+          <span class="progress-step" data-cfg="progressDoneLabel">You're all set</span>
+          <span class="progress-pct" aria-hidden="true">100% complete</span>
+        </div>
+        <div class="progress-track"
+             role="progressbar"
+             aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"
+             aria-label="Registration progress">
+          <div class="progress-fill is-complete"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- HERO — confirmation                                                 -->
+    <!-- =================================================================== -->
+    <section class="hero" aria-labelledby="confirmed-title">
+      <div class="container" style="text-align:center">
+        <span class="pill">
+          <span class="dot" aria-hidden="true"></span>
+          <!-- PLACEHOLDER -->Seat confirmed
+        </span>
+
+        <!-- PLACEHOLDER START: confirmation headline + subhead -->
+        <h1 id="confirmed-title">Congrats, your spot has been confirmed!</h1>
+        <p class="subhead">
+          You are on the list for the live training. Add it to your calendar now, then read the
+          questions below so you know exactly what you are walking into.
+        </p>
+        <!-- PLACEHOLDER END -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- EVENT DETAILS + CALENDAR                                            -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="details-title" style="padding-top:0">
+      <div class="container">
+        <div class="card reveal">
+          <h2 id="details-title" style="margin-bottom:var(--sp-3)">Event details</h2>
+          <div class="ty-details">
+            <div class="ty-detail-row">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+              <span><strong data-cfg="webinarDateLabel">August 6, 2026</strong></span>
+            </div>
+            <div class="ty-detail-row">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span><strong data-cfg="webinarTimeLabel">6:00 PM</strong> <span data-cfg="timezoneLabel">PT</span></span>
+            </div>
+            <div class="ty-detail-row">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 1 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span data-cfg="eventLocation">Online</span>
+            </div>
+          </div>
+
+          <div class="cal-buttons">
+            <a class="btn btn--fx" data-gcal href="#" rel="noopener"><span class="btn-label"><!-- PLACEHOLDER -->Add to Google Calendar</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn--ghost" data-ics href="#"><!-- PLACEHOLDER -->Download .ics</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TESTIMONIALS                                                        -->
+    <!-- >>> REPLACE EVERY QUOTE BELOW WITH A REAL, VERIFIABLE TESTIMONIAL.  -->
+    <!-- These are structural placeholders. Publishing invented testimonials  -->
+    <!-- on a paid-ads funnel is an FTC endorsement-rule problem. Keep proof  -->
+    <!-- of each one on file, and keep the results disclaimer in the footer.  -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="proof-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <!-- PLACEHOLDER START: testimonials heading -->
+          <h2 id="proof-title">What operators say after the training</h2>
+          <p>A few notes from people who sat through a previous session.</p>
+          <!-- PLACEHOLDER END -->
+        </div>
+
+        <!-- PLACEHOLDER START: testimonials -->
+        <div class="quote-grid">
+          <figure class="card quote-card reveal">
+            <span class="stars" data-stars aria-hidden="true"></span>
+            <blockquote>
+              <p>I had been reading about private label for months and still could not tell a good
+              product from a bad one. The sourcing section gave me a checklist I actually use before
+              I spend anything.</p>
+            </blockquote>
+            <figcaption>
+              <span class="quote-name">First Last</span>
+              <span class="quote-role">Operator, category and stage</span>
+            </figcaption>
+          </figure>
+
+          <figure class="card quote-card reveal">
+            <span class="stars" data-stars aria-hidden="true"></span>
+            <blockquote>
+              <p>The part on capital was the most useful hour I have spent on this. I walked in
+              planning to order far more units than my cashflow could carry.</p>
+            </blockquote>
+            <figcaption>
+              <span class="quote-name">First Last</span>
+              <span class="quote-role">Operator, category and stage</span>
+            </figcaption>
+          </figure>
+
+          <figure class="card quote-card reveal">
+            <span class="stars" data-stars aria-hidden="true"></span>
+            <blockquote>
+              <p>Straight answers about margin and returns. Nobody had explained to me how much of a
+              listing's price gets eaten before it reaches you.</p>
+            </blockquote>
+            <figcaption>
+              <span class="quote-name">First Last</span>
+              <span class="quote-role">Operator, category and stage</span>
+            </figcaption>
+          </figure>
+
+          <figure class="card quote-card reveal">
+            <span class="stars" data-stars aria-hidden="true"></span>
+            <blockquote>
+              <p>I came in sceptical because most of these end in a pitch. This one gave me enough to
+              act on whether or not I ever bought anything.</p>
+            </blockquote>
+            <figcaption>
+              <span class="quote-name">First Last</span>
+              <span class="quote-role">Operator, category and stage</span>
+            </figcaption>
+          </figure>
+        </div>
+        <!-- PLACEHOLDER END -->
+
+        <div class="social-proof" style="justify-content:center;margin-top:var(--sp-4)">
+          <span class="avatars" data-avatars aria-hidden="true"></span>
+          <span class="proof-label">Trusted by <strong data-cfg="socialProofCount">50+</strong> <span data-cfg="socialProofLabel">operators</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FAQ — objection handling                                            -->
+    <!-- Native <details>/<summary>: opens and closes with no JS at all.     -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <!-- PLACEHOLDER START: FAQ heading -->
+          <h2 id="faq-title">Before you show up</h2>
+          <p>The questions people ask most often between registering and attending.</p>
+          <!-- PLACEHOLDER END -->
+        </div>
+
+        <!-- PLACEHOLDER START: FAQ items -->
+        <div class="faq reveal">
+          <details class="faq-item">
+            <summary>How long is the training, and do I need to stay for all of it?</summary>
+            <div class="faq-body">
+              <p>Plan for about <span data-cfg="eventDurationMinutes">90</span> minutes. The parts
+              that matter most are in the back half, so treat the whole block as booked. Come with
+              something to write on.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is it actually free, or is this a paid workshop in disguise?</summary>
+            <div class="faq-body">
+              <p>It is free to attend. There is an offer at the end for people who want to keep
+              working with us, and you are under no obligation to take it. The training stands on its
+              own if you never spend a dollar.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>I am a complete beginner. Will any of this land?</summary>
+            <div class="faq-body">
+              <p>Yes. It starts from how the business actually works rather than assuming you already
+              sell. If you have never listed a product, you are the person this was built for.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>I tried Amazon before and it did not work. Why would this be different?</summary>
+            <div class="faq-body">
+              <p>Most first attempts fail on product selection and capital planning, not effort. Both
+              get direct attention here, including the specific decisions that quietly sink a launch
+              before it ships.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How much money do I need to start?</summary>
+            <div class="faq-body">
+              <p>We cover how to size a first order against what you can afford to lose, and how to
+              tell when you do not have enough runway yet. If the honest answer for you is "not yet,"
+              you will leave knowing that, which is worth more than a number we made up.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Will there be a replay if I cannot make it live?</summary>
+            <div class="faq-body">
+              <p>Attend live if you can. Questions get answered in the room, and that is most of the
+              value. <!-- PLACEHOLDER: state your real replay policy here. --></p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What do I need ready before it starts?</summary>
+            <div class="faq-body">
+              <p>A quiet hour, a notepad, and the join link from your email. Nothing else. You do not
+              need an Amazon account or a product idea to follow along.</p>
+            </div>
+          </details>
+        </div>
+        <!-- PLACEHOLDER END -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- CLOSING NOTE                                                        -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="closing-title">
+      <div class="container">
+        <div class="card accent-block reveal" style="text-align:center">
+          <!-- PLACEHOLDER START: closing note -->
+          <h2 id="closing-title">One thing before you go</h2>
+          <p>
+            Put the session in your calendar now while it is in front of you. The people who get the
+            most out of this are the ones who treat it like a booked meeting rather than something
+            they will catch if the day allows.
+          </p>
+          <!-- PLACEHOLDER END -->
+          <div class="cal-buttons" style="justify-content:center">
+            <a class="btn btn--on-accent btn--fx" data-gcal href="#" rel="noopener"><span class="btn-label"><!-- PLACEHOLDER -->Add to Google Calendar</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER (same disclaimers as the rest of the funnel) -->
+  <footer class="site-footer">
+    <div class="container">
+      <!-- PLACEHOLDER START: footer disclaimers -->
+      <p class="disclaimer">
+        This site is not part of, or endorsed by, Facebook, Instagram, or Meta Platforms, Inc.
+        FACEBOOK and INSTAGRAM are trademarks of Meta Platforms, Inc.
+      </p>
+      <p class="disclaimer">
+        Earnings and results disclaimer: this training is educational. We do not guarantee any income
+        or specific outcome. Any figures or student results mentioned are illustrative and are not
+        typical. Building an Amazon business takes work, time, and capital, and involves risk,
+        including the risk of loss. Your results depend on your own effort, decisions, and market
+        conditions.
+      </p>
+      <!-- PLACEHOLDER END -->
+      <p>
+        <small>&copy; <span data-cfg="year">2026</span> Eman LA / The Brand Operator. All rights reserved.</small>
+      </p>
+      <div class="footer-links">
+        <a href="#" data-cfg-href="privacyUrl"><!-- PLACEHOLDER -->Privacy Policy</a>
+        <a href="#" data-cfg-href="termsUrl"><!-- PLACEHOLDER -->Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

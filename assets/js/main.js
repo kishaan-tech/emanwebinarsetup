@@ -18,6 +18,21 @@
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
 
+  // Writes a button's text WITHOUT clobbering its children. The opt-in CTA holds
+  // a .btn-label plus a .btn-arrow span, so assigning to btn.textContent would
+  // delete the arrow the moment the button entered its "Saving..." state.
+  function setBtnLabel(btn, text) {
+    if (!btn) return;
+    var label = $(".btn-label", btn);
+    if (label) { label.textContent = text; }
+    else { btn.textContent = text; }
+  }
+  function getBtnLabel(btn) {
+    if (!btn) return "";
+    var label = $(".btn-label", btn);
+    return (label ? label.textContent : btn.textContent).trim();
+  }
+
   // Fill any element carrying data-cfg="key" with the matching config value.
   function fillConfigText() {
     $all("[data-cfg]").forEach(function (el) {
@@ -31,6 +46,155 @@
       var key = el.getAttribute("data-cfg-href");
       if (CFG[key]) { el.setAttribute("href", CFG[key]); }
     });
+  }
+
+  /* -----------------------------------------------------------------------
+     ATTRIBUTION / TRACKING FIELDS
+
+     Fills every <input data-attr="key"> in a form. Three different sources:
+
+       1. URL query string (utm_*, campaign_id, ad_id, placement, fbclid).
+          Captured FIRST-TOUCH: stored on the first page of the visit so the
+          values survive the hop to thankyou.html, where the query string is
+          gone. A later page WITHOUT the params does not blank them out; a
+          later page WITH new params does overwrite (a genuine re-click).
+
+       2. Meta Pixel cookies (_fbp, _fbc). Read fresh at fill time because the
+          pixel may write them after this script runs. If the pixel has not
+          written _fbc yet but the URL carried fbclid, _fbc is derived using
+          Meta's documented format: fb.1.<timestamp>.<fbclid>
+
+       3. Generated event IDs (meta_*_event_id). Created once per visit and
+          persisted, so the browser Pixel and your server-side CAPI call can
+          send the SAME eventID and Meta deduplicates them instead of
+          double-counting. Read them from window.FUNNEL_ATTRIBUTION when you
+          fire the Pixel.
+
+     client_ip_address is deliberately NOT set here. A browser cannot read its
+     own public IP without calling a third-party service, so the field ships
+     empty and your endpoint must fill it from the inbound request.
+     ----------------------------------------------------------------------- */
+  var ATTR_URL_KEYS = [
+    "utm_source", "utm_medium", "utm_content",
+    "campaign_id", "ad_id", "placement", "fbclid"
+  ];
+  var ATTR_EVENT_KEYS = [
+    "meta_lead_event_id", "meta_submit_event_id", "meta_complete_event_id"
+  ];
+  var ATTR_KEY = (CFG.attributionStorageKey || "tbo_attribution");
+
+  function readCookie(name) {
+    var parts = String(document.cookie || "").split(";");
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].trim();
+      var eq = kv.indexOf("=");
+      if (eq > -1 && kv.slice(0, eq) === name) {
+        return decodeURIComponent(kv.slice(eq + 1));
+      }
+    }
+    return "";
+  }
+
+  function newEventId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      if (window.crypto && window.crypto.getRandomValues) {
+        var b = new Uint8Array(16);
+        window.crypto.getRandomValues(b);
+        b[6] = (b[6] & 0x0f) | 0x40;   // version 4
+        b[8] = (b[8] & 0x3f) | 0x80;   // variant 10x
+        var hex = "";
+        for (var i = 0; i < b.length; i++) { hex += (b[i] + 0x100).toString(16).slice(1); }
+        return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) +
+               "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+      }
+    } catch (err) { /* fall through to the non-crypto id below */ }
+    return "e-" + Date.now().toString(16) + "-" +
+           Math.floor(Math.random() * 0xffffffff).toString(16);
+  }
+
+  function loadStoredAttribution() {
+    try {
+      var raw = sessionStorage.getItem(ATTR_KEY);
+      return raw ? (JSON.parse(raw) || {}) : {};
+    } catch (err) { return {}; }  // private mode / bad JSON: start clean
+  }
+
+  function saveStoredAttribution(store) {
+    try { sessionStorage.setItem(ATTR_KEY, JSON.stringify(store)); }
+    catch (err) { /* private mode: attribution is per-page-load only */ }
+  }
+
+  // Builds (and persists) the attribution record for this visit.
+  function buildAttribution() {
+    var store = loadStoredAttribution();
+    var params;
+    try { params = new URLSearchParams(window.location.search); }
+    catch (err) { params = null; }
+
+    // 1. URL params — first touch wins, but a fresh param overwrites.
+    ATTR_URL_KEYS.forEach(function (key) {
+      var val = params ? (params.get(key) || "") : "";
+      if (val) { store[key] = val; }
+      else if (typeof store[key] !== "string") { store[key] = ""; }
+    });
+
+    // 2. Event IDs — generate once, then reuse for the whole visit.
+    ATTR_EVENT_KEYS.forEach(function (key) {
+      if (!store[key]) { store[key] = newEventId(); }
+    });
+
+    saveStoredAttribution(store);
+
+    // 3. Cookies — always read live, never cached.
+    var out = {};
+    Object.keys(store).forEach(function (k) { out[k] = store[k]; });
+
+    out._fbp = readCookie("_fbp");
+    var fbc = readCookie("_fbc");
+    if (!fbc && out.fbclid) {
+      // Meta's documented shape when you have to build it yourself.
+      fbc = "fb.1." + Date.now() + "." + out.fbclid;
+    }
+    out._fbc = fbc;
+
+    // Never guessed client-side; the receiving server fills this in.
+    out.client_ip_address = "";
+
+    return out;
+  }
+
+  // Exposed so your Meta Pixel snippet can reuse the same event IDs:
+  //   fbq('track', 'Lead', {}, { eventID: window.FUNNEL_ATTRIBUTION.meta_lead_event_id })
+  function initAttribution() {
+    var attribution = buildAttribution();
+    window.FUNNEL_ATTRIBUTION = attribution;
+
+    $all("[data-attr]").forEach(function (el) {
+      var key = el.getAttribute("data-attr");
+      if (Object.prototype.hasOwnProperty.call(attribution, key)) {
+        el.value = attribution[key];
+      }
+    });
+
+    return attribution;
+  }
+
+  // Re-reads cookies at submit time (the pixel may have landed since page load).
+  function currentAttribution(form) {
+    var attribution = buildAttribution();
+    window.FUNNEL_ATTRIBUTION = attribution;
+    if (form) {
+      $all("[data-attr]", form).forEach(function (el) {
+        var key = el.getAttribute("data-attr");
+        if (Object.prototype.hasOwnProperty.call(attribution, key)) {
+          el.value = attribution[key];
+        }
+      });
+    }
+    return attribution;
   }
 
   /* -----------------------------------------------------------------------
@@ -285,6 +449,8 @@
     var email = $("#reg-email", form);
     var phone = $("#reg-phone", form);
     var submitBtn = $('button[type="submit"]', form);
+    // Captured from the markup so rewording the button in HTML needs no JS edit.
+    var submitLabel = getBtnLabel(submitBtn) || "Save my seat";
 
     function setError(input, on) {
       var field = input.closest(".field");
@@ -311,7 +477,12 @@
         phone: phone ? phone.value.trim() : ""
       };
 
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Saving your seat..."; }
+      // Refresh the hidden fields (the Pixel may have written its cookies since
+      // page load) and fold them into the payload.
+      var attribution = currentAttribution(form);
+      Object.keys(attribution).forEach(function (key) { data[key] = attribution[key]; });
+
+      if (submitBtn) { submitBtn.disabled = true; setBtnLabel(submitBtn, "Saving your seat..."); }
 
       submitRegistration(data).then(function () {
         // Hand ONLY the first name to the thank-you page via sessionStorage.
@@ -320,31 +491,186 @@
         } catch (err) { /* private mode: proceed without personalization */ }
         window.location.href = "thankyou.html"; // no query string, no PII in URL
       }).catch(function () {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Save my seat"; }
+        if (submitBtn) { submitBtn.disabled = false; setBtnLabel(submitBtn, submitLabel); }
         alert("Something went wrong saving your seat. Please try again."); // placeholder UX
       });
     });
   }
 
   /* -----------------------------------------------------------------------
-     >>> PLUG YOUR EMAIL TOOL / WEBHOOK / CRM HERE <<<
-     This is the single integration point. Right now it just resolves so the
-     page redirects. Wire your provider by uncommenting + editing the fetch.
-     Must return a Promise. See README.md for details.
+     WEBHOOK DELIVERY
+
+     Both forms POST the same JSON envelope to every configured destination in
+     CFG.webhooks (Zapier, the custom dashboard, anything else you add). Design
+     rules, in order of importance:
+
+       1. NEVER make the visitor wait on marketing plumbing. Sends go out in
+          parallel with a timeout; the page proceeds as soon as they settle, and
+          proceeds anyway if they fail.
+       2. NEVER silently lose a lead. Anything that fails to reach at least one
+          destination is written to a localStorage queue and retried on the next
+          page load. Since registration redirects straight to thankyou.html, a
+          failed send is normally retried within a second or two.
+       3. Survive the redirect. fetch() is issued with keepalive:true so an
+          in-flight request is not cancelled when the browser leaves the page.
+          (keepalive caps the body at 64KB; these payloads are well under it.)
+
+     A destination marked noCors:true is sent with mode:"no-cors". The request
+     still leaves the browser, but the response is opaque, so delivery cannot be
+     confirmed and the retry queue cannot protect it. Prefer real CORS headers.
+     ----------------------------------------------------------------------- */
+  function webhookTargets() {
+    var list = Array.isArray(CFG.webhooks) ? CFG.webhooks : [];
+    return list.filter(function (t) {
+      return t && typeof t.url === "string" && t.url.trim() !== "";
+    });
+  }
+
+  // The envelope every destination receives. Keep the shape stable: your Zap
+  // and your dashboard both parse it.
+  function buildPayload(eventName, data) {
+    var payload = {
+      event: eventName,                 // "registration" | "intake"
+      submittedAt: new Date().toISOString(),
+      page: window.location.pathname,
+      pageUrl: window.location.href,    // carries the ad params, never any PII
+      referrer: document.referrer || "",
+      userAgent: navigator.userAgent || "",
+      webinarISO: CFG.webinarISO || "",
+      eventTitle: CFG.eventTitle || ""
+    };
+    Object.keys(data || {}).forEach(function (k) { payload[k] = data[k]; });
+    return payload;
+  }
+
+  // Resolves true on delivery, false on failure. Never rejects.
+  function postWebhook(target, payload) {
+    var timeoutMs = typeof CFG.webhookTimeoutMs === "number" ? CFG.webhookTimeoutMs : 8000;
+
+    if (typeof window.fetch !== "function") return Promise.resolve(false);
+
+    var controller = null, timer = null;
+    try { controller = new AbortController(); } catch (err) { controller = null; }
+
+    var opts = {
+      method: "POST",
+      body: JSON.stringify(payload),
+      keepalive: true                    // survives the redirect to thankyou.html
+    };
+    if (controller) opts.signal = controller.signal;
+
+    if (target.noCors) {
+      // Opaque: the request is sent but nothing about the response is readable.
+      opts.mode = "no-cors";
+      // no-cors forbids a JSON content-type, so the body arrives as plain text.
+      opts.headers = { "Content-Type": "text/plain;charset=UTF-8" };
+    } else {
+      opts.headers = { "Content-Type": "application/json" };
+      Object.keys(target.headers || {}).forEach(function (h) {
+        opts.headers[h] = target.headers[h];
+      });
+    }
+
+    if (controller) {
+      timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+    }
+
+    return window.fetch(target.url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      // An opaque response has status 0 and cannot be inspected; assume sent.
+      if (res.type === "opaque") return true;
+      return !!res.ok;
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      return false;                      // network error, CORS block, or timeout
+    });
+  }
+
+  /* ---- retry queue -------------------------------------------------------
+     Failed payloads are parked in localStorage and re-sent on the next page
+     load. Capped so a permanently broken endpoint cannot grow without bound.  */
+  var WEBHOOK_QUEUE_KEY = CFG.webhookQueueKey || "tbo_webhook_queue";
+  var WEBHOOK_MAX_QUEUE = 25;
+  var WEBHOOK_MAX_ATTEMPTS = 5;
+
+  function readQueue() {
+    try {
+      var raw = localStorage.getItem(WEBHOOK_QUEUE_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) { return []; }
+  }
+
+  function writeQueue(items) {
+    try { localStorage.setItem(WEBHOOK_QUEUE_KEY, JSON.stringify(items)); }
+    catch (err) { /* private mode or quota: the retry is simply skipped */ }
+  }
+
+  function queueForRetry(payload) {
+    var items = readQueue();
+    items.push({ payload: payload, attempts: 1, queuedAt: Date.now() });
+    if (items.length > WEBHOOK_MAX_QUEUE) {
+      items = items.slice(items.length - WEBHOOK_MAX_QUEUE);  // keep the newest
+    }
+    writeQueue(items);
+  }
+
+  // Runs at boot. Anything still undelivered goes out again; anything that has
+  // burned through its attempts is dropped so the queue always drains.
+  function flushWebhookQueue() {
+    var items = readQueue();
+    if (!items.length || !webhookTargets().length) return Promise.resolve();
+
+    writeQueue([]);   // take ownership now so a second load cannot double-send
+
+    return Promise.all(items.map(function (item) {
+      return sendToWebhooks(item.payload).then(function (result) {
+        if (result.delivered > 0) return null;          // done, drop it
+        var attempts = (item.attempts || 1) + 1;
+        if (attempts > WEBHOOK_MAX_ATTEMPTS) return null; // give up, stop growing
+        return { payload: item.payload, attempts: attempts, queuedAt: item.queuedAt };
+      });
+    })).then(function (results) {
+      var stillFailing = results.filter(Boolean);
+      if (stillFailing.length) {
+        writeQueue(readQueue().concat(stillFailing));   // merge with any new ones
+      }
+    });
+  }
+
+  // Fans out to every destination. Resolves once all have settled; never rejects.
+  function sendToWebhooks(payload) {
+    var targets = webhookTargets();
+    if (!targets.length) {
+      // Nothing configured yet: treat as a no-op success so the funnel still works.
+      return Promise.resolve({ attempted: 0, delivered: 0, failed: [], configured: false });
+    }
+    return Promise.all(targets.map(function (t) {
+      return postWebhook(t, payload).then(function (ok) {
+        return { name: t.name || t.url, ok: ok };
+      });
+    })).then(function (results) {
+      var failed = results.filter(function (r) { return !r.ok; });
+      return {
+        attempted: results.length,
+        delivered: results.length - failed.length,
+        failed: failed.map(function (r) { return r.name; }),
+        configured: true
+      };
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     REGISTRATION (opt-in modal) -> webhooks.
+     Resolves even when delivery fails, because the payload has been queued for
+     retry and blocking the visitor would lose them for nothing.
      ----------------------------------------------------------------------- */
   function submitRegistration(data) {
-    // Example (uncomment and set your endpoint):
-    //
-    // return fetch("https://YOUR-ENDPOINT.example/subscribe", {
-    //   method: "POST",
-    //   headers: { "Content-Type": "application/json" },
-    //   body: JSON.stringify(data)
-    // }).then(function (res) {
-    //   if (!res.ok) throw new Error("Registration failed");
-    //   return res.json();
-    // });
-
-    return Promise.resolve(data); // <-- stub: remove once the fetch above is live
+    var payload = buildPayload("registration", data);
+    return sendToWebhooks(payload).then(function (result) {
+      if (result.configured && result.delivered === 0) { queueForRetry(payload); }
+      return result;
+    });
   }
 
   /* -----------------------------------------------------------------------
@@ -526,6 +852,256 @@
   }
 
   /* -----------------------------------------------------------------------
+     PROGRESS BAR (thank-you).
+     Dynamic: starts at CFG.progressPercent and advances as the visitor works
+     down the page, splitting the gap up to 100% evenly across the tracked
+     actions below. Completed steps are remembered for the session so a refresh
+     never sends the bar backwards.
+     Default CSS draws the fill at its starting width, so with JS off the bar
+     still renders correctly, just without the movement.
+     ----------------------------------------------------------------------- */
+  var PROGRESS_STEPS = ["how-video", "why-video", "intake"];
+
+  // assigned by initProgress; other modules call this to advance the bar.
+  var markProgress = function () {};
+
+  function initProgress() {
+    var band = $("[data-progress]");
+    if (!band) return;
+
+    var base = Number(CFG.progressPercent);
+    if (!isFinite(base)) base = 88;
+    base = Math.max(0, Math.min(100, Math.round(base)));
+
+    var fill = $("[data-progress-fill]", band);
+    var track = $("[data-progress-track]", band);
+    var pctLabel = $("[data-progress-pct]", band);
+    var stepLabel = $("[data-progress-step]", band);
+    var storeKey = CFG.progressStorageKey || "tbo_progress";
+
+    var done = [];
+    try {
+      var saved = JSON.parse(sessionStorage.getItem(storeKey) || "[]");
+      if (Object.prototype.toString.call(saved) === "[object Array]") {
+        done = saved.filter(function (id) { return PROGRESS_STEPS.indexOf(id) !== -1; });
+      }
+    } catch (e) { done = []; }   // private mode / corrupt value: start fresh
+
+    function percent() {
+      if (done.length >= PROGRESS_STEPS.length) return 100;
+      return Math.round(base + ((100 - base) / PROGRESS_STEPS.length) * done.length);
+    }
+
+    function render() {
+      var pct = percent();
+      if (fill) fill.style.setProperty("--progress", pct + "%");
+      if (track) track.setAttribute("aria-valuenow", String(pct));
+      if (pctLabel) pctLabel.textContent = pct + "% complete";
+      if (stepLabel && pct >= 100 && CFG.progressDoneLabel) {
+        stepLabel.textContent = CFG.progressDoneLabel;
+      }
+    }
+
+    markProgress = function (id) {
+      if (PROGRESS_STEPS.indexOf(id) === -1) return;   // unknown step, ignore
+      if (done.indexOf(id) !== -1) return;             // already counted
+      done.push(id);
+      try { sessionStorage.setItem(storeKey, JSON.stringify(done)); }
+      catch (e) { /* private mode: bar still advances, just does not persist */ }
+      render();
+    };
+
+    // watching either video advances the bar
+    $all("[data-how-video]").forEach(function (a) {
+      a.addEventListener("click", function () { markProgress("how-video"); });
+    });
+    $all("[data-why-video]").forEach(function (a) {
+      a.addEventListener("click", function () { markProgress("why-video"); });
+    });
+
+    render();
+
+    if (reduceMotion || !fill) return;
+
+    band.classList.add("js-armed");           // collapse to zero width...
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {     // ...then release on the next frame
+        band.classList.remove("js-armed");
+      });
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     INLINE INTAKE FORM (thank-you). Same validation shape as the modal form,
+     but instead of redirecting it swaps the card over to a success state.
+     ----------------------------------------------------------------------- */
+  function initIntakeForm() {
+    var form = $("[data-intake-form]");
+    if (!form) return;
+
+    var firstName = $("#in-firstname", form);
+    var email = $("#in-email", form);
+    var phone = $("#in-phone", form);
+    var stage = $("#in-stage", form);
+    var question = $("#in-question", form);
+    var submitBtn = $('button[type="submit"]', form);
+    var submitLabel = submitBtn ? submitBtn.textContent : "";
+
+    // prefill the name we already captured at registration
+    try {
+      var known = sessionStorage.getItem(CFG.firstNameStorageKey || "tbo_first_name") || "";
+      if (known && firstName && !firstName.value) firstName.value = known;
+    } catch (e) { /* private mode: leave the field empty */ }
+
+    function setError(input, on) {
+      var field = input.closest(".field");
+      if (field) field.classList.toggle("has-error", !!on);
+      if (on) { input.setAttribute("aria-invalid", "true"); }
+      else { input.removeAttribute("aria-invalid"); }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      var okName = firstName.value.trim().length > 0;
+      var okEmail = EMAIL_RE.test(email.value.trim());
+      var okStage = !stage || stage.value !== "";
+      setError(firstName, !okName);
+      setError(email, !okEmail);
+      if (stage) setError(stage, !okStage);
+
+      if (!okName) { firstName.focus(); return; }
+      if (!okEmail) { email.focus(); return; }
+      if (!okStage) { stage.focus(); return; }
+
+      var data = {
+        firstName: firstName.value.trim(),
+        email: email.value.trim(),
+        phone: phone ? phone.value.trim() : "",
+        stage: stage ? stage.value : "",
+        question: question ? question.value.trim() : ""
+      };
+
+      if (submitBtn) { submitBtn.disabled = true; setBtnLabel(submitBtn, "Confirming..."); }
+
+      submitIntake(data).then(function () {
+        markProgress("intake");     // takes the bar to 100%
+        // The visitor may have typed a different name here than at registration,
+        // so hand the latest one forward for the confirmation page.
+        try {
+          sessionStorage.setItem(CFG.firstNameStorageKey || "tbo_first_name", data.firstName);
+        } catch (err) { /* private mode: proceed without personalization */ }
+        window.location.href = "confirmed.html";   // no query string, no PII in URL
+      }).catch(function () {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
+        alert("Something went wrong confirming your seat. Please try again."); // placeholder UX
+      });
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     INTAKE (thank-you page form) -> the same webhooks.
+     Sent as event:"intake" so your Zap and dashboard can route it separately
+     from the registration; it carries the extra qualifying answers.
+     ----------------------------------------------------------------------- */
+  function submitIntake(data) {
+    var payload = buildPayload("intake", data);
+    return sendToWebhooks(payload).then(function (result) {
+      if (result.configured && result.delivered === 0) { queueForRetry(payload); }
+      return result;
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     BONUS GRID: staggered entrance, separate from the generic .reveal observer.
+
+     The cards deliberately do NOT carry .reveal; two observers driving the same
+     elements would fight over opacity/transform. This one keys off
+     [data-bonus-grid] and toggles .is-in on the grid, and per-card stagger comes
+     from the inline --i custom property in the markup.
+     ----------------------------------------------------------------------- */
+  function initBonusGrid() {
+    var grid = $("[data-bonus-grid]");
+    if (!grid) return;                 // not this page
+
+    // Reduced motion: leave the default lit state alone. Never arm, never hide.
+    if (reduceMotion) return;
+
+    // Only now that JS is confirmed present do we enter the dormant state, so a
+    // JS-off visitor can never end up with permanently invisible cards.
+    grid.classList.add("js-armed");
+
+    if (!("IntersectionObserver" in window)) {
+      grid.classList.add("is-in");     // no observer support: show immediately
+      return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        observer.unobserve(entry.target);   // fires once
+      });
+    }, {
+      threshold: 0.2,
+      rootMargin: "0px 0px -8% 0px"
+    });
+
+    observer.observe(grid);
+  }
+
+  /* -----------------------------------------------------------------------
+     CONFIRMATION PAGE: one page-wide confetti burst on arrival.
+
+     Reuses CONFETTI_COLORS so a reskin only has to change that one array.
+     Pieces are removed once the animation ends, so the layer does not sit in
+     the DOM holding ~90 absolutely-positioned nodes for the whole visit.
+     No-ops entirely under reduced motion and with JS off.
+     ----------------------------------------------------------------------- */
+  function initCelebration() {
+    var layer = $("[data-celebrate]");
+    if (!layer) return;                 // not this page
+    if (reduceMotion) return;           // honour the OS setting
+
+    var count = 90;                     // <<< tune: number of confetti pieces
+    var longest = 0;
+
+    for (var i = 0; i < count; i++) {
+      var piece = document.createElement("span");
+      piece.className = "celebrate-piece";
+
+      // Spread across the viewport width, biased away from dead centre so the
+      // burst reads as two shoulders rather than one clump.
+      var side = i % 2 === 0 ? 1 : -1;
+      var dx = side * (8 + Math.random() * 52);         // 8vw..60vw either way
+      var peak = -(12 + Math.random() * 26);            // how high it flies
+      var rot = (Math.random() * 2 - 1) * 900;          // tumble
+      var dur = 2200 + Math.random() * 1400;
+      var delay = Math.floor(Math.random() * 320);
+
+      piece.style.backgroundColor =
+        CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+      piece.style.setProperty("--dx", dx.toFixed(1) + "vw");
+      piece.style.setProperty("--peak", peak.toFixed(1) + "vh");
+      piece.style.setProperty("--rot", Math.round(rot) + "deg");
+      piece.style.setProperty("--dur", Math.round(dur) + "ms");
+      piece.style.setProperty("--delay", delay + "ms");
+
+      // vary the shape a little so it does not look like uniform rectangles
+      if (i % 3 === 0) { piece.style.borderRadius = "50%"; piece.style.height = "9px"; }
+      if (i % 5 === 0) { piece.style.width = "6px"; piece.style.height = "18px"; }
+
+      longest = Math.max(longest, dur + delay);
+      layer.appendChild(piece);
+    }
+
+    // Tear the layer down once the last piece has finished.
+    setTimeout(function () {
+      if (layer.parentNode) layer.parentNode.removeChild(layer);
+    }, longest + 200);
+  }
+
+  /* -----------------------------------------------------------------------
      THANK-YOU: personalize greeting from sessionStorage first name.
      ----------------------------------------------------------------------- */
   function initThankYouName() {
@@ -544,18 +1120,24 @@
   }
 
   /* -----------------------------------------------------------------------
-     REMINDER GROUP + WATCH VIDEO links (thank-you)
+     REMINDER GROUP + VIDEO links (thank-you)
+     Each entry maps a data-* hook in the HTML to a config key. A link is only
+     wired up once its config value is a real URL; until then it keeps the
+     placeholder href="#" so an unset link is obvious rather than silent.
      ----------------------------------------------------------------------- */
+  var THANKYOU_LINKS = [
+    { hook: "data-reminder-link", key: "reminderGroupUrl" },
+    { hook: "data-how-video",     key: "howToAttendVideoUrl" },
+    { hook: "data-why-video",     key: "whyAttendVideoUrl" }
+  ];
+
   function initThankYouLinks() {
-    $all("[data-reminder-link]").forEach(function (a) {
-      if (CFG.reminderGroupUrl && CFG.reminderGroupUrl.indexOf("http") === 0) {
-        a.href = CFG.reminderGroupUrl; a.target = "_blank"; a.rel = "noopener";
-      } // else leave placeholder href="#" so it is obvious it needs setting
-    });
-    $all("[data-watch-link]").forEach(function (a) {
-      if (CFG.watchVideoUrl && CFG.watchVideoUrl.indexOf("http") === 0) {
-        a.href = CFG.watchVideoUrl; a.target = "_blank"; a.rel = "noopener";
-      } // else leave placeholder href="#" until a real video URL is set
+    THANKYOU_LINKS.forEach(function (link) {
+      var url = CFG[link.key];
+      if (!url || url.indexOf("http") !== 0) return;
+      $all("[" + link.hook + "]").forEach(function (a) {
+        a.href = url; a.target = "_blank"; a.rel = "noopener";
+      });
     });
   }
 
@@ -564,15 +1146,21 @@
      ----------------------------------------------------------------------- */
   function boot() {
     fillConfigText();
+    initAttribution();   // before the forms exist in a submitted state
+    flushWebhookQueue(); // re-send anything a dropped connection lost last time
     initSocialProof();
     initCountdowns();
     initCapacity();
     initModal();
     initReveal();
+    initBonusGrid();
     initTimeline();
     initCalendar();
+    initProgress();
     initThankYouName();
     initThankYouLinks();
+    initIntakeForm();
+    initCelebration();
   }
 
   if (document.readyState === "loading") {

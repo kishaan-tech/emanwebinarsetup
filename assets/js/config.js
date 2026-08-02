@@ -48,6 +48,20 @@ window.FUNNEL_CONFIG = {
   fakeUrgency: true,
 
   /* ---------------------------------------------------------------------------
+     2b) THANK-YOU PAGE PROGRESS BAR
+     ---------------------------------------------------------------------------
+     The bar at the top of thankyou.html that tells the visitor they are not
+     finished yet. It is DYNAMIC: it starts at progressPercent and then advances
+     on its own as the visitor completes the page, splitting the gap up to 100%
+     evenly across the three tracked actions (watch video 1, watch video 2,
+     submit the form). Progress is remembered for the session, so a refresh does
+     not send the bar backwards. */
+  progressPercent:   88,             // 0-100, where the bar STARTS on load
+  progressStepLabel: "Almost there", // small label shown above the bar
+  progressDoneLabel: "Complete",     // replaces the label once the bar hits 100%
+  progressStorageKey: "tbo_progress",// sessionStorage key holding completed steps
+
+  /* ---------------------------------------------------------------------------
      3) SOCIAL PROOF
      --------------------------------------------------------------------------- */
   socialProofCount: "50+",         // number shown in "Trusted by ___ operators"
@@ -69,9 +83,11 @@ window.FUNNEL_CONFIG = {
      Replace the placeholder with your real invite link before running ads. */
   reminderGroupUrl:  "[PLACEHOLDER: paste WhatsApp or Telegram group invite link]",
 
-  /* Optional "while you wait" video on the thank-you page. Paste an embeddable URL
-     (e.g. a YouTube/Vimeo embed link) or leave the placeholder to show a still. */
-  watchVideoUrl:     "[PLACEHOLDER: paste watch-while-you-wait video embed URL]",
+  /* The two videos on the thank-you page. Paste a full watch/embed URL for each.
+     While these still hold a placeholder the stills stay on href="#" so it is
+     obvious they are not set yet. Clicking either one advances the progress bar. */
+  howToAttendVideoUrl: "[PLACEHOLDER: paste HOW TO ATTEND video URL]",
+  whyAttendVideoUrl:   "[PLACEHOLDER: paste WHY YOU SHOULD ATTEND video URL]",
 
   /* Footer legal links. Replace "#" with your real policy pages when ready. */
   privacyUrl: "#",
@@ -90,7 +106,51 @@ window.FUNNEL_CONFIG = {
   eventDurationMinutes: 90,           // used to compute the calendar event end time
 
   /* ---------------------------------------------------------------------------
-     6) INTERNAL — you normally do not need to change these
+     6) WEBHOOKS — where form submissions are sent
+     ---------------------------------------------------------------------------
+     Both forms (the registration modal and the thank-you intake form) POST a
+     JSON body to every entry below that has a url. Leave a url as "" to switch
+     that destination off. Add more entries freely; nothing else needs changing.
+
+     ZAPIER: in Zapier, create a Zap -> trigger "Webhooks by Zapier" -> event
+     "Catch Hook" -> copy the custom webhook URL it gives you and paste it below.
+     Zapier accepts browser requests as-is; leave noCors false so delivery can be
+     confirmed.
+
+     YOUR DASHBOARD: paste your own endpoint. It must answer the browser's CORS
+     preflight, i.e. respond to OPTIONS and send back:
+         Access-Control-Allow-Origin: https://your-funnel-domain.com
+         Access-Control-Allow-Headers: content-type
+         Access-Control-Allow-Methods: POST, OPTIONS
+     If you cannot add those headers, set noCors: true. The request is still
+     delivered, but the browser hides the response, so a failure cannot be
+     detected and the retry queue can no longer protect that destination.
+
+     SECURITY: everything in this file is public — anyone can read it in
+     devtools. Never put a secret API key in `headers`. Use a write-only
+     endpoint or a public ingest key that can only create records.
+     --------------------------------------------------------------------------- */
+  webhooks: [
+    {
+      name: "zapier",
+      url: "",          // <-- paste the Zapier Catch Hook URL here
+      noCors: false,
+      headers: {}
+    },
+    {
+      name: "dashboard",
+      url: "",          // <-- paste your custom dashboard endpoint here
+      noCors: false,
+      headers: {}
+    }
+  ],
+
+  /* How long to wait for a webhook before giving up (milliseconds). The visitor
+     is never made to wait on this: the send is fired and the page moves on. */
+  webhookTimeoutMs: 8000,
+
+  /* ---------------------------------------------------------------------------
+     7) INTERNAL — you normally do not need to change these
      ---------------------------------------------------------------------------
      Key used to hand the registrant's first name to the thank-you page.
      (Stored in sessionStorage only. No personal data is ever put in the URL.) */
@@ -98,7 +158,17 @@ window.FUNNEL_CONFIG = {
 
   /* localStorage key that remembers the "spots taken" so the number stays
      consistent across refreshes (used only when fakeUrgency is true). */
-  seatsStorageKey: "tbo_seats_taken"
+  seatsStorageKey: "tbo_seats_taken",
+
+  /* sessionStorage key holding the ad-attribution record (utm_*, campaign_id,
+     ad_id, placement, fbclid, and the generated Meta event IDs). Captured on the
+     first page of the visit so the values survive the hop to thankyou.html. */
+  attributionStorageKey: "tbo_attribution",
+
+  /* localStorage key holding submissions that failed to reach a webhook. They
+     are retried automatically on the next page load so a lead is not lost to a
+     dropped connection. Cleared as soon as delivery succeeds. */
+  webhookQueueKey: "tbo_webhook_queue"
 
 };
 
@@ -107,7 +177,7 @@ window.FUNNEL_CONFIG = {
      [ ] webinarISO / webinarDateLabel / webinarTimeLabel / timezoneLabel
      [ ] seatsTotal / seatsTaken  (and decide on fakeUrgency — default OFF)
      [ ] reminderGroupUrl  (real WhatsApp/Telegram link)
-     [ ] watchVideoUrl     (or leave placeholder)
+     [ ] howToAttendVideoUrl / whyAttendVideoUrl  (thank-you page videos)
      [ ] privacyUrl / termsUrl
      [ ] socialProofCount / socialProofLabel
      [ ] Plug your email tool / CRM into submitRegistration() in main.js

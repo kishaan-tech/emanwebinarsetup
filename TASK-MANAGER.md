@@ -31,6 +31,65 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   replays. Full reduced-motion + JS-off fallbacks. Adversarial multi-agent review run across 6
   dimensions: **0 findings**.
 
+- **2026-07-27 — Thank-you page reworked into an "almost registered" step.** Page order is now
+  progress bar, hero, two videos, event details, 3 steps, while-you-wait, form.
+  - **Dynamic progress bar** at the top. Starts at `progressPercent` (88) and advances on its
+    own as the visitor completes the page, splitting the gap to 100% evenly across three
+    tracked actions (watch video 1, watch video 2, submit the form). Completed steps persist
+    in `sessionStorage` (`progressStorageKey`) so a refresh never sends the bar backwards; the
+    label swaps to `progressDoneLabel` at 100%. `role="progressbar"` with a live `aria-valuenow`.
+    Renders correctly at its starting width with JS off.
+  - **Headline/subhead** changed to "You're almost registered" + "To save your seat, watch
+    these two videos below and join our private group for free..." (client-supplied copy).
+    The success checkmark was dropped since the page no longer claims completion.
+  - **Two placeholder videos**, no card wrapper: centered headline + caption, then the player,
+    then the second headline + caption, then the second player, straight down the page. Each
+    still is a link carrying the `data-how-video` / `data-why-video` hook (which is also what
+    advances the progress bar). New `howToAttendVideoUrl` / `whyAttendVideoUrl` config keys and
+    `how-to-attend-video.svg` / `why-attend-video.svg` placeholders. `initThankYouLinks()`
+    generalised into a hook-to-config-key table (`THANKYOU_LINKS`).
+  - **Removed the "While you wait" card** (the third video). `watchVideoUrl` and its hook are
+    gone; `assets/img/eman-video.svg` is now unreferenced and can be deleted.
+  - **Inline intake form** at the bottom (name, email, phone, stage select, question textarea)
+    with its own `submitIntake()` integration stub; swaps to a success panel in place rather
+    than redirecting, and prefills the first name from `sessionStorage`.
+  - `.field` styles extended to cover `select` and `textarea`, not just `input`.
+  - Added a global `[hidden] { display: none !important }`, which also fixes a latent bug on
+    `index.html`: `.live-badge { display: inline-flex }` was overriding the UA `[hidden]` rule,
+    so the "Live" badge would have shown even with `fakeUrgency: false`.
+
+- **2026-07-29/30 — Spacing, attribution, button FX, webhooks, confirmation page.**
+  - **Section rhythm reduced and tokenised.** Adjacent sections were stacking `padding-block`,
+    so the visible gap was double the token. New `--section-y` in `:root` (34px mobile, 48px
+    desktop via a `:root` override inside the 720px media query) makes the whole page's density
+    one number. Gap went 112px -> 68px mobile, 160px -> 96px desktop. Also trimmed
+    `.section-head` (`--sp-4` -> `--sp-3`), `.site-footer` padding/margin, `.video-stack` gap.
+  - **Ad attribution on the opt-in form.** 13 hidden inputs carrying `data-attr`, filled by a new
+    attribution module in `main.js`. URL params (`utm_source/medium/content`, `campaign_id`,
+    `ad_id`, `placement`, `fbclid`) are captured **first-touch** into `sessionStorage` so they
+    survive the hop between pages; `_fbp`/`_fbc` are read fresh from the Pixel cookies at submit
+    time (`_fbc` derived from `fbclid` per Meta's `fb.1.<ts>.<fbclid>` format when absent); the
+    three `meta_*_event_id` UUIDs are minted once per visit and exposed on
+    `window.FUNNEL_ATTRIBUTION` for Pixel/CAPI dedup. `client_ip_address` ships **empty by
+    design** and must be filled server-side.
+  - **Opt-in CTA animation** (`.btn--fx`): a gloss sweep on a 3.4s loop (1.1s on hover) plus a
+    springy lift with the arrow sliding right. Applied to all five CTAs and the modal submit
+    button. Buttons now wrap text in `.btn-label` with a `.btn-arrow` span, so `main.js` gained
+    `setBtnLabel`/`getBtnLabel` (assigning `textContent` would have deleted the arrow).
+  - **Webhooks wired.** Both `submitRegistration()` and `submitIntake()` now POST a shared JSON
+    envelope to every entry in `CFG.webhooks` (Zapier + custom dashboard, extensible). Parallel
+    sends, 8s timeout, `keepalive:true` so the redirect cannot cancel them, and a capped
+    localStorage retry queue flushed at boot so a dropped connection never loses a lead.
+  - **New `confirmed.html`**, the page the intake form now redirects to: progress bar hard-coded
+    at 100%, a page-wide confetti burst (`initCelebration()`, 90 pieces, reuses
+    `CONFETTI_COLORS`, self-removing, skipped under reduced motion), 4 testimonial cards, and a
+    7-item objection-handling FAQ built on native `<details>` so it works with JS off. The old
+    in-place `[data-intake-done]` success panel in `thankyou.html` was removed as unreachable.
+  - **Adversarial review:** 24 findings raised across 5 lenses, 1 survived refutation and was
+    fixed: the `.btn--fx::after` gloss painted over the label (positioned pseudo-element beats
+    in-flow content), collapsing CTA contrast from 6.6:1 to ~1.9:1 mid-sweep. Fixed with
+    `.btn--fx > * { position: relative; z-index: 1 }`.
+
 ---
 
 ## In Progress
@@ -45,12 +104,19 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
    `PLACEHOLDER`. Must obey the tone guardrails (operator voice; no income promises, hype
    adjectives, em-dashes, emojis, AI-isms). See saved memory `eman-la-brand-operator`.
 2. **Fill in `assets/js/config.js`** go-live values: `webinarISO` + the date/time/tz labels,
-   `seatsTotal`/`seatsTaken`, `reminderGroupUrl`, `watchVideoUrl`, `privacyUrl`/`termsUrl`,
-   `socialProofCount`.
-3. **Wire the form** — plug the real email tool / CRM / webhook into `submitRegistration()` in
-   `assets/js/main.js` (stub currently just resolves). Instructions in `README.md` §3.
+   `seatsTotal`/`seatsTaken`, `reminderGroupUrl`, `watchVideoUrl`, `howToAttendVideoUrl`,
+   `whyAttendVideoUrl`, `privacyUrl`/`termsUrl`, `socialProofCount`.
+3. **Paste the webhook URLs** into `webhooks` in `config.js` (Zapier Catch Hook + the custom
+   dashboard endpoint). The delivery code is done and tested; only the URLs are missing. The
+   dashboard endpoint must return CORS headers, or its entry needs `noCors: true`. See
+   `README.md` §3. Also: `client_ip_address` is sent empty and must be filled server-side.
 4. **Decide on `fakeUrgency`** (currently `true` = simulated scarcity). See "Known issues".
 5. **Real Privacy Policy / Terms pages** (footer links are `#`).
+5b. **Replace the placeholder testimonials in `confirmed.html` with real, verifiable ones.**
+   Four quote cards currently hold structural placeholder text and "First Last" attributions.
+   Publishing invented testimonials on a paid-ads funnel is an FTC endorsement-rule problem;
+   keep written proof of each on file. The FAQ's replay-policy answer also has a
+   `[PLACEHOLDER]` that needs the real policy.
 6. **Replace placeholder SVG images** in `assets/img/` with real photos/logo.
 7. **Optional:** confetti currently re-fires each time the final row re-enters view. Can be made
    one-time while keeping the rows reversible (offered, not done).

@@ -39,6 +39,11 @@
   --sp-1: 8px;  --sp-2: 16px; --sp-3: 24px; --sp-4: 32px;
   --sp-5: 40px; --sp-6: 56px; --sp-7: 80px;
 
+  /* Vertical rhythm between page sections. Adjacent sections each apply this as
+     padding, so the gap a visitor SEES is 2x this number. One place to tune the
+     whole page's density -- raise for airier, lower for tighter. */
+  --section-y: 34px;   /* mobile  -> 68px between sections */
+
   --radius:    20px;
   --radius-sm: 12px;
   --radius-pill: 999px;
@@ -126,10 +131,10 @@ a { color: var(--accent-strong); text-underline-offset: 2px; }
   margin-inline: auto;
   padding-inline: 20px;
 }
-section { padding-block: var(--sp-6); }          /* 56px mobile */
-@media (min-width: 720px) { section { padding-block: var(--sp-7); } } /* 80px desktop */
+section { padding-block: var(--section-y); }
+@media (min-width: 720px) { :root { --section-y: 48px; } }  /* -> 96px between sections */
 
-.section-head { text-align: center; margin-bottom: var(--sp-4); }
+.section-head { text-align: center; margin-bottom: var(--sp-3); }
 .section-head p { color: var(--ink-soft); margin-inline: auto; max-width: var(--measure); }
 
 /* ----------------------------------------------------------------------------
@@ -207,6 +212,58 @@ section { padding-block: var(--sp-6); }          /* 56px mobile */
 .btn--ghost:hover { box-shadow: none; background: var(--accent-wash); }
 
 .btn--on-accent { background: var(--accent-ink); color: var(--accent); }
+
+/* Opt-in CTA treatment: a gloss sweeps across on an interval (and speeds up on
+   hover), plus a springy lift with the arrow sliding right. The sweep is a
+   pseudo-element so it needs no markup and no JS; pointer-events:none keeps it
+   from swallowing the click. Reduced motion is handled in the block at the
+   bottom of this file, which cancels every animation and both transforms. */
+.btn--fx {
+  position: relative;
+  overflow: hidden;                       /* clips the gloss to the pill radius */
+  transition: transform .18s cubic-bezier(.34,1.56,.64,1),
+              box-shadow .25s ease, filter .18s ease;
+}
+.btn--fx::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg,
+    transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: btn-sweep 3.4s ease-in-out infinite;
+}
+.btn--fx:hover::after { animation-duration: 1.1s; }
+/* Lift the label and arrow ABOVE the gloss. Without this the ::after (positioned,
+   z-index:auto) paints over the in-flow text and the label's contrast collapses
+   from 6.6:1 to ~1.9:1 each time the sweep crosses it, failing AA on the primary
+   CTA. The glint should ride on the fill, not wash out the words. */
+.btn--fx > * { position: relative; z-index: 1; }
+/* Holds off-screen for the first 55% of the cycle, so the gloss reads as an
+   occasional glint rather than a continuous shimmer. */
+@keyframes btn-sweep {
+  0%, 55% { transform: translateX(-120%); }
+  100%    { transform: translateX(120%); }
+}
+
+/* .btn--on-accent is a near-black button, where the same 55% white gloss reads as
+   a harsh flash instead of a sheen. Same motion, much softer highlight. */
+.btn--on-accent.btn--fx::after {
+  background: linear-gradient(105deg,
+    transparent 35%, rgba(255,255,255,0.18) 50%, transparent 65%);
+}
+
+.btn--fx:hover  { transform: translateY(-3px) scale(1.02); }
+.btn--fx:active { transform: translateY(1px) scale(0.985); }
+
+.btn-arrow { display: inline-block; transition: transform .22s cubic-bezier(.34,1.56,.64,1); }
+.btn--fx:hover .btn-arrow { transform: translateX(5px); }
+
+/* Mid-submit the button should stop asking for attention. */
+.btn--fx:disabled { cursor: default; opacity: 0.85; }
+.btn--fx:disabled::after { animation: none; opacity: 0; }
+.btn--fx:disabled:hover { transform: none; }
+.btn--fx:disabled:hover .btn-arrow { transform: none; }
 
 /* ----------------------------------------------------------------------------
    REUSABLE CTA CLUSTER
@@ -412,9 +469,9 @@ section { padding-block: var(--sp-6); }          /* 56px mobile */
    FOOTER
    ---------------------------------------------------------------------------- */
 .site-footer {
-  padding-block: var(--sp-6);
+  padding-block: var(--sp-5);
   border-top: 1px solid var(--card-border);
-  margin-top: var(--sp-6);
+  margin-top: var(--sp-4);
 }
 .site-footer .container { max-width: 720px; }
 .site-footer p, .site-footer small { color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
@@ -444,15 +501,26 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 
 .field { margin-bottom: var(--sp-2); text-align: left; }
 .field label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-.field input {
+.field input, .field select, .field textarea {
   width: 100%; font-family: inherit; font-size: 16px; /* 16px avoids iOS zoom */
   padding: 13px 14px; border-radius: var(--radius-sm);
   border: 1.5px solid var(--card-border); background: #fff; color: var(--ink);
 }
-.field input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.field textarea { resize: vertical; min-height: 108px; line-height: 1.5; }
+/* native select arrow varies by OS; normalise the box, keep the OS control */
+.field select { appearance: none; background-image: none; cursor: pointer; padding-right: 40px; }
+.field .select-wrap { position: relative; }
+.field .select-wrap::after {
+  content: ""; position: absolute; right: 16px; top: 50%; width: 9px; height: 9px;
+  border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft);
+  transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash);
+}
 .field .hint { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
 .field .error-msg { color: var(--danger); font-size: 13px; margin-top: 5px; display: none; }
-.field.has-error input { border-color: var(--danger); }
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: var(--danger); }
 .field.has-error .error-msg { display: block; }
 .modal .btn { margin-top: var(--sp-1); }
 .modal .form-foot { font-size: 12px; color: var(--ink-soft); margin-top: var(--sp-2); text-align: center; }
@@ -478,6 +546,64 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   font-weight: 800; flex: none;
 }
 .step-num::before { content: counter(step); }
+
+/* the two "watch first" videos: no card wrapper, just headline + caption above
+   each player, stacked straight down the page. The frame around the still is
+   the player itself, not a container. */
+.video-stack { display: grid; gap: var(--sp-5); grid-template-columns: 1fr; }
+.video-head { text-align: center; margin-bottom: var(--sp-3); }
+.video-head h2 { margin-bottom: var(--sp-2); }
+.video-head p { color: var(--ink-soft); max-width: var(--measure); margin: 0 auto; }
+.video-link { display: block; border-radius: var(--radius); text-decoration: none; }
+.video-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.video-link .media-frame { transition: transform .18s ease, box-shadow .25s ease; }
+.video-link:hover .media-frame { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* ----------------------------------------------------------------------------
+   PROGRESS BAR (top of the thank-you / almost-registered page)
+   Default (no-JS) state = the fill already sits at its final width. JS adds
+   .js-armed to start it at zero, then animates it to the real value.
+   ---------------------------------------------------------------------------- */
+.progress-band { padding-top: var(--sp-3); }
+.progress-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2);
+  margin-bottom: 10px;
+}
+.progress-step {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent-strong);
+}
+.progress-pct { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.progress-track {
+  height: 10px; border-radius: var(--radius-pill); background: var(--accent-wash);
+  border: 1px solid var(--card-border); overflow: hidden;
+}
+.progress-fill {
+  height: 100%; width: var(--progress, 88%); border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width 1.1s cubic-bezier(.22,.7,.24,1);
+}
+/* arming must be instant, otherwise the bar visibly rewinds from full to zero
+   before it fills. Transitions use the after-change style, so releasing the
+   class still animates 0 -> target. */
+.progress-band.js-armed .progress-fill { width: 0; transition: none; }
+
+/* ----------------------------------------------------------------------------
+   INLINE INTAKE FORM (bottom of the thank-you page)
+   Same field styling as the modal, laid out two-up on wider screens.
+   ---------------------------------------------------------------------------- */
+.intake-grid { display: grid; gap: 0 var(--sp-3); grid-template-columns: 1fr; }
+@media (min-width: 640px) {
+  .intake-grid { grid-template-columns: 1fr 1fr; }
+  .intake-grid .field--wide { grid-column: 1 / -1; }
+}
+.intake-form .btn { margin-top: var(--sp-2); }
+.intake-form .form-foot {
+  font-size: 12px; color: var(--ink-soft); margin-top: var(--sp-2); margin-bottom: 0;
+}
+/* (the old in-place success panel is gone: the intake form now redirects to
+   confirmed.html, so the .intake-done rules were removed with it) */
+[hidden] { display: none !important; }
 
 /* ----------------------------------------------------------------------------
    TRAINING TIMELINE (scroll-activated checklist + confetti payoff)
@@ -578,9 +704,275 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 /* ----------------------------------------------------------------------------
    REDUCED MOTION
    ---------------------------------------------------------------------------- */
+/* ----------------------------------------------------------------------------
+   CONFIRMATION PAGE (confirmed.html)
+   ---------------------------------------------------------------------------- */
+
+/* Page-wide confetti burst. Fixed layer over everything, never interactive.
+   JS injects the pieces; with JS off the layer stays empty and invisible. */
+.celebrate-layer {
+  position: fixed; inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.celebrate-piece {
+  position: absolute;
+  top: 22%; left: 50%;                 /* launches from behind the headline */
+  width: 9px; height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: celebrate-arc var(--dur, 2600ms) cubic-bezier(.18,.7,.42,1) var(--delay, 0ms) forwards;
+}
+/* Up and outward first, then falls past the fold: a burst, not a snowfall. */
+@keyframes celebrate-arc {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+  8%   { opacity: 1; }
+  32%  { transform: translate(calc(var(--dx) * 0.42), var(--peak, -22vh))
+                    rotate(calc(var(--rot) * 0.35)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), 96vh) rotate(var(--rot)) scale(0.9); }
+}
+
+/* The completed progress fill, when no JS is driving it. */
+.progress-fill.is-complete { width: 100%; }
+
+/* Testimonials */
+.quote-grid { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
+@media (min-width: 720px) { .quote-grid { grid-template-columns: 1fr 1fr; } }
+.quote-card { margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.quote-card blockquote { margin: 0; }
+.quote-card blockquote p { margin: 0; color: var(--ink); font-size: 15.5px; line-height: 1.6; }
+.quote-card figcaption {
+  display: flex; flex-direction: column; gap: 2px;
+  margin-top: auto; padding-top: var(--sp-2);
+  border-top: 1px solid var(--card-border);
+}
+.quote-name { font-weight: 800; font-size: 14px; }
+.quote-role { color: var(--ink-soft); font-size: 13px; }
+
+/* FAQ — native <details>, so it opens with JS off */
+.faq { display: grid; gap: var(--sp-2); }
+.faq-item {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.faq-item summary {
+  cursor: pointer; list-style: none;
+  padding: 16px 46px 16px 18px;
+  font-weight: 700; font-size: 15.5px; line-height: 1.45;
+  position: relative;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+/* chevron */
+.faq-item summary::after {
+  content: ""; position: absolute; right: 18px; top: 50%;
+  width: 9px; height: 9px;
+  border-right: 2.5px solid var(--accent-strong);
+  border-bottom: 2.5px solid var(--accent-strong);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform .2s ease;
+}
+.faq-item[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
+.faq-item[open] summary { color: var(--accent-strong); }
+.faq-body { padding: 0 18px 18px; }
+.faq-body p { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.65; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js-ready .reveal { opacity: 1 !important; transform: none !important; }
   .btn:hover { transform: none; }
+  /* the opt-in CTA: no lift, no arrow slide, and the gloss parked out of frame */
+  .btn--fx:hover, .btn--fx:active { transform: none; }
+  .btn--fx:hover .btn-arrow { transform: none; }
+  .btn--fx::after { opacity: 0; }
+  /* no confetti at all: JS skips generating it, this is the belt-and-braces */
+  .celebrate-layer { display: none; }
+  .faq-item summary::after { transition: none; }
+}
+
+/* ============================================================================
+   BONUS SECTION ANIMATION
+
+   Four deliberate deviations from the spec as written, each fixing a defect
+   that would otherwise land silently. All four are noted at the point of use.
+   ============================================================================ */
+
+/* [1] The featured card is scaled 1.05 on desktop (see .bonus--featured in the
+   BONUSES block above). Writing scale(1) into the entrance/hover transforms
+   would out-specify that and flatten the card's emphasis. Carrying the resting
+   scale in a variable keeps it intact at every stage of the animation. */
+.bonus-grid .bonus { --bonus-scale: 1; --bonus-rest-shadow: var(--shadow); }
+@media (min-width: 720px) {
+  .bonus-grid .bonus--featured { --bonus-scale: 1.05; --bonus-rest-shadow: var(--shadow-lg); }
+}
+
+/* Transitions live on the un-armed selector so hover still works with JS off. */
+.bonus-grid .bonus {
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
+  transition-delay: calc(var(--i, 0) * 110ms);
+  will-change: opacity, transform;
+}
+
+/* [2] The spec gated its JS-off fallback on a `.no-js` class that this project
+   never sets, so with JS disabled the cards would have stayed at opacity:0
+   forever. This project's convention is the inverse and is used here: the
+   default CSS is the finished, lit state, and JS adds .js-armed to enter the
+   dormant state. JS off means no .js-armed, means nothing ever hides. */
+.bonus-grid.js-armed .bonus {
+  opacity: 0;
+  transform: translateY(22px) scale(calc(var(--bonus-scale) * 0.985));
+}
+.bonus-grid.js-armed.is-in .bonus {
+  opacity: 1;
+  transform: translateY(0) scale(var(--bonus-scale));
+}
+
+.bonus-grid .bonus .icon-wrap {
+  transition:
+    opacity 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--i, 0) * 110ms + 190ms);
+}
+.bonus-grid.js-armed .bonus .icon-wrap {
+  opacity: 0;
+  transform: scale(0.72) rotate(-10deg);
+}
+.bonus-grid.js-armed.is-in .bonus .icon-wrap {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Icon stroke draws itself in a beat after the card lands. */
+.bonus-grid .bonus .icon-wrap svg [stroke],
+.bonus-grid .bonus .icon-wrap svg path,
+.bonus-grid .bonus .icon-wrap svg circle {
+  transition: stroke-dashoffset 760ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 110ms + 280ms);
+}
+.bonus-grid.js-armed .bonus .icon-wrap svg [stroke],
+.bonus-grid.js-armed .bonus .icon-wrap svg path,
+.bonus-grid.js-armed .bonus .icon-wrap svg circle {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+}
+.bonus-grid.js-armed.is-in .bonus .icon-wrap svg [stroke],
+.bonus-grid.js-armed.is-in .bonus .icon-wrap svg path,
+.bonus-grid.js-armed.is-in .bonus .icon-wrap svg circle {
+  stroke-dashoffset: 0;
+}
+
+/* "Most valued" tag: drops in, then one sheen passes over it. */
+.bonus-grid .bonus--featured .tag {
+  position: relative;
+  overflow: hidden;
+  transition:
+    opacity 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: 620ms;
+}
+.bonus-grid.js-armed .bonus--featured .tag {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.94);
+}
+.bonus-grid.js-armed.is-in .bonus--featured .tag {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.bonus-grid .bonus--featured .tag::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(-140%);
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+}
+.bonus-grid.js-armed.is-in .bonus--featured .tag::after {
+  animation: bonus-sheen 1100ms ease-out 1000ms 1 forwards;
+}
+@keyframes bonus-sheen {
+  from { transform: translateX(-140%); }
+  to   { transform: translateX(140%); }
+}
+
+/* [3] The spec's keyframes started and ended at `box-shadow: 0 0 0 0 rgba(0,0,0,0)`,
+   which would have stripped the card's resting shadow (--shadow, or --shadow-lg
+   on desktop) the moment the loop began. Both stops now carry the resting shadow
+   plus a second layer whose alpha is the only thing animating, so the pulse adds
+   depth instead of replacing it, and the two stops interpolate smoothly because
+   the shadow count matches. */
+.bonus-grid.js-armed.is-in .bonus--featured {
+  animation: bonus-breathe 5.5s ease-in-out 1600ms infinite;
+}
+@keyframes bonus-breathe {
+  0%, 100% { box-shadow: var(--bonus-rest-shadow), 0 10px 34px -14px rgba(0, 0, 0, 0); }
+  50%      { box-shadow: var(--bonus-rest-shadow), 0 10px 34px -14px rgba(0, 0, 0, 0.28); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* [4] Selectors carry .js-armed.is-in so they out-specify the entrance rules
+     above; without that the hover state would never win. transition-delay is
+     also reset, otherwise the third card inherits its 220ms stagger delay and
+     takes a fifth of a second to react to the pointer. */
+  .bonus-grid.js-armed.is-in .bonus:hover {
+    transform: translateY(-5px) scale(var(--bonus-scale));
+    box-shadow: 0 16px 38px -18px rgba(0, 0, 0, 0.34);
+    transition-delay: 0ms;
+  }
+  .bonus-grid.js-armed.is-in .bonus:hover .icon-wrap {
+    transform: scale(1.07) rotate(-4deg);
+    transition-delay: 0ms;
+    transition-duration: 260ms;
+  }
+  .bonus-grid.js-armed.is-in .bonus--featured:hover {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bonus-grid .bonus,
+  .bonus-grid.js-armed .bonus,
+  .bonus-grid .bonus .icon-wrap,
+  .bonus-grid.js-armed .bonus .icon-wrap,
+  .bonus-grid .bonus--featured .tag,
+  .bonus-grid.js-armed .bonus--featured .tag {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  /* the featured card keeps its desktop emphasis scale even with motion off */
+  @media (min-width: 720px) {
+    .bonus-grid .bonus--featured,
+    .bonus-grid.js-armed .bonus--featured { transform: scale(1.05); }
+  }
+  .bonus-grid .bonus .icon-wrap svg [stroke],
+  .bonus-grid .bonus .icon-wrap svg path,
+  .bonus-grid .bonus .icon-wrap svg circle,
+  .bonus-grid.js-armed .bonus .icon-wrap svg [stroke],
+  .bonus-grid.js-armed .bonus .icon-wrap svg path,
+  .bonus-grid.js-armed .bonus .icon-wrap svg circle {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .bonus-grid.js-armed.is-in .bonus--featured,
+  .bonus-grid.js-armed.is-in .bonus--featured .tag::after {
+    animation: none;
+  }
 }

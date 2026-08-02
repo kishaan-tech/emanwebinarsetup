@@ -57,7 +57,20 @@ Confetti palette (in `main.js`, mirrors the brand): `#F97316`, `#FBA35C` (light 
 - **Training timeline** — vertical connector threaded through check badges; rows activate on scroll
   (badge pop + ring-flash, text fade-up, connector fill); final row celebrates with an emoji
   pop-in + CSS confetti burst. Reversible on scroll-up.
+- **Progress bar** (thank-you) — 10px `--accent-wash` track with an `--accent` fill on a pill
+  radius; small-caps step label left, percent right. Fills 0 to its start value over 1.1s on
+  load, then eases forward again each time the visitor completes a tracked action. Renders at
+  its starting width with JS off.
+- **Video block** (thank-you) — no card. Centered headline + caption above a `.media-frame`
+  player, stacked down the page with `--sp-6` between blocks. The frame lifts slightly on hover
+  since the whole still is the play target.
 - **Modal** — native `<dialog>`: trapped focus, Esc + backdrop close, 16px inputs (no iOS zoom).
+- **Form fields** — one `.field` style shared by the modal and the inline thank-you form; covers
+  `input`, `select` (custom chevron via `.select-wrap`), and `textarea`. 16px text to avoid iOS
+  zoom; error state is a `--danger` border plus a `role="alert"` message.
+- **Inline intake form** (thank-you) — same fields laid out two-up above 640px (`.intake-grid`,
+  `.field--wide` spans both columns); on success the form is replaced in place by a centered
+  success panel rather than redirecting.
 
 ## Motion
 Subtle and purposeful. Scroll reveal (fade/slide-up via IntersectionObserver). Button hover lift.

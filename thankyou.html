@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>You're registered · The Brand Operator</title>
+  <title>You're almost registered · The Brand Operator</title>
   <meta name="robots" content="noindex" />
 
   <link rel="preconnect" href="https://api.fontshare.com" />
@@ -29,25 +29,82 @@
   <main>
 
     <!-- =================================================================== -->
-    <!-- CONFIRMATION HERO                                                   -->
+    <!-- PROGRESS BAR                                                        -->
+    <!-- =================================================================== -->
+    <div class="progress-band" data-progress>
+      <div class="container">
+        <div class="progress-head">
+          <span class="progress-step" data-progress-step data-cfg="progressStepLabel">Almost there</span>
+          <span class="progress-pct" data-progress-pct aria-hidden="true">88% complete</span>
+        </div>
+        <div class="progress-track"
+             role="progressbar"
+             data-progress-track
+             aria-valuenow="88" aria-valuemin="0" aria-valuemax="100"
+             aria-label="Registration progress">
+          <div class="progress-fill" data-progress-fill></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- HERO                                                                -->
     <!-- =================================================================== -->
     <section class="hero" aria-labelledby="ty-title">
       <div class="container center">
-        <div class="success-mark reveal" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-        </div>
-
-        <!-- PLACEHOLDER START: confirmation headline + subhead -->
+        <!-- PLACEHOLDER START: headline + subhead -->
         <h1 id="ty-title" class="reveal">
-          You're registered<span data-firstname-wrap>, <span data-firstname>there</span></span>.
+          You're almost registered<span data-firstname-wrap>, <span data-firstname>there</span></span>.
         </h1>
         <p class="subhead reveal">
-          Your seat is saved for the live training on
-          <strong data-cfg="webinarDateLabel">August 6, 2026</strong> at
-          <strong data-cfg="webinarTimeLabel">6:00 PM</strong>
-          <span data-cfg="timezoneLabel">PT</span>.
+          To save your seat, watch these two videos below and join our private group for free...
         </p>
         <!-- PLACEHOLDER END -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- THE TWO VIDEOS (stacked, one above the other)                       -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="video-1-title" style="padding-top:0">
+      <div class="container">
+        <div class="video-stack">
+
+          <div class="video-block reveal">
+            <!-- PLACEHOLDER START: first video headline + caption -->
+            <div class="video-head">
+              <h2 id="video-1-title">How to attend</h2>
+              <p>
+                Where the join link comes from, when the room opens, and what to do if the
+                email does not show up.
+              </p>
+            </div>
+            <!-- PLACEHOLDER END -->
+            <a class="video-link" data-how-video href="#" rel="noopener" aria-label="Play the how to attend video">
+              <div class="media-frame">
+                <img src="assets/img/how-to-attend-video.svg" alt="" />
+              </div>
+            </a>
+          </div>
+
+          <div class="video-block reveal">
+            <!-- PLACEHOLDER START: second video headline + caption -->
+            <div class="video-head">
+              <h2 id="video-2-title">Why you should attend</h2>
+              <p>
+                Who it is built for, what we cover on the call, and the decisions it is
+                meant to help you make.
+              </p>
+            </div>
+            <!-- PLACEHOLDER END -->
+            <a class="video-link" data-why-video href="#" rel="noopener" aria-label="Play the why you should attend video">
+              <div class="media-frame">
+                <img src="assets/img/why-attend-video.svg" alt="" />
+              </div>
+            </a>
+          </div>
+
+        </div>
       </div>
     </section>
 
@@ -120,29 +177,72 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- WHILE YOU WAIT (soft next step)                                     -->
+    <!-- CUSTOM FORM (final step, bottom of the page)                        -->
     <!-- =================================================================== -->
-    <section aria-labelledby="wait-title" style="padding-top:0">
+    <section aria-labelledby="intake-title" style="padding-top:0">
       <div class="container">
         <div class="card reveal">
-          <div class="two-col media-right">
-            <div class="media">
-              <div class="media-frame">
-                <img src="assets/img/eman-video.svg" alt="Placeholder for a short video from Emanuel Ruiz" />
-              </div>
-            </div>
-            <div>
-              <div class="pill" style="margin-bottom:var(--sp-2)">While you wait</div>
-              <!-- PLACEHOLDER START: while-you-wait copy -->
-              <h2 id="wait-title">A short note from Eman before we meet live</h2>
-              <p class="ink-soft">
-                Watch this quick video for what to bring and how to get the most out of the training.
-                No preparation required. Just come ready to take notes.
-              </p>
-              <!-- PLACEHOLDER END -->
-              <a class="btn" data-watch-link href="#" rel="noopener" style="margin-top:var(--sp-1)"><!-- PLACEHOLDER -->Watch the video</a>
-            </div>
+
+          <!-- PLACEHOLDER START: form heading -->
+          <div class="section-head">
+            <h2 id="intake-title">Last step: confirm your seat</h2>
+            <p class="ink-soft">
+              Tell us where you are with Amazon so the training answers the questions
+              operators at your stage are actually asking.
+            </p>
           </div>
+          <!-- PLACEHOLDER END -->
+
+          <form class="intake-form" data-intake-form novalidate>
+            <div class="intake-grid">
+              <div class="field">
+                <label for="in-firstname">First name</label>
+                <input id="in-firstname" name="firstname" type="text" autocomplete="given-name" required aria-describedby="in-firstname-error" />
+                <span class="error-msg" id="in-firstname-error" role="alert">Please enter your first name.</span>
+              </div>
+
+              <div class="field">
+                <label for="in-email">Email</label>
+                <input id="in-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="in-email-error" />
+                <span class="error-msg" id="in-email-error" role="alert">Please enter a valid email address.</span>
+              </div>
+
+              <div class="field">
+                <label for="in-phone">Phone <span class="ink-soft" style="font-weight:400">(optional)</span></label>
+                <input id="in-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="in-phone-hint" />
+                <span class="hint" id="in-phone-hint">For text reminders only. We will not share your number.</span>
+              </div>
+
+              <!-- PLACEHOLDER START: qualifying question + options -->
+              <div class="field">
+                <label for="in-stage">Where are you right now</label>
+                <div class="select-wrap">
+                  <select id="in-stage" name="stage" required aria-describedby="in-stage-error">
+                    <option value="">Choose one</option>
+                    <option>Researching, not started yet</option>
+                    <option>Set up, no product live yet</option>
+                    <option>Selling, working on consistency</option>
+                    <option>Selling, scaling and hiring</option>
+                  </select>
+                </div>
+                <span class="error-msg" id="in-stage-error" role="alert">Please choose where you are right now.</span>
+              </div>
+
+              <div class="field field--wide">
+                <label for="in-question">What do you most want covered on the call <span class="ink-soft" style="font-weight:400">(optional)</span></label>
+                <textarea id="in-question" name="question" rows="4" aria-describedby="in-question-hint"></textarea>
+                <span class="hint" id="in-question-hint">One or two sentences is plenty. Eman reads these before the training.</span>
+              </div>
+              <!-- PLACEHOLDER END -->
+            </div>
+
+            <button class="btn btn--block" type="submit"><!-- PLACEHOLDER -->Confirm my seat</button>
+            <p class="form-foot"><!-- PLACEHOLDER -->No spam. You can unsubscribe at any time.</p>
+          </form>
+
+          <!-- On success this form no longer swaps in place: it redirects to
+               confirmed.html, which carries the confirmation, testimonials and FAQ. -->
+
         </div>
       </div>
     </section>

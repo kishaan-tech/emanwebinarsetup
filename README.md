@@ -1,10 +1,13 @@
 # The Brand Operator — Webinar Registration Funnel
 
 A plain static site (no build step, no framework) for Emanuel "Eman LA" Ruiz's free live
-Amazon FBA training. Two pages:
+Amazon FBA training. Three pages, in the order a visitor sees them:
 
-- **`index.html`** — registration landing page (opt-in).
-- **`thankyou.html`** — confirmation page shown after someone registers.
+1. **`index.html`** — registration landing page (opt-in). The modal form redirects to...
+2. **`thankyou.html`** — "you're almost registered": two videos plus an intake form. Submitting
+   that form redirects to...
+3. **`confirmed.html`** — "your spot is confirmed": progress bar at 100%, confetti burst,
+   testimonials, and an objection-handling FAQ.
 
 Open `index.html` by double-clicking it. It works from `file://` and from any static host
 (Netlify, Vercel, S3, GitHub Pages, a plain web server — just upload the whole folder).
@@ -40,7 +43,9 @@ will almost certainly change:
 | `socialProofCount` / `socialProofLabel` | The "Trusted by 300+ operators" line. |
 | `ratingStars` / `avatarCount` | Stars and avatars drawn in the social-proof strips. |
 | `reminderGroupUrl` | The WhatsApp/Telegram invite link on the thank-you page. |
-| `watchVideoUrl` | The "while you wait" video link on the thank-you page. |
+| `howToAttendVideoUrl` / `whyAttendVideoUrl` | The two video links on the thank-you page. Until each holds a real URL its still stays on `#`. |
+| `progressPercent` | Where the thank-you progress bar **starts** (0-100). It advances on its own from there. |
+| `progressStepLabel` / `progressDoneLabel` | The small caps label above the bar, and what it changes to at 100%. |
 | `googleCalendarUrl` | Leave `""` to auto-build the Google Calendar link from the date. |
 | `privacyUrl` / `termsUrl` | Footer legal links. |
 | `year` | Footer copyright year. |
@@ -77,38 +82,89 @@ margins, capital, and decisions.
 
 ---
 
-## 3) Plugging in the real form (email tool / CRM / webhook)
+## 3) Webhooks — sending submissions to Zapier and your dashboard
 
-When someone submits the registration modal, the site calls **one function** in
-`assets/js/main.js`:
+**You do not need to touch the JavaScript.** Both forms already POST to whatever you list in
+`webhooks` in `assets/js/config.js`. Paste your URLs and you are done:
 
 ```js
-function submitRegistration(data) {
-  // data = { firstName, email, phone }
-  ...
+webhooks: [
+  { name: "zapier",    url: "", noCors: false, headers: {} },
+  { name: "dashboard", url: "", noCors: false, headers: {} }
+],
+```
+
+Leave a `url` as `""` to switch that destination off. Add more entries freely.
+
+**Zapier:** create a Zap, pick trigger "Webhooks by Zapier" → event "Catch Hook", copy the
+custom webhook URL it gives you, and paste it in. Nothing else to configure.
+
+**Your dashboard:** paste your endpoint. It must answer the browser's CORS preflight, meaning
+it responds to `OPTIONS` and returns:
+
+```
+Access-Control-Allow-Origin: https://your-funnel-domain.com
+Access-Control-Allow-Headers: content-type
+Access-Control-Allow-Methods: POST, OPTIONS
+```
+
+If you cannot add those headers, set `noCors: true` for that entry. The request still gets
+delivered, but the browser hides the response, so failures become undetectable and the retry
+queue can no longer protect it. Prefer real CORS headers.
+
+### What gets sent
+
+One JSON body per submission, the same shape for both forms:
+
+```json
+{
+  "event": "registration",
+  "submittedAt": "2026-08-01T18:04:11.522Z",
+  "page": "/index.html",
+  "pageUrl": "https://.../index.html?utm_source=fb&ad_id=...",
+  "referrer": "...", "userAgent": "...",
+  "webinarISO": "...", "eventTitle": "...",
+  "firstName": "...", "email": "...", "phone": "...",
+  "utm_source": "...", "utm_medium": "...", "utm_content": "...",
+  "campaign_id": "...", "ad_id": "...", "placement": "...", "fbclid": "...",
+  "_fbc": "...", "_fbp": "...",
+  "meta_lead_event_id": "...", "meta_submit_event_id": "...", "meta_complete_event_id": "...",
+  "client_ip_address": ""
 }
 ```
 
-Right now it is a stub that just resolves so the page redirects. To connect your provider,
-open `main.js`, find `submitRegistration`, and uncomment/edit the `fetch` example:
+`event` is `"registration"` from the opt-in modal and `"intake"` from the thank-you form
+(which also carries `stage` and `question`). Branch on it in your Zap.
+
+### Reliability
+
+- The visitor is **never** made to wait on a webhook. Sends fire in parallel with an
+  8s timeout (`webhookTimeoutMs`), and the page moves on either way.
+- Requests use `keepalive: true`, so an in-flight send is not cancelled by the redirect.
+- If a submission reaches **no** destination, it is parked in `localStorage` and retried on
+  the next page load. Since each form redirects immediately, a failed send is normally retried
+  within seconds. The queue is capped at 25 and gives up after 5 attempts.
+
+### Two things to know
+
+- **Never put a secret API key in `headers`.** Everything in `config.js` is public and readable
+  in devtools. Use a write-only endpoint or a public ingest key that can only create records.
+- **`client_ip_address` is always sent empty.** A browser cannot read its own public IP. Your
+  endpoint must fill it from the inbound request, which is also what Meta's Conversions API
+  expects.
+
+### Meta Pixel deduplication
+
+The three `meta_*_event_id` values are generated once per visit and exposed on
+`window.FUNNEL_ATTRIBUTION`. Pass the same ID to the browser Pixel so Meta can deduplicate it
+against your server-side CAPI call instead of double-counting:
 
 ```js
-return fetch("https://YOUR-ENDPOINT.example/subscribe", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(data)
-}).then(function (res) {
-  if (!res.ok) throw new Error("Registration failed");
-  return res.json();
-});
+fbq('track', 'Lead', {}, { eventID: window.FUNNEL_ATTRIBUTION.meta_lead_event_id });
 ```
 
-Point it at your email platform's form endpoint, a Zapier/Make webhook, or your CRM API.
-It must **return a Promise**. When it resolves, the site stores the first name in
-`sessionStorage` and redirects to `thankyou.html`.
-
-**Privacy note:** no personal data is ever placed in the URL. Only the first name is passed
-to the thank-you page, via `sessionStorage` (key set by `firstNameStorageKey` in config).
+**Privacy note:** no personal data is ever placed in a URL. Only the first name is passed
+between pages, via `sessionStorage` (key set by `firstNameStorageKey` in config).
 
 ---
 
@@ -150,9 +206,16 @@ auto-derived and must be changed by hand if you reskin: the seat-meter heatmap t
 ## 6) Replacing the placeholder images
 
 `assets/img/` holds labelled solid-colour SVG placeholders (`eman-photo.svg`, `group-photo.svg`,
-`logo.svg`, and `eman-video.svg`, which is now used only on the thank-you "while you wait" card).
-Swap them for real assets, keeping the same filenames, or update the `src` in the HTML. On the
-thank-you page you can replace that `<img>` with a real `<iframe>` embed if you prefer.
+`logo.svg`, and `how-to-attend-video.svg` / `why-attend-video.svg` for the two thank-you videos).
+Swap them for real assets, keeping the same filenames, or update the `src` in the HTML.
+
+On the thank-you page each still is wrapped in a link that opens the configured video URL. To use
+a real inline player instead, replace the whole `<a class="video-link">...</a>` with your
+`<iframe>` embed. Keep the `data-how-video` / `data-why-video` attribute on whatever element the
+visitor clicks, or the progress bar will stop advancing when they watch.
+
+`eman-video.svg` is no longer referenced (it belonged to the removed "while you wait" card) and
+can be deleted whenever you like.
 
 ---
 
