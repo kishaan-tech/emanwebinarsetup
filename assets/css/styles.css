@@ -42,7 +42,7 @@
   /* Vertical rhythm between page sections. Adjacent sections each apply this as
      padding, so the gap a visitor SEES is 2x this number. One place to tune the
      whole page's density -- raise for airier, lower for tighter. */
-  --section-y: 34px;   /* mobile  -> 68px between sections */
+  --section-y: 16px;   /* mobile  -> 32px between sections */
 
   --radius:    20px;
   --radius-sm: 12px;
@@ -50,7 +50,9 @@
   --maxw:      860px;   /* content column */
   --measure:   65ch;    /* readable text measure */
 
-  --font: "General Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+  /* Instrument Sans tops out at 700, so 700 IS the site's bold. Do not set 800
+     anywhere: the browser would synthesise it and the result looks smeared. */
+  --font: "Instrument Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
           Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -94,7 +96,7 @@ body::before {
 
 img, svg { max-width: 100%; height: auto; display: block; }
 
-h1, h2, h3 { color: var(--ink); line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 var(--sp-2); font-weight: 800; }
+h1, h2, h3 { color: var(--ink); line-height: 1.12; letter-spacing: -0.01em; margin: 0 0 var(--sp-2); font-weight: 700; }
 h1 { font-size: clamp(30px, 6vw, 46px); }
 h2 { font-size: clamp(24px, 4.4vw, 34px); }
 h3 { font-size: clamp(19px, 3vw, 22px); }
@@ -132,9 +134,9 @@ a { color: var(--accent-strong); text-underline-offset: 2px; }
   padding-inline: 20px;
 }
 section { padding-block: var(--section-y); }
-@media (min-width: 720px) { :root { --section-y: 48px; } }  /* -> 96px between sections */
+@media (min-width: 720px) { :root { --section-y: 24px; } }  /* -> 48px between sections */
 
-.section-head { text-align: center; margin-bottom: var(--sp-3); }
+.section-head { text-align: center; margin-bottom: var(--sp-2); }
 .section-head p { color: var(--ink-soft); margin-inline: auto; max-width: var(--measure); }
 
 /* ----------------------------------------------------------------------------
@@ -165,7 +167,7 @@ section { padding-block: var(--section-y); }
 }
 .wordmark {
   display: inline-flex; align-items: center; gap: 10px;
-  font-weight: 800; letter-spacing: 0.14em; font-size: 14px; color: var(--ink);
+  font-weight: 700; letter-spacing: 0.14em; font-size: 14px; color: var(--ink);
   text-transform: uppercase; text-decoration: none;
 }
 .wordmark img { width: 26px; height: 26px; }
@@ -182,6 +184,33 @@ section { padding-block: var(--section-y); }
   font-size: 13px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.4;
 }
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+
+/* Breathing dot: the core softens in and out while a ring expands and fades out
+   of it, so it reads as a live signal rather than a static bullet. Same rhythm
+   family as the seat meter and the Live badge. The ring is a pseudo-element so
+   it costs no markup, and it is parked behind the dot with a negative z-index.
+   Cancelled wholesale by the reduced-motion block at the end of this file. */
+.pill--breathe .dot {
+  position: relative;
+  animation: dotbreathe 2.4s ease-in-out infinite;
+}
+.pill--breathe .dot::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  z-index: -1;
+  animation: dotring 2.4s ease-out infinite;
+}
+@keyframes dotbreathe {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%      { transform: scale(0.82); opacity: 0.75; }
+}
+@keyframes dotring {
+  0%   { transform: scale(1); opacity: 0.45; }
+  70%  { transform: scale(2.6); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
 .pill-text { text-wrap: balance; }        /* wraps to tidy, balanced lines on small screens */
 @media (max-width: 430px) {
   .pill { font-size: 12px; padding: 7px 14px; gap: 7px; }
@@ -192,7 +221,7 @@ section { padding-block: var(--section-y); }
    ---------------------------------------------------------------------------- */
 .btn {
   appearance: none; cursor: pointer; border: 0;
-  font-family: inherit; font-weight: 800; font-size: 17px; letter-spacing: 0.01em;
+  font-family: inherit; font-weight: 700; font-size: 17px; letter-spacing: 0.01em;
   color: var(--accent-ink); background: var(--accent);
   padding: 16px 30px; border-radius: var(--radius-pill);
   box-shadow: var(--shadow), 0 0 0 0 var(--accent-wash);
@@ -292,7 +321,11 @@ section { padding-block: var(--section-y); }
    HERO
    ---------------------------------------------------------------------------- */
 .hero { padding-top: var(--sp-4); }
+/* No wordmark bar above it any more, so the pill is the first thing on the page.
+   Just enough room to clear the viewport edge, not a full section's worth. */
+.hero--top { padding-top: var(--sp-2); }
 .hero .pill { margin-bottom: var(--sp-3); }
+.hero--top .pill { margin-bottom: var(--sp-2); }
 .hero h1 { margin-bottom: var(--sp-3); }
 .hero .subhead { font-size: clamp(17px, 2.4vw, 20px); color: var(--ink-soft); max-width: var(--measure); margin-inline: auto; }
 
@@ -319,7 +352,7 @@ section { padding-block: var(--section-y); }
    CAPACITY METER
    ---------------------------------------------------------------------------- */
 .meter-label, .countdown-label {
-  font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--ink-soft); margin-bottom: var(--sp-2);
 }
 .seat-grid {
@@ -349,7 +382,7 @@ section { padding-block: var(--section-y); }
 .meter-head .meter-label { margin-bottom: 0; }
 .live-badge {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--accent-strong);
 }
 .live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
@@ -379,7 +412,7 @@ section { padding-block: var(--section-y); }
   position: relative;
   background: var(--ink); color: #fff;
   border-radius: 10px; min-width: 50px; padding: 12px 8px;
-  font-size: clamp(22px, 5vw, 30px); font-weight: 800; font-variant-numeric: tabular-nums;
+  font-size: clamp(22px, 5vw, 30px); font-weight: 700; font-variant-numeric: tabular-nums;
   box-shadow: var(--shadow);
 }
 /* the "flip" seam line across the middle of each card */
@@ -388,9 +421,9 @@ section { padding-block: var(--section-y); }
   height: 1px; background: rgba(255,255,255,0.14);
 }
 .cd-tag { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin-top: 6px; font-weight: 700; }
-.cd-sep { color: var(--accent-strong); font-size: clamp(20px, 4vw, 26px); font-weight: 800; padding-top: 10px; animation: softpulse 1.4s ease-in-out infinite; }
+.cd-sep { color: var(--accent-strong); font-size: clamp(20px, 4vw, 26px); font-weight: 700; padding-top: 10px; animation: softpulse 1.4s ease-in-out infinite; }
 .countdown.is-live .cd-box { background: var(--accent); }
-.countdown-live-msg { text-align: center; font-weight: 800; color: var(--accent-strong); }
+.countdown-live-msg { text-align: center; font-weight: 700; color: var(--accent-strong); }
 
 /* ----------------------------------------------------------------------------
    BENEFIT / CHECK LISTS
@@ -414,10 +447,25 @@ section { padding-block: var(--section-y); }
 .outcome-list .check-item .line { font-weight: 600; }
 
 /* ----------------------------------------------------------------------------
-   BONUSES (3-col, middle elevated)
+   BONUSES
    ---------------------------------------------------------------------------- */
-.bonus-grid { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
-@media (min-width: 720px) { .bonus-grid { grid-template-columns: repeat(3, 1fr); align-items: center; } }
+/* align-items: stretch (the grid default) is what makes every card in a row
+   match the tallest one. The old 3-up rule used align-items:center, which sized
+   each card to its own content and left the row ragged. */
+.bonus-grid { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; align-items: stretch; }
+
+/* Four-card variant: one column on phones, 2x2 everywhere above that.
+   A single row of four inside the 860px content column left each card about
+   187px wide, which is too narrow for a 30-word body sitting under a 56px icon
+   tile. 2x2 gives roughly 398px per card instead. To go back to one row of
+   four, add: @media (min-width:1024px){ .bonus-grid--4 { grid-template-columns:
+   repeat(4,1fr); } } and widen .bonus-section .container. */
+@media (min-width: 560px) { .bonus-grid--4 { grid-template-columns: repeat(2, 1fr); } }
+
+/* the original 3-up layout, for any grid that does not opt into --4 */
+@media (min-width: 720px) {
+  .bonus-grid:not(.bonus-grid--4) { grid-template-columns: repeat(3, 1fr); align-items: center; }
+}
 .bonus { text-align: center; }
 .bonus .icon-wrap {
   width: 56px; height: 56px; border-radius: 16px; margin: 0 auto var(--sp-2);
@@ -430,13 +478,17 @@ section { padding-block: var(--section-y); }
   background: var(--accent); color: var(--accent-ink);
   transform: none;
 }
-@media (min-width: 720px) { .bonus--featured { transform: scale(1.05); box-shadow: var(--shadow-lg); } }
+/* The featured card used to sit 5% larger than its neighbours. In a four-up row
+   with equal-height cards that scale makes it taller than the rest, which is the
+   one thing the layout is supposed to avoid, so the emphasis is now carried by
+   the orange fill, the badge, and a deeper shadow instead of size. */
+@media (min-width: 720px) { .bonus--featured { box-shadow: var(--shadow-lg); } }
 .bonus--featured h3 { color: var(--accent-ink); }
 .bonus--featured p { color: rgba(27,18,6,0.74); }
 .bonus--featured .icon-wrap { background: rgba(27,18,6,0.12); }
 .bonus--featured .icon-wrap svg { color: var(--accent-ink); }
 .bonus--featured .tag {
-  display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
   text-transform: uppercase; background: rgba(27,18,6,0.14); color: var(--accent-ink);
   padding: 4px 12px; border-radius: var(--radius-pill); margin-bottom: var(--sp-2);
 }
@@ -450,13 +502,29 @@ section { padding-block: var(--section-y); }
 /* result cards (social proof) */
 .result-grid { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
 @media (min-width: 620px) { .result-grid { grid-template-columns: repeat(3, 1fr); } }
-.result-card .stat { font-size: 22px; font-weight: 800; color: var(--accent-strong); margin-bottom: 4px; }
+.result-card .stat { font-size: 22px; font-weight: 700; color: var(--accent-strong); margin-bottom: 4px; }
 .result-card .who { font-size: 14px; color: var(--ink-soft); }
+
+/* Result screenshots sitting in the same grid as the stat cards. The base
+   .media-frame img uses object-fit:cover with height:100%, which would stretch
+   each screenshot to its grid row and crop the numbers out of it. These are tall
+   portrait captures, so they keep their own aspect ratio and sit at the top of
+   the row instead. */
+.result-grid .media-frame { align-self: start; }
+.result-grid .media-frame img { height: auto; object-fit: contain; }
+
+.results-disclaimer {
+  font-size: 12px; line-height: 1.6; text-align: center;
+  max-width: var(--measure); margin: var(--sp-3) auto 0;
+}
 
 /* consequence split */
 .split { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
 @media (min-width: 720px) { .split { grid-template-columns: 1fr 1fr; } }
-.split .card h3 { display: flex; align-items: center; gap: 10px; }
+/* The column headers no longer carry an icon, so this is a plain block heading
+   sitting flush with the card's left padding. The bullets below stay indented by
+   their own 28px badge column, which reads as a normal heading-over-list. */
+.split .card h3 { display: block; }
 .split-neg { background: var(--danger-wash); border-color: rgba(178,58,46,0.18); }
 
 /* ----------------------------------------------------------------------------
@@ -469,9 +537,9 @@ section { padding-block: var(--section-y); }
    FOOTER
    ---------------------------------------------------------------------------- */
 .site-footer {
-  padding-block: var(--sp-5);
+  padding-block: var(--sp-4);
   border-top: 1px solid var(--card-border);
-  margin-top: var(--sp-4);
+  margin-top: var(--sp-3);
 }
 .site-footer .container { max-width: 720px; }
 .site-footer p, .site-footer small { color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
@@ -543,7 +611,7 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 .step-num {
   counter-increment: step; width: 32px; height: 32px; border-radius: 50%;
   background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
-  font-weight: 800; flex: none;
+  font-weight: 700; flex: none;
 }
 .step-num::before { content: counter(step); }
 
@@ -570,7 +638,7 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   margin-bottom: 10px;
 }
 .progress-step {
-  font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--accent-strong);
 }
 .progress-pct { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
@@ -661,12 +729,10 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 .timeline.js-armed .tl-text { opacity: 0.45; transform: translateY(4px); }
 .timeline.js-armed .tl-item.is-active .tl-text { opacity: 1; transform: none; }
 
-/* ---- celebration: emoji pop-in + CSS confetti burst on the final badge ---- */
-.party-emoji {
-  position: absolute; inset: 0; display: none;
-  align-items: center; justify-content: center;
-  font-size: 18px; line-height: 1; user-select: none; pointer-events: none; z-index: 3;
-}
+/* ---- celebration: CSS confetti burst on the final badge ----
+   The final node used to swap its checkmark for a party emoji. The emoji was
+   removed so all five nodes read identically; the badge keeps its orange fill
+   and checkmark throughout, and only the confetti + pop remain. */
 .confetti-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .confetti-piece {
   position: absolute; top: 50%; left: 50%;
@@ -674,14 +740,11 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   opacity: 0; will-change: transform, opacity;
   animation: confetti-burst 700ms ease-out forwards;
 }
-.tl-badge[data-celebrated] .check-icon { opacity: 0; }
-.tl-badge[data-celebrated] .party-emoji { display: flex; animation: pop-in 420ms ease-out both; }
 .timeline.js-armed .tl-item.is-active .tl-badge[data-celebrated] { animation: badge-celebrate 520ms ease; }
 
 @keyframes badge-pop       { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @keyframes badge-celebrate { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
 @keyframes ring-flash      { 0% { opacity: 0.7; transform: scale(0.7); } 100% { opacity: 0; transform: scale(1.5); } }
-@keyframes pop-in          { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes confetti-burst {
   0%   { transform: translate(-50%,-50%) scale(0) rotate(0); opacity: 0; }
   15%  { opacity: 1; }
@@ -748,7 +811,7 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   margin-top: auto; padding-top: var(--sp-2);
   border-top: 1px solid var(--card-border);
 }
-.quote-name { font-weight: 800; font-size: 14px; }
+.quote-name { font-weight: 700; font-size: 14px; }
 .quote-role { color: var(--ink-soft); font-size: 13px; }
 
 /* FAQ — native <details>, so it opens with JS off */
@@ -803,13 +866,15 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
    that would otherwise land silently. All four are noted at the point of use.
    ============================================================================ */
 
-/* [1] The featured card is scaled 1.05 on desktop (see .bonus--featured in the
-   BONUSES block above). Writing scale(1) into the entrance/hover transforms
-   would out-specify that and flatten the card's emphasis. Carrying the resting
-   scale in a variable keeps it intact at every stage of the animation. */
+/* [1] --bonus-scale carries each card's resting scale through every stage of the
+   animation. It is 1 for all four cards now that the featured card is no longer
+   scaled up (equal-height row), but the hook stays so that reintroducing an
+   emphasis scale does not require rewriting the entrance and hover transforms. */
 .bonus-grid .bonus { --bonus-scale: 1; --bonus-rest-shadow: var(--shadow); }
 @media (min-width: 720px) {
-  .bonus-grid .bonus--featured { --bonus-scale: 1.05; --bonus-rest-shadow: var(--shadow-lg); }
+  /* --bonus-scale stays 1: the featured card is no longer scaled up, so that the
+     four cards keep equal height. Only its resting shadow differs. */
+  .bonus-grid .bonus--featured { --bonus-rest-shadow: var(--shadow-lg); }
 }
 
 /* Transitions live on the un-armed selector so hover still works with JS off. */
@@ -956,11 +1021,8 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
     transition: none;
     animation: none;
   }
-  /* the featured card keeps its desktop emphasis scale even with motion off */
-  @media (min-width: 720px) {
-    .bonus-grid .bonus--featured,
-    .bonus-grid.js-armed .bonus--featured { transform: scale(1.05); }
-  }
+  /* (the featured card is no longer scaled up, so there is no emphasis scale to
+     restore here. Re-adding one would make it taller than the other three.) */
   .bonus-grid .bonus .icon-wrap svg [stroke],
   .bonus-grid .bonus .icon-wrap svg path,
   .bonus-grid .bonus .icon-wrap svg circle,

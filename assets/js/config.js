@@ -21,10 +21,14 @@ window.FUNNEL_CONFIG = {
                          ET = -04:00 (summer) / -05:00 (winter)
      The three "Label" fields below are what humans SEE in the copy. Keep them
      in sync with webinarISO by hand (they are display-only text). */
-  webinarISO:        "2026-08-06T18:00:00-07:00",
-  webinarDateLabel:  "August 6, 2026",   // shown wherever {WEBINAR_DATE} appears
+  /* 6:00 PM Eastern = 3:00 PM Pacific. NOTE the offset is -04:00, not -05:00:
+     August is daylight saving, so Eastern is EDT. Writing the literal "EST"
+     offset here would push the countdown and the calendar invite an hour late. */
+  webinarISO:        "2026-08-12T18:00:00-04:00",
+  webinarDateLabel:  "August 12, 2026",  // shown wherever {WEBINAR_DATE} appears
+  webinarDayLabel:   "WEDNESDAY",         // day of the week in the "LIVE ON ___" heading (keep it matching webinarISO)
   webinarTimeLabel:  "6:00 PM",           // shown wherever {WEBINAR_TIME} appears
-  timezoneLabel:     "PT",                // short tz shown next to the time, e.g. PT / ET / GMT
+  timezoneLabel:     "ET",                // short tz shown next to the time, e.g. PT / ET / GMT
 
   /* ---------------------------------------------------------------------------
      2) LIVE ROOM CAPACITY METER

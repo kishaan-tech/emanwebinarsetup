@@ -765,7 +765,7 @@
       if (reduceMotion || !("IntersectionObserver" in window)) {
         if (reduceMotion) {
           var fb = ul.querySelector(".tl-badge[data-final]");
-          if (fb) fb.setAttribute("data-celebrated", ""); // emoji shows, no confetti
+          if (fb) fb.setAttribute("data-celebrated", ""); // marks it done so no confetti fires
         } else {
           ul.classList.add("js-armed");
           items.forEach(function (li, i) { activate(i); });

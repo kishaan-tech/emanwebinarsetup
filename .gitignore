@@ -7,3 +7,8 @@ Thumbs.db
 
 # Local server / scratch
 *.log
+
+# Raw testimonial source material (~875MB, includes .MOV files far over
+# GitHub's 100MB per-file limit). The web-sized copies that the page actually
+# uses are committed under assets/img/results/.
+assets/testimonials/
