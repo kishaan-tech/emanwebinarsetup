@@ -13,6 +13,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="assets/css/styles.css" />
+
+  <!-- Wistia player runtime. Loaded ONCE for the whole page; the individual
+       videos each pull their own media module next to their markup below. -->
+  <script src="https://fast.wistia.com/player.js" async></script>
 </head>
 <body>
 
@@ -340,30 +344,44 @@
           <p class="ink-soft"><!-- PLACEHOLDER -->A sample of what students have built. Individual results vary.</p>
         </div>
 
-        <div class="media-frame reveal" style="margin-bottom:var(--sp-3)">
-          <img src="assets/img/group-photo.svg" alt="Placeholder for a group photo of students" />
+        <!-- PLACEHOLDER START: results -->
+
+        <!-- Video testimonials FIRST (Wistia, vertical 9:16). The player runtime
+             is loaded once in <head>; each video pulls only its own media module
+             here. The :not(:defined) placeholder rules live in styles.css so the
+             blurred swatch still shows while the web component boots. -->
+        <div class="video-testimonials">
+
+          <figure class="vt-item reveal">
+            <div class="vt-frame">
+              <script src="https://fast.wistia.com/embed/l5a81bdwg3.js" async type="module"></script>
+              <wistia-player media-id="l5a81bdwg3" aspect="0.5625"></wistia-player>
+            </div>
+            <figcaption>A first-time seller who expected to lose money on his test order. Instead he did over $6,000 and 100-plus units in his first seven days of launch, profitably.</figcaption>
+          </figure>
+
+          <figure class="vt-item reveal">
+            <div class="vt-frame">
+              <script src="https://fast.wistia.com/embed/r185w1sed0.js" async type="module"></script>
+              <wistia-player media-id="r185w1sed0" aspect="0.5625"></wistia-player>
+            </div>
+            <figcaption>Stuck at $2,000 a month, he scaled past $20,000 a month, mostly by avoiding the manufacturing, listing, and PPC mistakes that quietly drain cash.</figcaption>
+          </figure>
+
+          <figure class="vt-item reveal">
+            <div class="vt-frame">
+              <script src="https://fast.wistia.com/embed/ejjhtlaboh.js" async type="module"></script>
+              <wistia-player media-id="ejjhtlaboh" aspect="0.5625"></wistia-player>
+            </div>
+            <figcaption>A beginner who was unprofitable and unsure, until he could get direct feedback in the community. Six to eight months later he's at a 35% net margin and launching new products.</figcaption>
+          </figure>
+
         </div>
 
-        <!-- PLACEHOLDER START: result cards -->
+        <!-- Result screenshots below the videos. Sources live in
+             assets/testimonials/; these are resized web copies. width/height are
+             set so the browser reserves space and the section does not jump. -->
         <div class="result-grid">
-          <div class="card result-card reveal">
-            <div class="stat">$20,000+/mo</div>
-            <div class="who">Student reached this in Amazon revenue within their first year.</div>
-          </div>
-          <div class="card result-card reveal">
-            <div class="stat">First product live</div>
-            <div class="who">Student launched a vetted first product after the framework.</div>
-          </div>
-          <div class="card result-card reveal">
-            <div class="stat">Second brand</div>
-            <div class="who">Student reinvested cashflow into a second product line.</div>
-          </div>
-
-          <!-- Student result screenshots. Same .result-grid and same .media-frame
-               treatment as the rest of the section, just more items in the grid.
-               Sources live in assets/testimonials/; these are resized web copies.
-               width/height are set so the browser reserves space and the section
-               does not jump as they load. -->
           <div class="media-frame reveal">
             <img src="assets/img/results/result-01.jpg" width="800" height="1739" loading="lazy" decoding="async"
                  alt="Amazon Seller app dashboard showing 443.3K USD in product sales over the last 30 days, 8,953 dollars today so far, and 110 units ordered." />
