@@ -9,8 +9,11 @@ Amazon FBA training. Three pages, in the order a visitor sees them:
 3. **`confirmed.html`** — "your spot is confirmed": progress bar at 100%, confetti burst,
    testimonials, and an objection-handling FAQ.
 
-Open `index.html` by double-clicking it. It works from `file://` and from any static host
-(Netlify, Vercel, S3, GitHub Pages, a plain web server — just upload the whole folder).
+Open `index.html` by double-clicking it. The pages work from `file://` and from any static
+host. **Form delivery is the exception**: it needs the relay function (`api/register.js`),
+which requires a functions-capable host such as Vercel or Netlify. With no relay reachable
+— a `file://` preview, or a plain static host — the pages behave normally and submissions
+simply no-op rather than being stored or sent. See section 3.
 
 ---
 
@@ -18,11 +21,16 @@ Open `index.html` by double-clicking it. It works from `file://` and from any st
 
 ```
 index.html                 registration landing page
-thankyou.html              confirmation page
+thankyou.html              "almost registered": videos + intake form
+confirmed.html             "spot confirmed": call prep, FAQ, results
+api/register.js            the signed webhook relay (server-side, holds the secret)
 assets/css/styles.css      all styles + the theme colours (one place to reskin)
 assets/js/config.js        ALL editable settings (dates, numbers, links)  <-- edit this
 assets/js/main.js          mechanics: countdown, capacity meter, modal, form, calendar
-assets/img/                labelled placeholder SVGs (replace with real images)
+assets/img/                placeholder SVGs + student result screenshots
+assets/testimonials/       raw source images/video (gitignored, not deployed)
+.env.example               names of the env vars the relay needs (no values)
+WEBHOOK-CONTRACT.md        hand this to whoever builds the dashboard
 README.md                  this file
 ```
 
@@ -82,91 +90,180 @@ margins, capital, and decisions.
 
 ---
 
-## 3) Webhooks — sending submissions to Zapier and your dashboard
+## 3) Where form submissions go
 
-**You do not need to touch the JavaScript.** Both forms already POST to whatever you list in
-`webhooks` in `assets/js/config.js`. Paste your URLs and you are done:
+Both forms POST **once** to a small server function that ships with this repo,
+`api/register.js` — "the relay". The relay holds your secrets, fills in the
+visitor's real IP address, signs the payload so your dashboard can prove it came
+from you, and forwards it on.
+
+```
+browser  ──POST──▶  /api/register  ──┬──▶  your dashboard   (signed)
+                          │          └──▶  Zapier           (best effort)
+                          │
+                    holds the signing secret,
+                    the dashboard URL and the
+                    Zapier URL — none of which
+                    are in the public files
+```
+
+### Why a relay, and not just URLs in config.js
+
+`assets/js/config.js` is downloaded by every visitor and readable in devtools.
+A Zapier Catch Hook URL **is a credential** — anyone who reads it can post
+straight into your Zap, burning your task quota and polluting your email list.
+And a signing secret placed there could simply be copied and used to forge
+signatures, which is worse than no signing at all because it looks trustworthy.
+
+The relay is the only place those values can live where a visitor cannot read
+them. This repo has no bundler, so nothing ever inlines an environment variable
+into a file the browser downloads.
+
+### The one thing you edit in config.js
 
 ```js
-webhooks: [
-  { name: "zapier",    url: "", noCors: false, headers: {} },
-  { name: "dashboard", url: "", noCors: false, headers: {} }
-],
+relayUrl: "/api/register",
 ```
 
-Leave a `url` as `""` to switch that destination off. Add more entries freely.
+| Value | When |
+|---|---|
+| `"/api/register"` | Normal. Relay is on the same domain as the site: no CORS, no preflight. |
+| `"https://.../api/register"` | Relay on a **different** domain. Add this site's origin to `ALLOWED_ORIGINS`. |
+| `""` | Relay off. Falls back to the legacy `webhooks` array (unsigned, public URLs). |
 
-**Zapier:** create a Zap, pick trigger "Webhooks by Zapier" → event "Catch Hook", copy the
-custom webhook URL it gives you, and paste it in. Nothing else to configure.
+### 3a) Deploying the relay
 
-**Your dashboard:** paste your endpoint. It must answer the browser's CORS preflight, meaning
-it responds to `OPTIONS` and returns:
+**Vercel** (least work — `api/*.js` is picked up with no config and never served
+as a static file):
+
+1. Import the repo. Framework preset **Other**, build command **empty**, output
+   directory `.`.
+2. Generate a signing secret:
+   ```bash
+   node -e 'console.log("whsec_"+require("crypto").randomBytes(32).toString("base64"))'
+   ```
+3. Settings → Environment Variables, mark them **Sensitive**, set for Production
+   *and* Preview:
+
+   | Name | Value |
+   |---|---|
+   | `FUNNEL_SIGNING_SECRET` | the `whsec_...` you just generated |
+   | `DASHBOARD_URL` | your dashboard's ingest endpoint |
+   | `ZAPIER_HOOK_URL` | your Zapier Catch Hook URL |
+   | `ALLOWED_ORIGINS` | only if the relay is on another domain |
+   | `FUNNEL_SIGNING_SECRET_PREV` | only while rotating — see the contract doc |
+
+4. Give the same `FUNNEL_SIGNING_SECRET` to your dashboard.
+5. Deploy, then run the checks in §3c.
+
+**Netlify** is equivalent: the file moves to `netlify/functions/register.mjs`,
+must be ESM, and signs with Web Crypto instead of `require("crypto")`. Same wire
+format. Ask if you want that variant.
+
+Locally: `npx vercel dev` serves the static pages *and* the function together,
+pulling env vars from the linked project or `.env.local`.
+
+`.env.example` lists the variable names with empty values and is committed.
+Real values go in the host panel or `.env.local`, which is gitignored — a
+committed secret is in git history permanently, and rotation is then the only fix.
+
+### 3b) Verifying on the dashboard
+
+The full spec — headers, algorithm, copy-pasteable Node verifier, a reproducible
+test vector, the required database dedupe, and what the signature does and does
+not prove — is in **[`WEBHOOK-CONTRACT.md`](WEBHOOK-CONTRACT.md)**. Hand that file
+to whoever builds the dashboard.
+
+The short version:
 
 ```
-Access-Control-Allow-Origin: https://your-funnel-domain.com
-Access-Control-Allow-Headers: content-type
-Access-Control-Allow-Methods: POST, OPTIONS
+webhook-id:        req_<uuid>       unique per delivery attempt
+webhook-timestamp: 1754300000       unix seconds
+webhook-signature: v1,<base64>      HMAC-SHA256 of  id + "." + ts + "." + rawBody
 ```
 
-If you cannot add those headers, set `noCors: true` for that entry. The request still gets
-delivered, but the browser hides the response, so failures become undetectable and the retry
-queue can no longer protect it. Prefer real CORS headers.
+Two things people get wrong: HMAC the **raw** body before parsing (re-serializing
+JSON changes bytes and the signature will fail intermittently), and **dedupe on
+`clientEventId`** (not `meta_lead_event_id`, which is per *visit* — two different
+submissions in one visit share it).
 
 ### What gets sent
 
-One JSON body per submission, the same shape for both forms:
+One JSON body per submission, the same shape from both forms:
 
 ```json
 {
   "event": "registration",
-  "submittedAt": "2026-08-01T18:04:11.522Z",
-  "page": "/index.html",
-  "pageUrl": "https://.../index.html?utm_source=fb&ad_id=...",
-  "referrer": "...", "userAgent": "...",
-  "webinarISO": "...", "eventTitle": "...",
+  "clientEventId": "3f2b...",
+  "submittedAt": "...", "receivedAt": "...", "requestId": "req_...",
+  "client_ip_address": "203.0.113.9",
   "firstName": "...", "email": "...", "phone": "...",
+  "stage": "...", "question": "...",
+  "page": "...", "pageUrl": "...", "referrer": "...", "userAgent": "...",
+  "webinarISO": "...", "eventTitle": "...",
   "utm_source": "...", "utm_medium": "...", "utm_content": "...",
   "campaign_id": "...", "ad_id": "...", "placement": "...", "fbclid": "...",
   "_fbc": "...", "_fbp": "...",
-  "meta_lead_event_id": "...", "meta_submit_event_id": "...", "meta_complete_event_id": "...",
-  "client_ip_address": ""
+  "meta_lead_event_id": "...", "meta_submit_event_id": "...", "meta_complete_event_id": "..."
 }
 ```
 
-`event` is `"registration"` from the opt-in modal and `"intake"` from the thank-you form
-(which also carries `stage` and `question`). Branch on it in your Zap.
+`event` is `"registration"` from the opt-in modal and `"intake"` from the
+thank-you form (which also carries `stage` and `question`). Both now carry the
+full ad attribution.
 
 ### Reliability
 
-- The visitor is **never** made to wait on a webhook. Sends fire in parallel with an
-  8s timeout (`webhookTimeoutMs`), and the page moves on either way.
-- Requests use `keepalive: true`, so an in-flight send is not cancelled by the redirect.
-- If a submission reaches **no** destination, it is parked in `localStorage` and retried on
-  the next page load. Since each form redirects immediately, a failed send is normally retried
-  within seconds. The queue is capped at 25 and gives up after 5 attempts.
+- The visitor is **never** made to wait on delivery. Sends fire in parallel with
+  an 8s browser timeout (`webhookTimeoutMs`), and `keepalive: true` means the
+  redirect cannot cancel an in-flight request.
+- If the **dashboard** fails, the relay returns 502, the browser keeps the lead
+  in a localStorage queue and retries on the next page load — which happens
+  within seconds, since each form redirects. Capped at 25 queued, 5 attempts.
+- If **Zapier** fails, the relay still returns 200. Failing the response on a
+  best-effort destination would trade a rare miss for a common duplicate.
+- Because of that retry queue, **duplicate deliveries are normal**. Your
+  dashboard must dedupe on `clientEventId`. This is not optional.
 
 ### Two things to know
 
-- **Never put a secret API key in `headers`.** Everything in `config.js` is public and readable
-  in devtools. Use a write-only endpoint or a public ingest key that can only create records.
-- **`client_ip_address` is always sent empty.** A browser cannot read its own public IP. Your
-  endpoint must fill it from the inbound request, which is also what Meta's Conversions API
-  expects.
+- **Never put a secret in `config.js` or in a `headers` block.** Everything in
+  those files is public. That is the entire reason the relay exists.
+- **`client_ip_address` is now filled in**, by the relay, from a trusted platform
+  header — and it overwrites whatever the browser claimed. It used to ship empty
+  because a browser cannot read its own public IP.
 
 ### Meta Pixel deduplication
 
 The three `meta_*_event_id` values are generated once per visit and exposed on
-`window.FUNNEL_ATTRIBUTION`. Pass the same ID to the browser Pixel so Meta can deduplicate it
-against your server-side CAPI call instead of double-counting:
+`window.FUNNEL_ATTRIBUTION`. Pass the same ID to the browser Pixel so Meta can
+deduplicate it against your server-side CAPI call:
 
 ```js
 fbq('track', 'Lead', {}, { eventID: window.FUNNEL_ATTRIBUTION.meta_lead_event_id });
 ```
 
-**Privacy note:** no personal data is ever placed in a URL. Only the first name is passed
-between pages, via `sessionStorage` (key set by `firstNameStorageKey` in config).
+### 3c) Checking it works
 
----
+```bash
+# the relay is reachable and guards work
+curl -i -X POST https://<site>/api/register \
+  -H 'content-type: application/json' \
+  -d '{"event":"registration","email":"t@example.com","clientEventId":"smoke-1"}'   # 200
+curl -i -X GET https://<site>/api/register                                          # 405
+
+# nothing secret is downloadable
+curl -s https://<site>/assets/js/config.js | grep -iE 'whsec|secret|hooks\.zapier'  # no hits
+curl -sI https://<site>/api/register.js                                             # must NOT return source
+```
+
+Then in the browser: DevTools → Network → block `*/api/register`, submit the
+form. You should still reach `thankyou.html`, and `localStorage.tbo_webhook_queue`
+should hold exactly one entry. Unblock, reload, and it should drain to the
+dashboard.
+
+**Privacy note:** no personal data is ever placed in a URL. Only the first name
+is passed between pages, via `sessionStorage`.
 
 ## 4) The `fakeUrgency` / live-waitroom note
 

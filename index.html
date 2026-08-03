@@ -600,6 +600,16 @@
         <input type="hidden" name="fbclid" data-attr="fbclid" />
         <input type="hidden" name="client_ip_address" data-attr="client_ip_address" />
 
+        <!-- Bot trap. Positioned off-screen rather than display:none, because
+             bots skip hidden inputs but happily fill visible-to-the-DOM ones.
+             A real visitor can never reach it (tabindex -1, aria-hidden), so any
+             value means automation and the relay silently drops the submission.
+             Do not add a visible label, do not change the name. -->
+        <div class="hp" aria-hidden="true">
+          <label for="reg-website">Website</label>
+          <input id="reg-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
         <button class="btn btn--block btn--fx" type="submit">
           <span class="btn-label"><!-- PLACEHOLDER -->Save my seat</span>
           <span class="btn-arrow" aria-hidden="true">&rarr;</span>

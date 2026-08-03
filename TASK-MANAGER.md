@@ -106,10 +106,13 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
 2. **Fill in `assets/js/config.js`** go-live values: `webinarISO` + the date/time/tz labels,
    `seatsTotal`/`seatsTaken`, `reminderGroupUrl`, `watchVideoUrl`, `howToAttendVideoUrl`,
    `whyAttendVideoUrl`, `privacyUrl`/`termsUrl`, `socialProofCount`.
-3. **Paste the webhook URLs** into `webhooks` in `config.js` (Zapier Catch Hook + the custom
-   dashboard endpoint). The delivery code is done and tested; only the URLs are missing. The
-   dashboard endpoint must return CORS headers, or its entry needs `noCors: true`. See
-   `README.md` §3. Also: `client_ip_address` is sent empty and must be filled server-side.
+3. **Deploy the relay and set its env vars.** `api/register.js` is written and tested but
+   nothing is deployed. On Vercel: import the repo (preset Other, no build command, output
+   `.`), generate a signing secret, and set `FUNNEL_SIGNING_SECRET`, `DASHBOARD_URL` and
+   `ZAPIER_HOOK_URL` as Sensitive environment variables. Then give the same secret to the
+   dashboard and have it implement the verifier in `WEBHOOK-CONTRACT.md`. Until that is done
+   `relayUrl` points at an endpoint that does not exist, so submissions fail and queue.
+
 4. **Decide on `fakeUrgency`** (currently `true` = simulated scarcity). See "Known issues".
 5. **Real Privacy Policy / Terms pages** (footer links are `#`).
 5b. **Replace the placeholder testimonials in `confirmed.html` with real, verifiable ones.**
@@ -131,7 +134,17 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
 
 ## Known issues / gotchas
 
-- **Not a git repository.** No version control initialised for this project (or its parent).
+- **Hosting is no longer purely static.** The pages still work anywhere, but form delivery
+  needs `api/register.js` on a functions-capable host (Vercel/Netlify). On a plain static
+  host or `file://` the relay is skipped and submissions no-op by design.
+- **`/api/register` is a public, unauthenticated endpoint** and has to be — strangers'
+  browsers call it. The signature proves "this came from our relay", NOT "a human typed
+  this". Content validation and rate limiting still belong on the dashboard. Recommended
+  next: a Cloudflare rate-limit rule on that path (zero code).
+- **Duplicate deliveries are expected**, because the browser has a retry queue. The dashboard
+  MUST dedupe on `clientEventId` (per submission) — not `meta_lead_event_id` (per visit).
+- **The signing secret must never enter a committed file.** `.env*` is gitignored;
+  `.env.example` holds names only. Rotation procedure is in `WEBHOOK-CONTRACT.md` section 5.
 - **`fakeUrgency: true` ships simulated scarcity** (drip + heatmap + persisted count). Flagged as
   ad-policy / consumer-protection risk on a paid Meta funnel if the numbers are not real. This is
   the client's call; set to `false` for an honest static meter.

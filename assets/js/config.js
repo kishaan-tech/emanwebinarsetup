@@ -110,43 +110,42 @@ window.FUNNEL_CONFIG = {
   eventDurationMinutes: 90,           // used to compute the calendar event end time
 
   /* ---------------------------------------------------------------------------
-     6) WEBHOOKS — where form submissions are sent
+     6) WHERE FORM SUBMISSIONS GO
      ---------------------------------------------------------------------------
-     Both forms (the registration modal and the thank-you intake form) POST a
-     JSON body to every entry below that has a url. Leave a url as "" to switch
-     that destination off. Add more entries freely; nothing else needs changing.
+     Both forms POST once to relayUrl. That is your own small server function
+     (api/register.js) deployed alongside this site. The relay is the piece that
+     holds your secrets: it fills in the visitor's real IP address, signs the
+     data so your dashboard can prove it came from you, and forwards it on.
 
-     ZAPIER: in Zapier, create a Zap -> trigger "Webhooks by Zapier" -> event
-     "Catch Hook" -> copy the custom webhook URL it gives you and paste it below.
-     Zapier accepts browser requests as-is; leave noCors false so delivery can be
-     confirmed.
+     Your dashboard URL, your Zapier URL and the signing secret are NOT in this
+     file. They live in your host's Environment Variables as DASHBOARD_URL,
+     ZAPIER_HOOK_URL and FUNNEL_SIGNING_SECRET. See README.md section 3.
 
-     YOUR DASHBOARD: paste your own endpoint. It must answer the browser's CORS
-     preflight, i.e. respond to OPTIONS and send back:
-         Access-Control-Allow-Origin: https://your-funnel-domain.com
-         Access-Control-Allow-Headers: content-type
-         Access-Control-Allow-Methods: POST, OPTIONS
-     If you cannot add those headers, set noCors: true. The request is still
-     delivered, but the browser hides the response, so a failure cannot be
-     detected and the retry queue can no longer protect that destination.
+     WHY: everything in this file is public — anyone can read it in devtools.
+     A Zapier Catch Hook URL IS a credential (whoever has it can post into your
+     Zap), and a signing secret in here could be lifted and used to forge
+     signatures. Moving both behind the relay is the entire point.
 
-     SECURITY: everything in this file is public — anyone can read it in
-     devtools. Never put a secret API key in `headers`. Use a write-only
-     endpoint or a public ingest key that can only create records.
+     Values for relayUrl:
+       "/api/register"      normal. The relay sits on the same domain as this
+                            site, so there is no CORS and no preflight.
+       "https://.../..."    only if the relay is on a DIFFERENT domain. You must
+                            then add this site's origin to ALLOWED_ORIGINS in
+                            the relay's environment variables.
+       ""                   relay off. Falls back to the `webhooks` list below.
+
+     When relayUrl is set, the `webhooks` list below is ignored entirely.
+     Opening the page straight from your desktop (file://) also skips the relay,
+     so a local preview never tries to send anything anywhere.
      --------------------------------------------------------------------------- */
+  relayUrl: "/api/register",
+
+  /* LEGACY FALLBACK, used only when relayUrl is "". These post straight from the
+     browser: unsigned, no real client IP, and every URL here is public. Prefer
+     the relay. Leave a url as "" to switch that destination off. */
   webhooks: [
-    {
-      name: "zapier",
-      url: "",          // <-- paste the Zapier Catch Hook URL here
-      noCors: false,
-      headers: {}
-    },
-    {
-      name: "dashboard",
-      url: "",          // <-- paste your custom dashboard endpoint here
-      noCors: false,
-      headers: {}
-    }
+    { name: "zapier",    url: "", noCors: false, headers: {} },
+    { name: "dashboard", url: "", noCors: false, headers: {} }
   ],
 
   /* How long to wait for a webhook before giving up (milliseconds). The visitor

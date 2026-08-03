@@ -4,10 +4,14 @@ Agent guidance for this project. Read alongside `README.md` (how to edit), `TASK
 (current status / hand-off), and `DESIGN.md` (visual language).
 
 ## What this is
-A high-converting **webinar registration funnel**: `index.html` (opt-in landing) and
-`thankyou.html` (confirmation). Plain static site — **semantic HTML5 + one CSS file + vanilla
-JS. No framework, no build step, no bundler, no npm.** Must open from `file://` and any static
-host. Primary audience is mobile (paid Meta ads), so it is mobile-first and must be flawless at
+A high-converting **webinar registration funnel**: `index.html` (opt-in landing),
+`thankyou.html` (videos + intake) and `confirmed.html` (confirmation). Plain static site —
+**semantic HTML5 + one CSS file + vanilla JS. No framework, no build step, no bundler, no
+npm.** The three pages still open from `file://` and deploy to any static host. **Form
+delivery additionally requires the relay** (`api/register.js`), which needs a
+functions-capable host (Vercel/Netlify); it adds no build step to the site. With no relay
+reachable the pages work normally and submissions no-op, which is exactly what a `file://`
+preview does. Primary audience is mobile (paid Meta ads), so it is mobile-first and must be flawless at
 375px with no horizontal scroll.
 
 ## File map
@@ -18,6 +22,8 @@ host. Primary audience is mobile (paid Meta ads), so it is mobile-first and must
   on the other page.
 - `assets/css/styles.css` — full design system; `:root` tokens at the top.
 - `assets/img/*.svg` — labelled placeholder images (hardcode the accent colour).
+- `api/register.js` — the signed webhook relay. Holds `FUNNEL_SIGNING_SECRET`,
+  `DASHBOARD_URL`, `ZAPIER_HOOK_URL` as env vars; never commit values for these.
 
 ## Conventions (follow these)
 - **Never hardcode editable content.** Dates/numbers/links come from `config.js` and are injected
@@ -38,7 +44,9 @@ host. Primary audience is mobile (paid Meta ads), so it is mobile-first and must
 - **`prefers-reduced-motion` must be respected** in both CSS (global `*{animation/transition:none}`
   block) and JS (check `reduceMotion`, skip particle generation and staggered activation).
 - **No PII in the URL.** The form stores only the first name in `sessionStorage` and redirects.
-  The single integration point is `submitRegistration(data)` in `main.js` (currently a stub).
+  The single integration point is **`relayUrl` in `config.js`**: `main.js` posts one envelope
+  there and `api/register.js` signs it and fans it out. Never put a secret in `config.js` or a
+  `headers` block — those files are public. See `WEBHOOK-CONTRACT.md`.
 
 ## Tone guardrails (copy must obey — this is a premium operator brand, not a hype guru)
 Grounded, specific, calm. Use "operators"/"students". **Do NOT** use: income promises ("$10k/mo",

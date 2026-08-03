@@ -12,3 +12,12 @@ Thumbs.db
 # GitHub's 100MB per-file limit). The web-sized copies that the page actually
 # uses are committed under assets/img/results/.
 assets/testimonials/
+
+# Secrets and host tooling. `vercel env pull` writes .env.local by default;
+# committing it once puts the signing secret in git history permanently.
+.env
+.env.*
+!.env.example
+.vercel/
+.netlify/
+node_modules/

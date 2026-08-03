@@ -1,0 +1,210 @@
+/* ============================================================================
+   SIGNED WEBHOOK RELAY
+   ============================================================================
+   The browser cannot keep a secret. Everything in assets/js/config.js and
+   assets/js/main.js is downloaded by the visitor and readable in devtools, so a
+   signing key placed there could be lifted and used to forge signatures. This
+   function exists to hold the secret somewhere the visitor cannot reach.
+
+   Flow:   browser  ->  POST /api/register  ->  dashboard (signed) + Zapier
+
+   What it does, in order:
+     1. rejects anything that is not a sane JSON POST
+     2. drops honeypot hits (looking successful, so bots learn nothing)
+     3. copies ONLY known fields across, truncated (an allowlist, not a filter)
+     4. overwrites the server-authoritative fields, including the real client IP
+     5. signs the exact bytes it is about to send
+     6. fans out to the dashboard (required) and Zapier (best effort)
+     7. returns 200 only if the required destination accepted
+
+   Deploy: Vercel, framework preset "Other", no build command, output dir ".".
+   Files under api/ are picked up automatically and are never served as static
+   assets. CommonJS + require("crypto") so this needs no package.json and the
+   repo keeps its no-npm, no-build-step promise.
+
+   Environment variables (host project settings, NEVER in a committed file):
+     FUNNEL_SIGNING_SECRET       whsec_<base64>   shared with the dashboard
+     FUNNEL_SIGNING_SECRET_PREV  whsec_<base64>   during rotation only
+     DASHBOARD_URL               https://...      required destination
+     ZAPIER_HOOK_URL             https://...      optional destination
+     ALLOWED_ORIGINS             https://a,https://b   only for a cross-origin relay
+   ============================================================================ */
+"use strict";
+
+const crypto = require("crypto");
+
+const MAX_BODY_BYTES  = 16 * 1024;   // a real submission is well under 2KB
+const MAX_FIELD_LEN   = 2000;        // truncate rather than reject
+const DEST_TIMEOUT_MS = 2500;        // per destination, they run in parallel
+
+/* Exactly what the funnel is allowed to send through. Anything else is dropped,
+   so nobody can inflate your dashboard rows or Zapier task quota with junk keys.
+   client_ip_address is deliberately ABSENT: the relay always overwrites it. */
+const ALLOWED = [
+  "event", "submittedAt", "page", "pageUrl", "referrer", "userAgent",
+  "webinarISO", "eventTitle", "clientEventId",
+  "firstName", "email", "phone", "stage", "question",
+  "utm_source", "utm_medium", "utm_content", "campaign_id", "ad_id", "placement",
+  "meta_lead_event_id", "meta_submit_event_id", "meta_complete_event_id",
+  "_fbc", "_fbp", "fbclid"
+];
+
+function envList(name) {
+  return String(process.env[name] || "")
+    .split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+}
+
+/* Secrets are stored as whsec_<base64>; the HMAC key is the decoded bytes. */
+function keyBytes(secret) {
+  return Buffer.from(String(secret).replace(/^whsec_/, ""), "base64");
+}
+
+/* Standard Webhooks scheme: HMAC-SHA256 over "id.timestamp.body", base64,
+   with a version prefix so the scheme can be rolled without ambiguity. */
+function sign(secret, id, ts, body) {
+  return "v1," + crypto.createHmac("sha256", keyBytes(secret))
+    .update(id + "." + ts + "." + body, "utf8")
+    .digest("base64");
+}
+
+/* Trusted platform headers ONLY. Never read the client's own
+   client_ip_address field: it is attacker-controlled. */
+function clientIp(req) {
+  const h = req.headers;
+  const first = function (v) { return String(v).split(",")[0].trim(); };
+  if (h["x-vercel-forwarded-for"]) return first(h["x-vercel-forwarded-for"]);
+  if (h["x-real-ip"])              return first(h["x-real-ip"]);
+  if (h["x-forwarded-for"])        return first(h["x-forwarded-for"]);
+  return "";
+}
+
+function deliver(dest, body, headers) {
+  return fetch(dest.url, {
+    method: "POST",
+    headers: headers,
+    body: body,
+    signal: AbortSignal.timeout(DEST_TIMEOUT_MS)
+  }).then(function (res) {
+    return { name: dest.name, ok: res.ok, status: res.status };
+  }).catch(function (err) {
+    return { name: dest.name, ok: false, status: 0, error: err && err.name };
+  });
+}
+
+module.exports = async function handler(req, res) {
+  /* --- CORS. Only matters when relayUrl is absolute (relay on another host).
+         A same-origin /api/register never triggers any of this. --- */
+  const origin = req.headers.origin || "";
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Cache-Control", "no-store");
+  if (origin && envList("ALLOWED_ORIGINS").indexOf(origin) !== -1) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "content-type");
+    res.setHeader("Access-Control-Max-Age", "86400");
+  }
+
+  /* --- guards --- */
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST, OPTIONS");
+    return res.status(405).json({ ok: false, error: "method_not_allowed" });
+  }
+  if (String(req.headers["content-type"] || "").indexOf("application/json") === -1) {
+    return res.status(415).json({ ok: false, error: "unsupported_media_type" });
+  }
+  if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) {
+    return res.status(413).json({ ok: false, error: "payload_too_large" });
+  }
+
+  /* --- parse --- */
+  let incoming = req.body;                       // Vercel parses JSON for us
+  if (typeof incoming === "string") {
+    try { incoming = JSON.parse(incoming); } catch (err) { incoming = null; }
+  }
+  if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+    return res.status(400).json({ ok: false, error: "bad_json" });
+  }
+
+  /* --- honeypot. Return success so the bot never learns it was caught. --- */
+  if (typeof incoming.website === "string" && incoming.website.trim() !== "") {
+    return res.status(202).json({ ok: true, id: "dropped" });
+  }
+
+  /* --- allowlist + truncate --- */
+  const payload = {};
+  for (const key of ALLOWED) {
+    const v = incoming[key];
+    if (typeof v === "string") payload[key] = v.slice(0, MAX_FIELD_LEN);
+    else if (typeof v === "number" || typeof v === "boolean") payload[key] = v;
+  }
+  if (!payload.event || !payload.email) {
+    return res.status(400).json({ ok: false, error: "missing_required_fields" });
+  }
+
+  /* --- enrich. These overwrite anything the browser claimed. --- */
+  const id = "req_" + crypto.randomUUID();
+  const ts = String(Math.floor(Date.now() / 1000));
+  payload.client_ip_address = clientIp(req);
+  payload.receivedAt        = new Date().toISOString();
+  payload.requestId         = id;
+
+  /* --- sign the EXACT bytes that go on the wire. Serialise ONCE: re-running
+         JSON.stringify can produce different bytes (number normalisation,
+         unicode escaping), which would make signatures fail intermittently. --- */
+  const bodyString = JSON.stringify(payload);
+  const secrets = [
+    process.env.FUNNEL_SIGNING_SECRET,
+    process.env.FUNNEL_SIGNING_SECRET_PREV      // present only during rotation
+  ].filter(Boolean);
+
+  if (!secrets.length) {
+    console.error(JSON.stringify({ at: "relay", id: id, error: "no_signing_secret" }));
+    return res.status(500).json({ ok: false, error: "relay_misconfigured" });
+  }
+
+  const headers = {
+    "content-type":      "application/json",
+    "webhook-id":        id,
+    "webhook-timestamp": ts,
+    "webhook-signature": secrets.map(function (s) {
+      return sign(s, id, ts, bodyString);
+    }).join(" "),                                // space separated during rotation
+    "user-agent":        "tbo-funnel-relay/1"
+  };
+
+  /* --- fan out --- */
+  const dests = [];
+  if (process.env.DASHBOARD_URL) {
+    dests.push({ name: "dashboard", url: process.env.DASHBOARD_URL, required: true });
+  }
+  if (process.env.ZAPIER_HOOK_URL) {
+    dests.push({ name: "zapier", url: process.env.ZAPIER_HOOK_URL, required: false });
+  }
+  if (!dests.length) {
+    return res.status(200).json({ ok: true, id: id, note: "no destinations configured" });
+  }
+
+  const results = await Promise.all(dests.map(function (d) {
+    return deliver(d, bodyString, headers);
+  }));
+
+  /* A required destination failing means the browser should keep the payload
+     queued and retry. A best-effort destination failing must NOT, or every
+     Zapier hiccup would re-deliver to the dashboard as well. */
+  const requiredFailed = results.some(function (r, i) {
+    return dests[i].required && !r.ok;
+  });
+
+  /* Ops log only. NEVER log the payload: function logs retain PII. */
+  console.log(JSON.stringify({
+    at: "relay", id: id, event: payload.event,
+    results: results.map(function (r) { return r.name + ":" + (r.ok ? "ok" : r.status); })
+  }));
+
+  return res.status(requiredFailed ? 502 : 200).json({
+    ok: !requiredFailed,
+    id: id,
+    results: results.map(function (r) { return { name: r.name, ok: r.ok }; })
+  });
+};

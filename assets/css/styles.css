@@ -1202,3 +1202,13 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   overflow: hidden;
 }
 .mail-app svg { width: 30px; height: 30px; }
+
+/* Honeypot wrapper. Must NOT be display:none or visibility:hidden — bots skip
+   those, which defeats the trap. Pushed off-screen instead, and kept out of the
+   tab order and the accessibility tree by the markup. */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px; height: 1px;
+  overflow: hidden;
+}

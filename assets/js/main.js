@@ -448,6 +448,7 @@
     var firstName = $("#reg-firstname", form);
     var email = $("#reg-email", form);
     var phone = $("#reg-phone", form);
+    var honeypot = $("#reg-website", form);   // bot trap, always empty for humans
     var submitBtn = $('button[type="submit"]', form);
     // Captured from the markup so rewording the button in HTML needs no JS edit.
     var submitLabel = getBtnLabel(submitBtn) || "Save my seat";
@@ -474,7 +475,10 @@
       var data = {
         firstName: firstName.value.trim(),
         email: email.value.trim(),
-        phone: phone ? phone.value.trim() : ""
+        phone: phone ? phone.value.trim() : "",
+        // Non-empty means a bot filled the off-screen trap. Sent as-is; the
+        // relay drops it and still answers 200 so the bot learns nothing.
+        website: honeypot ? honeypot.value : ""
       };
 
       // Refresh the hidden fields (the Pixel may have written its cookies since
@@ -519,7 +523,27 @@
      still leaves the browser, but the response is opaque, so delivery cannot be
      confirmed and the retry queue cannot protect it. Prefer real CORS headers.
      ----------------------------------------------------------------------- */
+  /* The relay (api/register.js), or null if it cannot be reached from wherever
+     this page is running.
+
+     The protocol guard is load-bearing. Under file:// a relative relayUrl would
+     resolve to file:///api/register, fetch would reject, and submitRegistration
+     would park the visitor's NAME, EMAIL AND PHONE in localStorage on every
+     desktop preview, where it would sit until five failed retries drained it.
+     Returning null instead falls through to the (normally empty) webhooks list,
+     so a file:// preview sends nothing and stores nothing. */
+  function relayTarget() {
+    var url = typeof CFG.relayUrl === "string" ? CFG.relayUrl.trim() : "";
+    if (!url) return null;
+    var absolute = /^https?:\/\//i.test(url);
+    var proto = window.location.protocol;
+    if (!absolute && proto !== "http:" && proto !== "https:") return null;
+    return { name: "relay", url: url, noCors: false, headers: {} };
+  }
+
   function webhookTargets() {
+    var relay = relayTarget();
+    if (relay) return [relay];        // relay mode: CFG.webhooks is ignored
     var list = Array.isArray(CFG.webhooks) ? CFG.webhooks : [];
     return list.filter(function (t) {
       return t && typeof t.url === "string" && t.url.trim() !== "";
@@ -531,6 +555,12 @@
   function buildPayload(eventName, data) {
     var payload = {
       event: eventName,                 // "registration" | "intake"
+      /* Idempotency key, minted PER SUBMISSION and frozen into the payload, so
+         every retry of this submission carries the same value and the dashboard
+         can dedupe on it. Deliberately not meta_lead_event_id: that one is per
+         VISIT, so a visitor who mistypes their email and resubmits would send
+         two different leads under one id and the correction would be swallowed. */
+      clientEventId: newEventId(),
       submittedAt: new Date().toISOString(),
       page: window.location.pathname,
       pageUrl: window.location.href,    // carries the ad params, never any PII
@@ -981,6 +1011,14 @@
         stage: stage ? stage.value : "",
         question: question ? question.value.trim() : ""
       };
+
+      /* Carry the ad attribution through on this form too. It was only being
+         sent from the registration modal, so intake rows arrived unattributed
+         and could not be tied back to the ad that produced them.
+         currentAttribution() returns the whole stored record regardless of
+         whether this form contains the hidden inputs, so no markup is needed. */
+      var attribution = currentAttribution(form);
+      Object.keys(attribution).forEach(function (key) { data[key] = attribution[key]; });
 
       if (submitBtn) { submitBtn.disabled = true; setBtnLabel(submitBtn, "Confirming..."); }
 
