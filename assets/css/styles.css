@@ -349,6 +349,10 @@ section { padding-block: var(--section-y); }
 .scarcity-stack { display: flex; flex-direction: column; gap: var(--sp-3); }
 .scarcity-stack .card { padding: var(--sp-3); }
 
+/* Countdown and CTA share one card. They used to be separate stack items, so
+   the flex gap did the spacing; inside a single card the cluster needs its own. */
+.countdown-cta .cta-cluster { margin-top: var(--sp-3); }
+
 /* ----------------------------------------------------------------------------
    CAPACITY METER
    ---------------------------------------------------------------------------- */

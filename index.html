@@ -70,6 +70,33 @@
           <!-- scarcity stack -->
           <div class="scarcity-stack reveal">
 
+            <!-- Countdown + primary CTA, one card, above the capacity meter.
+                 The urgency and the action now sit together so the visitor does
+                 not have to travel past a second card to act on the timer. -->
+            <div class="card countdown-cta">
+              <div class="countdown-label" aria-hidden="true">Training starts in</div>
+              <div class="countdown" data-countdown></div>
+              <span class="sr-only">Training begins on <span data-cfg="webinarDateLabel">August 12, 2026</span> at <span data-cfg="webinarTimeLabel">6:00 PM</span> <span data-cfg="timezoneLabel">ET</span>.</span>
+
+              <div class="cta-cluster">
+                <button class="btn btn--block btn--fx" type="button" data-open-register>
+                  <span class="btn-label"><!-- PLACEHOLDER: CTA -->Save my seat</span>
+                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                </button>
+                <p class="cta-microcopy">
+                  <!-- PLACEHOLDER -->Limited spots. Registration closes when the room fills.
+                </p>
+                <div class="social-proof">
+                  <span class="avatars" data-avatars aria-hidden="true"></span>
+                  <span class="stars" data-stars aria-hidden="true"></span>
+                  <span class="proof-label">Trusted by
+                    <strong data-cfg="socialProofCount">50+</strong>
+                    <span data-cfg="socialProofLabel">operators</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
             <!-- Live room capacity -->
             <div class="card">
               <div class="meter-head">
@@ -79,32 +106,6 @@
               <div class="seat-grid" data-seat-grid></div>
               <div class="meter-caption" data-seats-remaining>
                 <span class="num">53</span> spots remaining
-              </div>
-            </div>
-
-            <!-- Countdown -->
-            <div class="card">
-              <div class="countdown-label" aria-hidden="true">Training starts in</div>
-              <div class="countdown" data-countdown></div>
-              <span class="sr-only">Training begins on <span data-cfg="webinarDateLabel">August 12, 2026</span> at <span data-cfg="webinarTimeLabel">6:00 PM</span> <span data-cfg="timezoneLabel">ET</span>.</span>
-            </div>
-
-            <!-- Primary CTA + proof -->
-            <div class="cta-cluster">
-              <button class="btn btn--block btn--fx" type="button" data-open-register>
-                <span class="btn-label"><!-- PLACEHOLDER: CTA -->Save my seat</span>
-                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-              </button>
-              <p class="cta-microcopy">
-                <!-- PLACEHOLDER -->Limited spots. Registration closes when the room fills.
-              </p>
-              <div class="social-proof">
-                <span class="avatars" data-avatars aria-hidden="true"></span>
-                <span class="stars" data-stars aria-hidden="true"></span>
-                <span class="proof-label">Trusted by
-                  <strong data-cfg="socialProofCount">50+</strong>
-                  <span data-cfg="socialProofLabel">operators</span>
-                </span>
               </div>
             </div>
 
