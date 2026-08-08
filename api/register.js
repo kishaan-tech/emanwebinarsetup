@@ -85,9 +85,18 @@ function deliver(dest, body, headers) {
     body: body,
     signal: AbortSignal.timeout(DEST_TIMEOUT_MS)
   }).then(function (res) {
-    return { name: dest.name, ok: res.ok, status: res.status };
+    if (res.ok) return { name: dest.name, ok: true, status: res.status };
+    /* On failure, keep a short slice of the destination's own error so a
+       misconfiguration is diagnosable without shell access to its logs.
+       Only ever populated for non-2xx, and truncated. */
+    return res.text().then(function (t) {
+      return { name: dest.name, ok: false, status: res.status,
+               detail: String(t || "").slice(0, 300) };
+    }).catch(function () {
+      return { name: dest.name, ok: false, status: res.status };
+    });
   }).catch(function (err) {
-    return { name: dest.name, ok: false, status: 0, error: err && err.name };
+    return { name: dest.name, ok: false, status: 0, error: (err && err.name) || "fetch_failed" };
   });
 }
 
@@ -208,6 +217,14 @@ module.exports = async function handler(req, res) {
   return res.status(requiredFailed ? 502 : 200).json({
     ok: !requiredFailed,
     id: id,
-    results: results.map(function (r) { return { name: r.name, ok: r.ok }; })
+    results: results.map(function (r) {
+      var out = { name: r.name, ok: r.ok };
+      if (!r.ok) {                      // diagnostics only on failure
+        out.status = r.status;
+        if (r.error)  out.error  = r.error;
+        if (r.detail) out.detail = r.detail;
+      }
+      return out;
+    })
   });
 };
