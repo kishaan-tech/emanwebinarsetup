@@ -26,7 +26,7 @@
      FUNNEL_SIGNING_SECRET       whsec_<base64>   shared with the dashboard
      FUNNEL_SIGNING_SECRET_PREV  whsec_<base64>   during rotation only
      DASHBOARD_URL               https://...      required destination
-     ZAPIER_HOOK_URL             https://...      optional destination
+     ZAPIER_HOOK_URL             https://a,https://b   optional, one or more
      ALLOWED_ORIGINS             https://a,https://b   only for a cross-origin relay
    ============================================================================ */
 "use strict";
@@ -190,9 +190,20 @@ module.exports = async function handler(req, res) {
   if (process.env.DASHBOARD_URL) {
     dests.push({ name: "dashboard", url: process.env.DASHBOARD_URL, required: true });
   }
-  if (process.env.ZAPIER_HOOK_URL) {
-    dests.push({ name: "zapier", url: process.env.ZAPIER_HOOK_URL, required: false });
-  }
+  /* ZAPIER_HOOK_URL may hold several catch hooks, comma separated, so a second
+     Zap can be wired up without a code change. Every one stays best effort: a
+     required Zapier destination would turn any Zapier hiccup into a 502, a
+     browser retry, and a duplicate row on the dashboard. Names are numbered
+     once there is more than one so a single failing hook is still identifiable
+     in the response and the ops log. */
+  const zapierUrls = envList("ZAPIER_HOOK_URL");
+  zapierUrls.forEach(function (url, i) {
+    dests.push({
+      name: zapierUrls.length > 1 ? "zapier" + (i + 1) : "zapier",
+      url: url,
+      required: false
+    });
+  });
   if (!dests.length) {
     return res.status(200).json({ ok: true, id: id, note: "no destinations configured" });
   }

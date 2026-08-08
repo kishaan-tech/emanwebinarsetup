@@ -149,7 +149,7 @@ as a static file):
    |---|---|
    | `FUNNEL_SIGNING_SECRET` | the `whsec_...` you just generated |
    | `DASHBOARD_URL` | your dashboard's ingest endpoint |
-   | `ZAPIER_HOOK_URL` | your Zapier Catch Hook URL |
+   | `ZAPIER_HOOK_URL` | your Zapier Catch Hook URL — comma separate for several |
    | `ALLOWED_ORIGINS` | only if the relay is on another domain |
    | `FUNNEL_SIGNING_SECRET_PREV` | only while rotating — see the contract doc |
 

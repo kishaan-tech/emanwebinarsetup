@@ -117,9 +117,10 @@ window.FUNNEL_CONFIG = {
      holds your secrets: it fills in the visitor's real IP address, signs the
      data so your dashboard can prove it came from you, and forwards it on.
 
-     Your dashboard URL, your Zapier URL and the signing secret are NOT in this
-     file. They live in your host's Environment Variables as DASHBOARD_URL,
-     ZAPIER_HOOK_URL and FUNNEL_SIGNING_SECRET. See README.md section 3.
+     Your dashboard URL, your Zapier URL(s) and the signing secret are NOT in
+     this file. They live in your host's Environment Variables as DASHBOARD_URL,
+     ZAPIER_HOOK_URL (comma separated for several) and FUNNEL_SIGNING_SECRET.
+     See README.md section 3.
 
      WHY: everything in this file is public — anyone can read it in devtools.
      A Zapier Catch Hook URL IS a credential (whoever has it can post into your
