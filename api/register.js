@@ -158,20 +158,23 @@ module.exports = async function handler(req, res) {
     process.env.FUNNEL_SIGNING_SECRET_PREV      // present only during rotation
   ].filter(Boolean);
 
-  if (!secrets.length) {
-    console.error(JSON.stringify({ at: "relay", id: id, error: "no_signing_secret" }));
-    return res.status(500).json({ ok: false, error: "relay_misconfigured" });
-  }
-
+  /* Signing is OPTIONAL. Set FUNNEL_SIGNING_SECRET and every delivery carries an
+     HMAC the receiver can verify. Leave it unset and the relay still forwards,
+     unsigned — correct when the destination authenticates some other way, e.g. a
+     secret embedded in its own URL. The relay is still worth having either way:
+     it keeps that URL (and therefore that secret) out of the public config file,
+     fills in the real client IP, and allowlists the fields. */
   const headers = {
-    "content-type":      "application/json",
-    "webhook-id":        id,
-    "webhook-timestamp": ts,
-    "webhook-signature": secrets.map(function (s) {
-      return sign(s, id, ts, bodyString);
-    }).join(" "),                                // space separated during rotation
-    "user-agent":        "tbo-funnel-relay/1"
+    "content-type": "application/json",
+    "webhook-id":   id,
+    "user-agent":   "tbo-funnel-relay/1"
   };
+  if (secrets.length) {
+    headers["webhook-timestamp"] = ts;
+    headers["webhook-signature"] = secrets.map(function (s) {
+      return sign(s, id, ts, bodyString);
+    }).join(" ");                                // space separated during rotation
+  }
 
   /* --- fan out --- */
   const dests = [];
