@@ -39,7 +39,8 @@ funnel's relay (`api/register.js`) — never directly by a browser.
   "webinarISO": "2026-08-12T18:00:00-04:00",
   "eventTitle": "The Brand Operator: Free Live Training",
 
-  "utm_source": "fb", "utm_medium": "paid", "utm_content": "vid3",
+  "utm_source": "fb", "utm_medium": "paid", "utm_campaign": "brandop_jul",
+  "utm_content": "vid3", "utm_term": "amazon fba",
   "campaign_id": "120...", "ad_id": "999...", "placement": "reels",
   "fbclid": "ABC123", "_fbc": "fb.1.1700000000.ABC123", "_fbp": "fb.1....",
   "meta_lead_event_id": "...", "meta_submit_event_id": "...", "meta_complete_event_id": "..."
@@ -216,7 +217,7 @@ create table leads (
   phone              text,
   stage              text,
   question           text,
-  utm_source text, utm_medium text, utm_content text,
+  utm_source text, utm_medium text, utm_campaign text, utm_content text, utm_term text,
   campaign_id text, ad_id text, placement text, fbclid text,
   fbc text, fbp text,
   meta_lead_event_id text,        -- per VISIT: Meta CAPI dedup, not uniqueness

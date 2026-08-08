@@ -44,7 +44,8 @@ const ALLOWED = [
   "event", "submittedAt", "page", "pageUrl", "referrer", "userAgent",
   "webinarISO", "eventTitle", "clientEventId",
   "firstName", "email", "phone", "stage", "question",
-  "utm_source", "utm_medium", "utm_content", "campaign_id", "ad_id", "placement",
+  "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
+  "campaign_id", "ad_id", "placement",
   "meta_lead_event_id", "meta_submit_event_id", "meta_complete_event_id",
   "_fbc", "_fbp", "fbclid"
 ];

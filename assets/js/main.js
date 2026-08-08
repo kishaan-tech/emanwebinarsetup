@@ -75,7 +75,7 @@
      empty and your endpoint must fill it from the inbound request.
      ----------------------------------------------------------------------- */
   var ATTR_URL_KEYS = [
-    "utm_source", "utm_medium", "utm_content",
+    "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
     "campaign_id", "ad_id", "placement", "fbclid"
   ];
   var ATTR_EVENT_KEYS = [
