@@ -41,7 +41,10 @@ funnel's relay (`api/register.js`) — never directly by a browser.
 
   "utm_source": "fb", "utm_medium": "paid", "utm_campaign": "brandop_jul",
   "utm_content": "vid3", "utm_term": "amazon fba",
-  "campaign_id": "120...", "ad_id": "999...", "placement": "reels",
+  "campaign_id": "120...", "campaign_name": "Brand Operator — Jul",
+  "adset_id": "120...", "adset_name": "IG Feed — Lookalike",
+  "ad_id": "999...", "ad_name": "vid3 — hook A",
+  "placement": "Instagram_Feed", "site_source_name": "ig",
   "fbclid": "ABC123", "_fbc": "fb.1.1700000000.ABC123", "_fbp": "fb.1....",
   "meta_lead_event_id": "...", "meta_submit_event_id": "...", "meta_complete_event_id": "..."
 }
@@ -218,7 +221,8 @@ create table leads (
   stage              text,
   question           text,
   utm_source text, utm_medium text, utm_campaign text, utm_content text, utm_term text,
-  campaign_id text, ad_id text, placement text, fbclid text,
+  campaign_id text, campaign_name text, adset_id text, adset_name text,
+  ad_id text, ad_name text, placement text, site_source_name text, fbclid text,
   fbc text, fbp text,
   meta_lead_event_id text,        -- per VISIT: Meta CAPI dedup, not uniqueness
   request_id         text,        -- per DELIVERY: ops only

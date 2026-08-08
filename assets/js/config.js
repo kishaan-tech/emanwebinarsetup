@@ -164,9 +164,10 @@ window.FUNNEL_CONFIG = {
      consistent across refreshes (used only when fakeUrgency is true). */
   seatsStorageKey: "tbo_seats_taken",
 
-  /* sessionStorage key holding the ad-attribution record (utm_*, campaign_id,
-     ad_id, placement, fbclid, and the generated Meta event IDs). Captured on the
-     first page of the visit so the values survive the hop to thankyou.html. */
+  /* sessionStorage key holding the ad-attribution record (utm_*, Meta
+     campaign/adset/ad ids+names, placement, site_source_name, fbclid, and the
+     generated Meta event IDs). Captured on the first page of the visit so the
+     values survive the hop to thankyou.html. */
   attributionStorageKey: "tbo_attribution",
 
   /* localStorage key holding submissions that failed to reach a webhook. They

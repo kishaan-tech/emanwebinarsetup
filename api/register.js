@@ -45,7 +45,8 @@ const ALLOWED = [
   "webinarISO", "eventTitle", "clientEventId",
   "firstName", "email", "phone", "stage", "question",
   "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
-  "campaign_id", "ad_id", "placement",
+  "campaign_id", "campaign_name", "adset_id", "adset_name",
+  "ad_id", "ad_name", "placement", "site_source_name",
   "meta_lead_event_id", "meta_submit_event_id", "meta_complete_event_id",
   "_fbc", "_fbp", "fbclid"
 ];

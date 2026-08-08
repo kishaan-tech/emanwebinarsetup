@@ -53,11 +53,12 @@
 
      Fills every <input data-attr="key"> in a form. Three different sources:
 
-       1. URL query string (utm_*, campaign_id, ad_id, placement, fbclid).
-          Captured FIRST-TOUCH: stored on the first page of the visit so the
-          values survive the hop to thankyou.html, where the query string is
-          gone. A later page WITHOUT the params does not blank them out; a
-          later page WITH new params does overwrite (a genuine re-click).
+       1. URL query string (utm_*, Meta campaign/adset/ad ids+names,
+          placement, site_source_name, fbclid). Captured FIRST-TOUCH: stored
+          on the first page of the visit so the values survive the hop to
+          thankyou.html, where the query string is gone. A later page WITHOUT
+          the params does not blank them out; a later page WITH new params
+          does overwrite (a genuine re-click).
 
        2. Meta Pixel cookies (_fbp, _fbc). Read fresh at fill time because the
           pixel may write them after this script runs. If the pixel has not
@@ -76,7 +77,8 @@
      ----------------------------------------------------------------------- */
   var ATTR_URL_KEYS = [
     "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
-    "campaign_id", "ad_id", "placement", "fbclid"
+    "campaign_id", "campaign_name", "adset_id", "adset_name",
+    "ad_id", "ad_name", "placement", "site_source_name", "fbclid"
   ];
   var ATTR_EVENT_KEYS = [
     "meta_lead_event_id", "meta_submit_event_id", "meta_complete_event_id"

@@ -588,7 +588,8 @@
 
         <!-- ATTRIBUTION / TRACKING (hidden, never shown to the visitor).
              Populated by initAttribution() in assets/js/main.js:
-               - utm_*, campaign_id, ad_id, placement, fbclid  <- URL query string,
+               - utm_*, campaign_id/name, adset_id/name, ad_id/name,
+                 placement, site_source_name, fbclid           <- URL query string,
                  captured on the first page of the visit and kept for the session.
                - _fbc / _fbp                                   <- Meta Pixel cookies,
                  read fresh at submit time (_fbc is derived from fbclid if the
@@ -606,8 +607,13 @@
         <input type="hidden" name="utm_content" data-attr="utm_content" />
         <input type="hidden" name="utm_term" data-attr="utm_term" />
         <input type="hidden" name="campaign_id" data-attr="campaign_id" />
+        <input type="hidden" name="campaign_name" data-attr="campaign_name" />
+        <input type="hidden" name="adset_id" data-attr="adset_id" />
+        <input type="hidden" name="adset_name" data-attr="adset_name" />
         <input type="hidden" name="ad_id" data-attr="ad_id" />
+        <input type="hidden" name="ad_name" data-attr="ad_name" />
         <input type="hidden" name="placement" data-attr="placement" />
+        <input type="hidden" name="site_source_name" data-attr="site_source_name" />
         <input type="hidden" name="meta_lead_event_id" data-attr="meta_lead_event_id" />
         <input type="hidden" name="meta_submit_event_id" data-attr="meta_submit_event_id" />
         <input type="hidden" name="meta_complete_event_id" data-attr="meta_complete_event_id" />

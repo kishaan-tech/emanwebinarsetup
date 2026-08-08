@@ -203,7 +203,10 @@ One JSON body per submission, the same shape from both forms:
   "webinarISO": "...", "eventTitle": "...",
   "utm_source": "...", "utm_medium": "...", "utm_campaign": "...",
   "utm_content": "...", "utm_term": "...",
-  "campaign_id": "...", "ad_id": "...", "placement": "...", "fbclid": "...",
+  "campaign_id": "...", "campaign_name": "...",
+  "adset_id": "...", "adset_name": "...",
+  "ad_id": "...", "ad_name": "...",
+  "placement": "...", "site_source_name": "...", "fbclid": "...",
   "_fbc": "...", "_fbp": "...",
   "meta_lead_event_id": "...", "meta_submit_event_id": "...", "meta_complete_event_id": "..."
 }
