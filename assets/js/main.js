@@ -474,19 +474,15 @@
       if (!okName) { firstName.focus(); return; }
       if (!okEmail) { email.focus(); return; }
 
-      var data = {
-        firstName: firstName.value.trim(),
-        email: email.value.trim(),
-        phone: phone ? phone.value.trim() : "",
-        // Non-empty means a bot filled the off-screen trap. Sent as-is; the
-        // relay drops it and still answers 200 so the bot learns nothing.
-        website: honeypot ? honeypot.value : ""
-      };
-
-      // Refresh the hidden fields (the Pixel may have written its cookies since
-      // page load) and fold them into the payload.
+      // Pull every named field on the form (visible + hidden custom fields),
+      // then overlay a fresh attribution read so Pixel cookies are current.
+      currentAttribution(form);
+      var data = collectFormFields(form);
       var attribution = currentAttribution(form);
       Object.keys(attribution).forEach(function (key) { data[key] = attribution[key]; });
+      // Non-empty means a bot filled the off-screen trap. Sent as-is; the
+      // relay drops it and still answers 200 so the bot learns nothing.
+      data.website = honeypot ? honeypot.value : "";
 
       if (submitBtn) { submitBtn.disabled = true; setBtnLabel(submitBtn, "Saving your seat..."); }
 
@@ -554,6 +550,27 @@
     return list.filter(function (t) {
       return t && typeof t.url === "string" && t.url.trim() !== "";
     });
+  }
+
+  /* Every named control on the form, so a new hidden/custom input is forwarded
+     without editing this submit handler. Attribution is merged on top afterward
+     (cookies are re-read at submit time). firstname → firstName so the HTML
+     name= and the webhook contract stay compatible. */
+  function collectFormFields(form) {
+    var data = {};
+    if (!form || typeof form.elements === "undefined") return data;
+    for (var i = 0; i < form.elements.length; i++) {
+      var el = form.elements[i];
+      if (!el || !el.name || el.disabled) continue;
+      var tag = (el.tagName || "").toLowerCase();
+      if (tag !== "input" && tag !== "select" && tag !== "textarea") continue;
+      var type = (el.type || "").toLowerCase();
+      if (type === "submit" || type === "button" || type === "file" || type === "reset") continue;
+      if ((type === "checkbox" || type === "radio") && !el.checked) continue;
+      data[el.name] = typeof el.value === "string" ? el.value.trim() : el.value;
+    }
+    if (data.firstname && !data.firstName) data.firstName = data.firstname;
+    return data;
   }
 
   // The envelope every destination receives. Keep the shape stable: your Zap
@@ -1010,19 +1027,11 @@
       if (!okEmail) { email.focus(); return; }
       if (!okStage) { stage.focus(); return; }
 
-      var data = {
-        firstName: firstName.value.trim(),
-        email: email.value.trim(),
-        phone: phone ? phone.value.trim() : "",
-        stage: stage ? stage.value : "",
-        question: question ? question.value.trim() : ""
-      };
-
-      /* Carry the ad attribution through on this form too. It was only being
-         sent from the registration modal, so intake rows arrived unattributed
-         and could not be tied back to the ad that produced them.
-         currentAttribution() returns the whole stored record regardless of
-         whether this form contains the hidden inputs, so no markup is needed. */
+      /* Every named field on the form, plus ad attribution. Attribution is
+         merged even when thankyou.html has no hidden inputs — the record
+         lives in sessionStorage from the landing page. */
+      currentAttribution(form);
+      var data = collectFormFields(form);
       var attribution = currentAttribution(form);
       Object.keys(attribution).forEach(function (key) { data[key] = attribution[key]; });
 

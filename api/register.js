@@ -37,19 +37,18 @@ const MAX_BODY_BYTES  = 16 * 1024;   // a real submission is well under 2KB
 const MAX_FIELD_LEN   = 2000;        // truncate rather than reject
 const DEST_TIMEOUT_MS = 2500;        // per destination, they run in parallel
 
-/* Exactly what the funnel is allowed to send through. Anything else is dropped,
-   so nobody can inflate your dashboard rows or Zapier task quota with junk keys.
-   client_ip_address is deliberately ABSENT: the relay always overwrites it. */
-const ALLOWED = [
-  "event", "submittedAt", "page", "pageUrl", "referrer", "userAgent",
-  "webinarISO", "eventTitle", "clientEventId",
-  "firstName", "email", "phone", "stage", "question",
-  "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
-  "campaign_id", "campaign_name", "adset_id", "adset_name",
-  "ad_id", "ad_name", "placement", "site_source_name",
-  "meta_lead_event_id", "meta_submit_event_id", "meta_complete_event_id",
-  "_fbc", "_fbp", "fbclid"
-];
+/* Forward every form / attribution field the browser sends, with a SAFE-KEY
+   gate instead of a hand-maintained allowlist. Adding a hidden input on the
+   form (or a Meta URL param the frontend captures) must reach Zapier and the
+   dashboard without a relay deploy. Still capped: body size, per-field length,
+   and MAX_FORWARD_KEYS stop quota abuse. client_ip_address is denied here and
+   always overwritten from a trusted platform header below. */
+const DENY_KEYS = {
+  client_ip_address: true,   // server-authoritative; never trust the browser
+  __proto__: true, constructor: true, prototype: true
+};
+const MAX_FORWARD_KEYS = 80;
+const SAFE_KEY = /^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/;
 
 function envList(name) {
   return String(process.env[name] || "")
@@ -142,12 +141,25 @@ module.exports = async function handler(req, res) {
     return res.status(202).json({ ok: true, id: "dropped" });
   }
 
-  /* --- allowlist + truncate --- */
+  /* --- copy safe fields + truncate --- */
   const payload = {};
-  for (const key of ALLOWED) {
+  let forwarded = 0;
+  for (const key of Object.keys(incoming)) {
+    if (forwarded >= MAX_FORWARD_KEYS) break;
+    if (!SAFE_KEY.test(key) || DENY_KEYS[key]) continue;
     const v = incoming[key];
-    if (typeof v === "string") payload[key] = v.slice(0, MAX_FIELD_LEN);
-    else if (typeof v === "number" || typeof v === "boolean") payload[key] = v;
+    if (typeof v === "string") {
+      payload[key] = v.slice(0, MAX_FIELD_LEN);
+      forwarded += 1;
+    } else if (typeof v === "number" || typeof v === "boolean") {
+      payload[key] = v;
+      forwarded += 1;
+    }
+  }
+  /* HTML uses name="firstname"; the rest of the stack (dashboard, docs, Zaps)
+     already keys on firstName. Accept either, prefer the camelCase form. */
+  if (!payload.firstName && typeof payload.firstname === "string") {
+    payload.firstName = payload.firstname;
   }
   if (!payload.event || !payload.email) {
     return res.status(400).json({ ok: false, error: "missing_required_fields" });
