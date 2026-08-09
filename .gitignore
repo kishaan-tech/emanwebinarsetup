@@ -13,6 +13,13 @@ Thumbs.db
 # uses are committed under assets/img/results/.
 assets/testimonials/
 
+# Full-resolution camera originals dropped into assets/img/. A 3072x4608 JPEG is
+# ~9MB, and a static host would happily serve it to a phone. Commit the resized
+# web copy next to it instead (eman-speaking.jpg is the 800px copy of DSC00028).
+assets/img/DSC*.JPEG
+assets/img/DSC*.jpeg
+assets/img/DSC*.JPG
+
 # Secrets and host tooling. `vercel env pull` writes .env.local by default;
 # committing it once puts the signing secret in git history permanently.
 .env
