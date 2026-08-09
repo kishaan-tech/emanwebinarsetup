@@ -161,6 +161,9 @@ module.exports = async function handler(req, res) {
   if (!payload.firstName && typeof payload.firstname === "string") {
     payload.firstName = payload.firstname;
   }
+  if (!payload.lastName && typeof payload.lastname === "string") {
+    payload.lastName = payload.lastname;
+  }
   if (!payload.event || !payload.email) {
     return res.status(400).json({ ok: false, error: "missing_required_fields" });
   }

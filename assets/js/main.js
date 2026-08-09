@@ -658,6 +658,7 @@
       data[el.name] = typeof el.value === "string" ? el.value.trim() : el.value;
     }
     if (data.firstname && !data.firstName) data.firstName = data.firstname;
+    if (data.lastname && !data.lastName) data.lastName = data.lastname;
     return data;
   }
 
