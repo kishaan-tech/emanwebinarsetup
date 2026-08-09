@@ -1111,26 +1111,42 @@
   /* -----------------------------------------------------------------------
      CONFIRMATION PAGE: run the progress bar up to its real value on load.
 
-     Progressive enhancement, as everywhere else here: the markup already has
-     the fill at its final width, so with JS off the bar is simply correct.
-     JS arms it to zero, forces a reflow, then lets the transition carry it up.
+     Driven entirely by inline styles rather than by toggling classes. The
+     earlier class-based version removed the "armed" class and added the
+     "run" class in the same frame, so the width was already back at its final
+     value before any transition applied and the bar snapped instead of
+     filling. Setting transition:none, painting 0%, then restoring the
+     transition on the NEXT frame is what actually animates it.
+
+     Progressive enhancement holds: the markup already carries the final width,
+     so with JS off the bar is simply correct, and under reduced motion it is
+     left alone.
      ----------------------------------------------------------------------- */
   function initProgressFill() {
     var track = $("[data-progress-fill-to]");
     if (!track) return;                      // not this page
-    if (reduceMotion) return;                // leave it at its final width
-
     var fill = $(".progress-fill", track);
     if (!fill) return;
 
     var target = Number(track.getAttribute("data-progress-fill-to"));
     if (!isFinite(target) || target < 0 || target > 100) return;
+    if (reduceMotion) return;                // leave it at its final width
 
-    track.classList.add("js-armed");         // width 0, no transition
-    void track.offsetWidth;                  // force the reflow so 0 is painted
-    track.classList.remove("js-armed");
-    track.classList.add("js-run");           // now the transition applies
-    fill.style.width = target + "%";
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    void fill.offsetWidth;                   // force the reflow so 0% is painted
+
+    var run = function () {
+      fill.style.transition = "width 1400ms cubic-bezier(0.22, 1, 0.36, 1)";
+      fill.style.width = target + "%";
+    };
+    // A beat before it starts, so the fill is visible rather than already done
+    // by the time the page settles.
+    if (window.requestAnimationFrame) {
+      requestAnimationFrame(function () { setTimeout(run, 180); });
+    } else {
+      setTimeout(run, 180);
+    }
   }
 
   /* -----------------------------------------------------------------------

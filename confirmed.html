@@ -50,7 +50,7 @@
   <!-- Attention banner. Sticky so it stays visible while they scroll. -->
   <div class="topbar-alert" role="status">
     <div class="container">
-      <!-- PLACEHOLDER -->Last step to confirm your spot. Do not exit this page.
+      LAST STEP TO CONFIRM YOUR SPOT, DO NOT EXIT
     </div>
   </div>
 
@@ -60,8 +60,9 @@
     <!-- PROGRESS BAR — 97%, no labels.                                      -->
     <!-- Short, thick, and unlabelled on purpose: the bar itself carries the  -->
     <!-- meaning, and the old "97% complete / Almost there" text was clutter. -->
-    <!-- JS adds .js-armed to animate it up from 0; with JS off it is already -->
-    <!-- sitting at 97%, so the page never renders an empty bar.              -->
+    <!-- initProgressFill() paints it at 0 then transitions it up to 97%.     -->
+    <!-- With JS off the inline width already sits at 97%, so the bar is      -->
+    <!-- never rendered empty; the animation is skipped under reduced motion. -->
     <!-- =================================================================== -->
     <div class="progress-band progress-band--bare">
       <div class="container">
@@ -80,14 +81,11 @@
     <!-- =================================================================== -->
     <section class="hero hero--top" aria-labelledby="confirmed-title">
       <div class="container" style="text-align:center">
-        <!-- PLACEHOLDER START: NEEDS YOUR COPY — headline + subheadline.
-             The pill was removed to cut clutter, as asked. -->
-        <h1 id="confirmed-title">Congrats, your spot has almost been confirmed.</h1>
+        <!-- Client-supplied final copy. The pill was removed to cut clutter. -->
+        <h1 id="confirmed-title">Your Registration is ALMOST Confirmed...</h1>
         <p class="subhead">
-          You're on the list for the live training. Watch the short video below, then complete the
-          two steps so your seat is locked in.
+          Watch the short video and follow the steps below to complete your registration
         </p>
-        <!-- PLACEHOLDER END -->
       </div>
     </section>
 
@@ -294,9 +292,9 @@
     <section aria-labelledby="results-title">
       <div class="container">
         <div class="section-head reveal">
-          <!-- PLACEHOLDER: NEEDS YOUR COPY -->
-          <h2 id="results-title">Members inside Brand Operator know exactly where you are right now</h2>
-          <p class="ink-soft">Take a look at what happened after they stopped guessing.</p>
+          <!-- Client-supplied final copy. -->
+          <h2 id="results-title">Results From Members Inside The Brand Operator Who Were Exactly Where You Are</h2>
+          <p class="ink-soft">Take a look at what members inside the community who are no different than you were able to achieve through a support system and the right blueprint</p>
         </div>
 
         <!-- short form: videos and screenshots, two per row -->

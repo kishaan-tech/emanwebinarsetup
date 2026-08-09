@@ -1198,10 +1198,6 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 .progress-band--bare .container { max-width: 420px; }
 .progress-track--thick { height: 14px; border-radius: 999px; }
 .progress-track--thick .progress-fill { border-radius: 999px; }
-/* JS arms it at 0 and lets the transition run it up; with JS off the inline
-   width has it sitting at the real value already. */
-.progress-track--thick.js-armed .progress-fill { width: 0 !important; transition: none; }
-.progress-track--thick.js-run .progress-fill { transition: width 1100ms cubic-bezier(.22,1,.36,1); }
 
 /* "You'll get a call from ..." */
 .contact-notice {
