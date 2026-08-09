@@ -821,8 +821,11 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 
 /* row text */
 .tl-text { display: block; }
-.tl-lead { display: block; font-weight: 700; color: var(--ink); line-height: 1.35; }
-.tl-sub  { display: block; color: var(--ink-soft); font-size: 15px; margin-top: 2px; }
+/* One sentence per row: the promise is bold, the "so ..." payoff that follows
+   is not. This replaced the old tl-lead + tl-sub pair, which were two separate
+   blocks and so could never share a line box or wrap as one sentence. */
+.tl-copy { display: block; color: var(--ink-soft); line-height: 1.4; }
+.tl-copy strong { color: var(--ink); font-weight: 700; }
 .timeline .tl-text { transition: opacity 400ms ease, transform 400ms ease; }
 .timeline.js-armed .tl-text { opacity: 0.45; transform: translateY(4px); }
 .timeline.js-armed .tl-item.is-active .tl-text { opacity: 1; transform: none; }
