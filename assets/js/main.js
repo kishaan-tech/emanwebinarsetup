@@ -1136,9 +1136,27 @@
     fill.style.width = "0%";
     void fill.offsetWidth;                   // force the reflow so 0% is painted
 
+    // The number counts up alongside the bar rather than sitting at its final
+    // value while the bar travels, which would read as two disagreeing widgets.
+    var out = $("[data-progress-pct]");
+    var DURATION = 1400;
+
     var run = function () {
-      fill.style.transition = "width 1400ms cubic-bezier(0.22, 1, 0.36, 1)";
+      fill.style.transition = "width " + DURATION + "ms cubic-bezier(0.22, 1, 0.36, 1)";
       fill.style.width = target + "%";
+
+      if (!out) return;
+      var startedAt = Date.now();
+      var step = function () {
+        var t = Math.min(1, (Date.now() - startedAt) / DURATION);
+        // same ease-out shape as the bar, so the two stay in step
+        var eased = 1 - Math.pow(1 - t, 3);
+        out.textContent = Math.round(target * eased) + "%";
+        if (t < 1) { requestAnimationFrame(step); }
+        else { out.textContent = target + "%"; }
+      };
+      out.textContent = "0%";
+      requestAnimationFrame(step);
     };
     // A beat before it starts, so the fill is visible rather than already done
     // by the time the page settles.

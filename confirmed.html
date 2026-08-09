@@ -37,16 +37,6 @@
        with JS off or under reduced motion, so it can never block the page. -->
   <div class="celebrate-layer" data-celebrate aria-hidden="true"></div>
 
-  <!-- TOP BAR -->
-  <header class="site-header">
-    <div class="container">
-      <a class="wordmark" href="index.html" aria-label="The Brand Operator home">
-        <img src="assets/img/logo.svg" alt="" width="26" height="26" />
-        <span data-cfg="brandName">THE BRAND OPERATOR</span>
-      </a>
-    </div>
-  </header>
-
   <!-- Attention banner. Sticky so it stays visible while they scroll. -->
   <div class="topbar-alert" role="status">
     <div class="container">
@@ -66,6 +56,9 @@
     <!-- =================================================================== -->
     <div class="progress-band progress-band--bare">
       <div class="container">
+        <div class="progress-pct-row">
+          <span class="progress-pct" data-progress-pct>97%</span>
+        </div>
         <div class="progress-track progress-track--thick"
              role="progressbar"
              aria-valuenow="97" aria-valuemin="0" aria-valuemax="100"
@@ -102,8 +95,7 @@
           <span>Thank-you video<small>Replace with your embed</small></span>
         </div>
 
-        <!-- Replaces the countdown. Naming the actual numbers is what makes
-             someone pick up, so both are config-driven rather than hardcoded. -->
+        <!-- Replaces the countdown that used to sit here. -->
         <div class="contact-notice reveal">
           <svg class="contact-notice__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none"
                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -245,17 +237,16 @@
     <!-- =================================================================== -->
     <!-- PROOF: short form two-up, then the long-form case study             -->
     <!-- =================================================================== -->
-    <section aria-labelledby="case-title">
+    <section aria-labelledby="results-title">
       <div class="container">
         <div class="section-head reveal">
-          <!-- PLACEHOLDER: NEEDS YOUR COPY -->
-          <h2 id="case-title">The full story, start to finish</h2>
-          <p class="ink-soft">Where he started, what changed, and what it looks like now.</p>
+          <!-- Client-supplied final copy. -->
+          <h2 id="results-title">Results From Members Inside The Brand Operator Who Were Exactly Where You Are</h2>
+          <p class="ink-soft">Take a look at what members inside the community who are no different than you were able to achieve through a support system and the right blueprint</p>
         </div>
 
-        <!-- PLACEHOLDER START: NEEDS YOUR COPY — the context and bullets.
-             Duplicate this whole .case-study block for each future case study. -->
-        <div class="case-study card reveal">
+        <!-- Long-form case study leads the section, short-form proof follows. -->
+<div class="case-study card reveal">
           <div class="case-study__video">
             <div class="video-embed">
               <iframe src="https://www.youtube.com/embed/h1sWu42xnZA?si=S-hJmq1dXFmixQr4"
@@ -277,18 +268,6 @@
               <li class="check-item"><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="line">Profitable on the test order he expected to lose money on</span></li>
             </ul>
           </div>
-        </div>
-        <!-- PLACEHOLDER END -->
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <section aria-labelledby="results-title">
-      <div class="container">
-        <div class="section-head reveal">
-          <!-- Client-supplied final copy. -->
-          <h2 id="results-title">Results From Members Inside The Brand Operator Who Were Exactly Where You Are</h2>
-          <p class="ink-soft">Take a look at what members inside the community who are no different than you were able to achieve through a support system and the right blueprint</p>
         </div>
 
         <!-- short form: videos and screenshots, two per row -->

@@ -1185,7 +1185,7 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 /* Attention banner. Sticky, so it stays with them as they scroll. */
 .topbar-alert {
   position: sticky; top: 0; z-index: 50;
-  background: var(--accent); color: var(--accent-ink);
+  background: var(--accent); color: #FFFFFF;
   text-align: center;
   font-weight: 700; font-size: 14px; line-height: 1.4;
   padding: 10px 0;
@@ -1300,3 +1300,10 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 .mail-app:active { transform: translateY(0); }
 .mail-app:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 559px) { .mail-apps { justify-content: center; } }
+
+/* the percentage, sitting just above the bar */
+.progress-pct-row { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.progress-pct {
+  font-size: 13px; font-weight: 700; color: var(--accent-strong);
+  font-variant-numeric: tabular-nums; letter-spacing: .01em;
+}
