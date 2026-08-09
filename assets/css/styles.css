@@ -42,12 +42,12 @@
   /* Vertical rhythm between page sections. Adjacent sections each apply this as
      padding, so the gap a visitor SEES is 2x this number. One place to tune the
      whole page's density -- raise for airier, lower for tighter. */
-  --section-y: 16px;   /* mobile  -> 32px between sections */
+  --section-y: 24px;   /* mobile  -> 48px between sections */
 
   --radius:    20px;
   --radius-sm: 12px;
   --radius-pill: 999px;
-  --maxw:      860px;   /* content column */
+  --maxw:      980px;   /* content column */
   --measure:   65ch;    /* readable text measure */
 
   /* Instrument Sans tops out at 700, so 700 IS the site's bold. Do not set 800
@@ -134,7 +134,7 @@ a { color: var(--accent-strong); text-underline-offset: 2px; }
   padding-inline: 20px;
 }
 section { padding-block: var(--section-y); }
-@media (min-width: 720px) { :root { --section-y: 24px; } }  /* -> 48px between sections */
+@media (min-width: 720px) { :root { --section-y: 36px; } }  /* -> 72px between sections */
 
 .section-head { text-align: center; margin-bottom: var(--sp-2); }
 .section-head p { color: var(--ink-soft); margin-inline: auto; max-width: var(--measure); }
@@ -1239,6 +1239,7 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 @media (min-width: 860px) {
   .case-study { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--sp-4); align-items: center; }
 }
+.case-study { margin-bottom: var(--sp-5); }
 .case-study__context { color: var(--ink-soft); font-size: 15.5px; }
 .case-study__label {
   font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
@@ -1307,3 +1308,7 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   font-size: 13px; font-weight: 700; color: var(--accent-strong);
   font-variant-numeric: tabular-nums; letter-spacing: .01em;
 }
+
+/* the arrow points back up the page, since the button scrolls rather than leaves */
+.btn-arrow--up { transform: none; }
+.btn--fx:hover .btn-arrow--up { transform: translateY(-3px); }
