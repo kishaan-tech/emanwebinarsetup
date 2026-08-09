@@ -107,10 +107,22 @@
       <div class="container">
         <h2 id="ty-video-title" class="sr-only">Watch this before your live training</h2>
 
-        <!-- PLACEHOLDER: replace this block's contents with the real embed.
-             Keep .video-embed so the 16:9 box and rounded corners survive. -->
-        <div class="video-embed video-embed--placeholder reveal">
-          <span>Thank-you video<small>Replace with your embed</small></span>
+        <!-- Main confirmation video. player.js is already loaded in <head>;
+             this pulls only its own media module.
+
+             autoplay is paired with muted deliberately. Chrome and Safari block
+             autoplay WITH sound unless the visitor has a strong history with the
+             domain, so an unmuted autoplay would leave the video sitting paused
+             for most of the traffic this page gets. Muted autoplay always starts,
+             and the player's own unmute control turns sound on. Removing muted
+             does not make it louder, it makes it not play.
+
+             The blurred-swatch placeholder for this media-id lives in
+             styles.css next to the testimonial ones. -->
+        <div class="video-embed reveal">
+          <script src="https://fast.wistia.com/embed/tbb1zs8rhv.js" async type="module"></script>
+          <wistia-player media-id="tbb1zs8rhv" aspect="1.7777777777777777"
+                         autoplay muted playsinline></wistia-player>
         </div>
 
         <!-- Replaces the countdown that used to sit here. -->
@@ -238,19 +250,99 @@
           <h2 id="breakout-title">A few of your questions and concerns answered</h2>
         </div>
 
-        <!-- PLACEHOLDER: 8 breakout videos, one per row so each plays large.
-             Swap each wrapper's contents for the real embed and keep
-             .video-embed so the 16:9 box and rounded corners survive.
-             Add class .video-stack--2up on the container for two side by side. -->
+        <!-- 8 breakout videos, one per row so each plays large. These use
+             Wistia's iframe embed rather than the <wistia-player> component the
+             main video uses: an iframe is self-contained, so eight of them cost
+             no extra module scripts, and .video-embed already sizes an iframe.
+             Add class .video-stack--2up on the container for two side by side.
+
+             None of these autoplay, on purpose. Eight players competing for
+             audio on one page is not a thing anyone wants.
+
+             Questions 6 to 8 shipped without wording. Their headings are marked
+             PLACEHOLDER and need the real question text. -->
         <div class="video-stack reveal">
-          <div class="video-embed video-embed--placeholder"><span>Breakout video 1<small>Replace with your embed</small></span></div>
-          <div class="video-embed video-embed--placeholder"><span>Breakout video 2<small>Replace with your embed</small></span></div>
-          <div class="video-embed video-embed--placeholder"><span>Breakout video 3<small>Replace with your embed</small></span></div>
-          <div class="video-embed video-embed--placeholder"><span>Breakout video 4<small>Replace with your embed</small></span></div>
-          <div class="video-embed video-embed--placeholder"><span>Breakout video 5<small>Replace with your embed</small></span></div>
-          <div class="video-embed video-embed--placeholder"><span>Breakout video 6<small>Replace with your embed</small></span></div>
-          <div class="video-embed video-embed--placeholder"><span>Breakout video 7<small>Replace with your embed</small></span></div>
-          <div class="video-embed video-embed--placeholder"><span>Breakout video 8<small>Replace with your embed</small></span></div>
+
+          <div class="faq-video">
+            <h3 class="faq-video__q">Am I reselling name brands or doing arbitrage/dropshipping?</h3>
+            <div class="video-embed">
+              <iframe src="https://fast.wistia.net/embed/iframe/joc4yrf0da?seo=true&amp;videoFoam=true"
+                      title="Am I reselling name brands or doing arbitrage/dropshipping?"
+                      allow="autoplay; fullscreen" allowfullscreen
+                      frameborder="0" scrolling="no"></iframe>
+            </div>
+          </div>
+
+          <div class="faq-video">
+            <h3 class="faq-video__q">How long will it be until my first profits?</h3>
+            <div class="video-embed">
+              <iframe src="https://fast.wistia.net/embed/iframe/kh1pox4um4?seo=true&amp;videoFoam=true"
+                      title="How long will it be until my first profits?"
+                      allow="autoplay; fullscreen" allowfullscreen
+                      frameborder="0" scrolling="no"></iframe>
+            </div>
+          </div>
+
+          <div class="faq-video">
+            <h3 class="faq-video__q">Can I fit this around my family, busy schedule, and current commitments?</h3>
+            <div class="video-embed">
+              <iframe src="https://fast.wistia.net/embed/iframe/sdmsjc0zja?seo=true&amp;videoFoam=true"
+                      title="Can I fit this around my family, busy schedule, and current commitments?"
+                      allow="autoplay; fullscreen" allowfullscreen
+                      frameborder="0" scrolling="no"></iframe>
+            </div>
+          </div>
+
+          <div class="faq-video">
+            <h3 class="faq-video__q">What are realistic results and what does the long term look like?</h3>
+            <div class="video-embed">
+              <iframe src="https://fast.wistia.net/embed/iframe/xl9qabq395?seo=true&amp;videoFoam=true"
+                      title="What are realistic results and what does the long term look like?"
+                      allow="autoplay; fullscreen" allowfullscreen
+                      frameborder="0" scrolling="no"></iframe>
+            </div>
+          </div>
+
+          <div class="faq-video">
+            <h3 class="faq-video__q">Can a total beginner survive against experienced sellers and big brands?</h3>
+            <div class="video-embed">
+              <iframe src="https://fast.wistia.net/embed/iframe/4olf90wcs8?seo=true&amp;videoFoam=true"
+                      title="Can a total beginner survive against experienced sellers and big brands?"
+                      allow="autoplay; fullscreen" allowfullscreen
+                      frameborder="0" scrolling="no"></iframe>
+            </div>
+          </div>
+
+          <div class="faq-video">
+            <h3 class="faq-video__q"><!-- PLACEHOLDER: NEEDS THE REAL QUESTION -->Breakout video 6</h3>
+            <div class="video-embed">
+              <iframe src="https://fast.wistia.net/embed/iframe/nl3oc5uqbe?seo=true&amp;videoFoam=true"
+                      title="Breakout video 6"
+                      allow="autoplay; fullscreen" allowfullscreen
+                      frameborder="0" scrolling="no"></iframe>
+            </div>
+          </div>
+
+          <div class="faq-video">
+            <h3 class="faq-video__q"><!-- PLACEHOLDER: NEEDS THE REAL QUESTION -->Breakout video 7</h3>
+            <div class="video-embed">
+              <iframe src="https://fast.wistia.net/embed/iframe/hrsjeqoucv?seo=true&amp;videoFoam=true"
+                      title="Breakout video 7"
+                      allow="autoplay; fullscreen" allowfullscreen
+                      frameborder="0" scrolling="no"></iframe>
+            </div>
+          </div>
+
+          <div class="faq-video">
+            <h3 class="faq-video__q"><!-- PLACEHOLDER: NEEDS THE REAL QUESTION -->Breakout video 8</h3>
+            <div class="video-embed">
+              <iframe src="https://fast.wistia.net/embed/iframe/0wx48zqhb7?seo=true&amp;videoFoam=true"
+                      title="Breakout video 8"
+                      allow="autoplay; fullscreen" allowfullscreen
+                      frameborder="0" scrolling="no"></iframe>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>

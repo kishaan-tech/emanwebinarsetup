@@ -306,7 +306,6 @@
           </div>
 
         </div>
-        <!-- PLACEHOLDER END -->
       </div>
     </section>
 
@@ -383,22 +382,16 @@
     <section aria-labelledby="results-title">
       <div class="container">
         <div class="section-head reveal">
-          <h2 id="results-title">The results speak for themselves</h2>
-          <p class="ink-soft"><!-- PLACEHOLDER -->A sample of what students have built. Individual results vary.</p>
+          <!-- Client-supplied final copy, kept identical to the confirmation
+               pages so the proof reads the same on both sides of the opt-in. -->
+          <h2 id="results-title">Results From Members Inside The Brand Operator Who Were Exactly Where You Are</h2>
+          <p class="ink-soft">Take a look at what members inside the community who are no different than you were able to achieve through a support system and the right blueprint</p>
         </div>
 
-        <!-- PLACEHOLDER START: results -->
-
-        <!-- Video testimonials FIRST (Wistia, vertical 9:16). The player runtime
-             is loaded once in <head>; each video pulls only its own media module
-             here. The :not(:defined) placeholder rules live in styles.css so the
-             blurred swatch still shows while the web component boots. -->
-        <div class="video-testimonials">
-
-          <!-- 1. YouTube. Wrapper carries the 16:9 box so the iframe scales;
-               an embed's own width/height do not survive a fluid column. -->
-          <figure class="vt-item reveal">
-            <div class="vt-frame vt-frame--wide">
+        <!-- Long-form case study leads the section, short-form proof follows. -->
+<div class="case-study card reveal">
+          <div class="case-study__video">
+            <div class="video-embed">
               <iframe src="https://www.youtube.com/embed/h1sWu42xnZA?si=S-hJmq1dXFmixQr4"
                       title="Timmy: from zero to 1,000 dollar days" loading="lazy"
                       frameborder="0"
@@ -406,14 +399,24 @@
                       referrerpolicy="strict-origin-when-cross-origin"
                       allowfullscreen></iframe>
             </div>
-            <figcaption>
-              <span class="vt-headline">Timmy 0 - $1000 days</span>
-              How he hit $1,000 a day within his first week. A first-time seller who expected to lose money on his test order. Instead he did over $6,000 and 100-plus units in his first seven days of launch, profitably.
-            </figcaption>
-          </figure>
+          </div>
+          <div class="case-study__body">
+            <span class="vt-headline">Timmy 0 - $1000 days</span>
+            <p class="case-study__context">A first-time seller who expected to lose money on his
+            test order.</p>
+            <p class="case-study__label">After joining Brand Operator</p>
+            <ul class="check-list">
+              <li class="check-item"><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="line">Hit $1,000 a day within his first week</span></li>
+              <li class="check-item"><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="line">Over $6,000 and 100-plus units in his first seven days of launch</span></li>
+              <li class="check-item"><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="line">Profitable on the test order he expected to lose money on</span></li>
+            </ul>
+          </div>
+        </div>
 
-          <!-- 2. -->
-          <figure class="vt-item reveal">
+        <!-- short form: videos and screenshots, two per row -->
+        <div class="proof-grid reveal">
+
+          <figure class="vt-item vt-item--stacked">
             <div class="vt-frame">
               <script src="https://fast.wistia.com/embed/r185w1sed0.js" async type="module"></script>
               <wistia-player media-id="r185w1sed0" aspect="0.5625"></wistia-player>
@@ -424,8 +427,7 @@
             </figcaption>
           </figure>
 
-          <!-- 3. -->
-          <figure class="vt-item reveal">
+          <figure class="vt-item vt-item--stacked">
             <div class="vt-frame">
               <script src="https://fast.wistia.com/embed/ejjhtlaboh.js" async type="module"></script>
               <wistia-player media-id="ejjhtlaboh" aspect="0.5625"></wistia-player>
@@ -436,48 +438,36 @@
             </figcaption>
           </figure>
 
-        </div>
+          <!-- Mobile-only CTA. .proof-grid is one column below 620px, so this
+               lands between testimonials; at 620px+ it is display:none. -->
+          <div class="proof-cta">
+            <button class="btn btn--fx btn--block" type="button" data-open-register><span class="btn-label"><!-- PLACEHOLDER -->Save my seat</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+            <p class="cta-microcopy"><!-- PLACEHOLDER -->Limited spots. Registration closes when the room fills.</p>
+          </div>
 
-        <!-- Result screenshots below the videos. Sources live in
-             assets/testimonials/; these are resized web copies. width/height are
-             set so the browser reserves space and the section does not jump. -->
-        <div class="result-grid">
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-01.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Amazon Seller app dashboard showing 443.3K USD in product sales over the last 30 days, 8,953 dollars today so far, and 110 units ordered." />
+          <div class="media-frame"><img src="assets/img/results/result-01.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Amazon Seller app dashboard showing 443.3K USD in product sales over the last 30 days." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-02.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Amazon Seller app dashboard showing 500.2K USD in product sales this month, up 33 percent." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-03.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Student Wins post showing 290.7K USD in product sales over twelve months, up 176 percent." /></div>
+
+          <!-- Mobile-only CTA. .proof-grid is one column below 620px, so this
+               lands between testimonials; at 620px+ it is display:none. -->
+          <div class="proof-cta">
+            <button class="btn btn--fx btn--block" type="button" data-open-register><span class="btn-label"><!-- PLACEHOLDER -->Save my seat</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+            <p class="cta-microcopy"><!-- PLACEHOLDER -->Limited spots. Registration closes when the room fills.</p>
           </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-02.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Amazon Seller app dashboard showing 500.2K USD in product sales this month, up 33 percent on last month, with 17,113 dollars in sales today so far." />
+          <div class="media-frame"><img src="assets/img/results/result-04.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Student message reading 'Finished the month strong, 12k in rev', with a dashboard showing 12.01K USD over 30 days." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-05.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Student Wins post captioned 'This brand came back from the dead', showing 5,749 USD this month, up 951 percent." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-06.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Amazon Seller dashboard showing 314.3K USD over twelve months, up 184 percent." /></div>
+
+          <!-- Mobile-only CTA. .proof-grid is one column below 620px, so this
+               lands between testimonials; at 620px+ it is display:none. -->
+          <div class="proof-cta">
+            <button class="btn btn--fx btn--block" type="button" data-open-register><span class="btn-label"><!-- PLACEHOLDER -->Save my seat</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+            <p class="cta-microcopy"><!-- PLACEHOLDER -->Limited spots. Registration closes when the room fills.</p>
           </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-03.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student Wins post showing an Amazon Seller dashboard with 290.7K USD in product sales over twelve months, up 176 percent on the previous period." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-04.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student message reading 'Finished the month strong, 12k in rev', alongside an Amazon Seller dashboard showing 12.01K USD over the last 30 days." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-05.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student Wins post captioned 'This brand came back from the dead', showing 5,749 USD in product sales this month, up 951 percent on last month." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-06.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Amazon Seller dashboard showing 314.3K USD in product sales over twelve months, up 184 percent, with a hand-drawn arrow marking the growth." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-07.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Text message from a student asking to slow their advertising down while waiting on inventory, saying they are on their last 800 units and moving 80 units a day." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-08.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student Wins post showing a student's Amazon Seller dashboard with 343.3K USD over the last 30 days, 11,136 dollars today, and 376 units ordered." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-09.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student Wins post showing a seller dashboard with 7,361.04 dollars in sales last month, up 32.2 percent, across 190 orders and 296 units." />
-          </div>
+          <div class="media-frame"><img src="assets/img/results/result-07.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Text message from a student on their last 800 units and moving 80 units a day." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-08.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Student Wins post showing 343.3K USD over the last 30 days and 376 units ordered." /></div>
+
         </div>
 
         <p class="ink-soft results-disclaimer">
