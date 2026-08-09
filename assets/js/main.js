@@ -1,7 +1,7 @@
 /* ============================================================================
    THE BRAND OPERATOR — WEBINAR FUNNEL MECHANICS
    Vanilla JS. Reads everything from window.FUNNEL_CONFIG (assets/js/config.js).
-   Works on both index.html and thankyou.html; every block guards for the
+   Works on both fboptin.html and thankyou.html; every block guards for the
    elements it needs, so nothing errors on the page that lacks them.
    ============================================================================ */
 (function () {

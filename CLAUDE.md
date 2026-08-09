@@ -4,7 +4,7 @@ Agent guidance for this project. Read alongside `README.md` (how to edit), `TASK
 (current status / hand-off), and `DESIGN.md` (visual language).
 
 ## What this is
-A high-converting **webinar registration funnel**: `index.html` (opt-in landing),
+A high-converting **webinar registration funnel**: `fboptin.html` (opt-in landing),
 `thankyou.html` (videos + intake) and `confirmedp.html` / `confirmednp.html` (confirmation variants). Plain static site —
 **semantic HTML5 + one CSS file + vanilla JS. No framework, no build step, no bundler, no
 npm.** The three pages still open from `file://` and deploy to any static host. **Form
@@ -15,7 +15,7 @@ preview does. Primary audience is mobile (paid Meta ads), so it is mobile-first 
 375px with no horizontal scroll.
 
 ## File map
-- `index.html` / `thankyou.html` — the two pages.
+- `fboptin.html` / `thankyou.html` — the two pages.
 - `assets/js/config.js` — the ONLY file a non-dev edits. All dates, numbers, links live here.
 - `assets/js/main.js` — mechanics: countdown, capacity "waitroom" meter, modal, form, calendar,
   scroll reveal, training timeline + confetti. Guards every block so page-specific code no-ops

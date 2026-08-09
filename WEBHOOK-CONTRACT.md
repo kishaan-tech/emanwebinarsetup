@@ -33,8 +33,8 @@ funnel's relay (`api/register.js`) — never directly by a browser.
   "firstName": "Ada", "email": "ada@example.com", "phone": "+1...",
   "stage": "", "question": "",
 
-  "page": "/index.html",
-  "pageUrl": "https://.../index.html?utm_source=fb&ad_id=...",
+  "page": "/fboptin",
+  "pageUrl": "https://.../fboptin?utm_source=fb&ad_id=...",
   "referrer": "...", "userAgent": "...",
   "webinarISO": "2026-08-12T18:00:00-04:00",
   "eventTitle": "The Brand Operator: Free Live Training",

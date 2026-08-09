@@ -3,13 +3,13 @@
 A plain static site (no build step, no framework) for Emanuel "Eman LA" Ruiz's free live
 Amazon FBA training. Three pages, in the order a visitor sees them:
 
-1. **`index.html`** — registration landing page (opt-in). The modal form redirects to...
+1. **`fboptin.html`** — registration landing page (opt-in). The modal form redirects to...
 2. **`thankyou.html`** — "you're almost registered": two videos plus an intake form. Submitting
    that form redirects to...
 3. **`confirmedp.html`** — "your spot is confirmed": progress bar at 100%, confetti burst,
    testimonials, and an objection-handling FAQ.
 
-Open `index.html` by double-clicking it. The pages work from `file://` and from any static
+Open `fboptin.html` by double-clicking it. The pages work from `file://` and from any static
 host. **Form delivery is the exception**: it needs the relay function (`api/register.js`),
 which requires a functions-capable host such as Vercel or Netlify. With no relay reachable
 — a `file://` preview, or a plain static host — the pages behave normally and submissions
@@ -20,7 +20,7 @@ simply no-op rather than being stored or sent. See section 3.
 ## File structure
 
 ```
-index.html                 registration landing page
+fboptin.html               registration landing page (served at /fboptin)
 thankyou.html              "almost registered": videos + intake form
 confirmedp.html            "spot confirmed" (phone follow-up variant)
 confirmednp.html           same page, no-phone variant
@@ -70,7 +70,7 @@ There is a short **go-live checklist** at the bottom of `config.js` too.
 
 ## 2) Where the copy lives
 
-All body copy is **placeholder** and lives directly in `index.html` and `thankyou.html`.
+All body copy is **placeholder** and lives directly in `fboptin.html` and `thankyou.html`.
 Every editable copy block is marked so you can find it fast:
 
 - Visible text is prefixed with `[PLACEHOLDER: ...]`, **or**
@@ -328,7 +328,7 @@ visitor scrolls in, a connector line fills through the badges, and the final row
 confetti burst. It reverses when the visitor scrolls back up, so it replays on the way down.
 
 - Copy: edit the `.tl-lead` (bold line) and `.tl-sub` (muted line) text inside
-  `<ul class="timeline">` in `index.html`. The last `<li>` (badge marked `data-final`) is the
+  `<ul class="timeline">` in `fboptin.html`. The last `<li>` (badge marked `data-final`) is the
   one that celebrates.
 - Confetti tuning: change the single line `var count = 24, spread = 30;` inside `fireConfetti()`
   in `assets/js/main.js` (particle count and burst radius). Colours are the `CONFETTI_COLORS`
@@ -340,9 +340,9 @@ confetti burst. It reverses when the visitor scrolls back up, so it replays on t
 
 ## Running it locally
 
-Double-clicking `index.html` works for a quick look. To exercise the full flow (form submit,
+Double-clicking `fboptin.html` works for a quick look. To exercise the full flow (form submit,
 `sessionStorage` hand-off, redirect) serve the folder over http, e.g.
-`python3 -m http.server 8000 --directory .` then open `http://127.0.0.1:8000/index.html`.
+`python3 -m http.server 8000 --directory .` then open `http://127.0.0.1:8000/fboptin.html`.
 (During this build a tiny no-cache wrapper was used so refreshes always showed the latest edits;
 plain `http.server` is fine, just hard-refresh after changes.)
 
