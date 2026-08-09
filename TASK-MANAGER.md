@@ -108,9 +108,10 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
    (dynamic `{{campaign.id}}` etc.) so attribution fields populate.
 3. **Raise `DEST_TIMEOUT_MS`** if ops-hub cold starts keep 502'ing the relay (Zapier dupes).
 4. **Optional `.vercelignore`** for `assets/testimonials/` so CLI deploys don't upload ~877MB.
-5. **Question text for breakout videos 6, 7 and 8** on both confirmation pages. The embeds
-   (`nl3oc5uqbe`, `hrsjeqoucv`, `0wx48zqhb7`) shipped without wording, so their headings and
-   iframe titles read "Breakout video 6/7/8" and are marked PLACEHOLDER.
+5. **Accessible names for breakout videos 6, 7 and 8.** The visible question headings were
+   removed by request, so each iframe's `title` is now the only label a screen reader gets.
+   Videos 1-5 carry their real question; `nl3oc5uqbe`, `hrsjeqoucv` and `0wx48zqhb7` still
+   read "Breakout video 6/7/8" because their wording was never supplied.
 6. **Replace remaining `[PLACEHOLDER]` copy** (tone guardrails apply).
 6. **Finish `assets/js/config.js` go-live values** still using placeholders
    (`reminderGroupUrl`, videos, privacy/terms as needed).

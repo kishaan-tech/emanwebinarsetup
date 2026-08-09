@@ -501,7 +501,11 @@
     <!-- =================================================================== -->
     <section aria-labelledby="split-title">
       <div class="container">
-        <h2 id="split-title" class="center reveal" style="margin-bottom:var(--sp-4)">Two ways this goes</h2>
+        <!-- Removed from view by request. Kept as an sr-only heading rather than
+             deleted outright: the section is aria-labelledby="split-title", so
+             deleting it would leave that pointing at nothing and strip the
+             section's accessible name. Same pattern as ty-video-title. -->
+        <h2 id="split-title" class="sr-only">Two ways this goes</h2>
         <div class="split">
 
           <!-- PLACEHOLDER START: consequence split -->

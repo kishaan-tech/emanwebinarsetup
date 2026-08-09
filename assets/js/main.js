@@ -234,9 +234,20 @@
     var starSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
       '<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.8 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
 
+    /* Real faces when config supplies them, blank circles otherwise. The row is
+       decorative and carries no names, so the images get an empty alt and the
+       whole strip stays aria-hidden in the markup: a screen reader gets the
+       "Trusted by N operators" label, not four unlabelled photos. */
+    var avatarImages = Array.isArray(CFG.avatarImages) ? CFG.avatarImages : [];
     $all("[data-avatars]").forEach(function (el) {
       var html = "";
-      for (var i = 0; i < avatarCount; i++) { html += '<span class="avatar"></span>'; }
+      if (avatarImages.length) {
+        avatarImages.forEach(function (src) {
+          html += '<img src="' + src + '" alt="" loading="lazy" decoding="async" width="34" height="34" />';
+        });
+      } else {
+        for (var i = 0; i < avatarCount; i++) { html += '<span class="avatar"></span>'; }
+      }
       el.innerHTML = html;
     });
     $all("[data-stars]").forEach(function (el) {
@@ -1370,6 +1381,62 @@
   }
 
   /* -----------------------------------------------------------------------
+     MAIN CONFIRMATION VIDEO: autoplay with sound, without a dead player.
+
+     The markup asks for sound-on autoplay. Chrome and Safari only grant that to
+     domains the visitor has real history with, and when they refuse they do not
+     fall back to muted, they simply leave the video paused. On a page reached by
+     a cold ad click, refusal is the common case.
+
+     So: try it with sound. If the player is not actually playing shortly after,
+     the browser refused, and we start it muted and unmute on the visitor's first
+     tap, click or key press, which is a gesture browsers do accept. Result is
+     sound wherever it is allowed, playback everywhere, and never a video sitting
+     paused behind an autoplay attribute that did nothing.
+
+     Everything is wrapped in try/catch and the whole function no-ops without the
+     hook, so a Wistia API change degrades to the plain declarative autoplay
+     rather than throwing on pages that have no video at all.
+     ----------------------------------------------------------------------- */
+  var UNMUTE_GESTURES = ["pointerdown", "keydown", "touchstart"];
+
+  function initAutoplayVideo() {
+    var host = $("[data-autoplay-video]");
+    if (!host) return;                                  // not this page
+    var mediaId = host.getAttribute("data-autoplay-video");
+    if (!mediaId) return;
+
+    window._wq = window._wq || [];
+    window._wq.push({
+      id: mediaId,
+      onReady: function (video) {
+        try { video.unmute(); video.play(); }
+        catch (err) { return; }
+
+        setTimeout(function () {
+          var playing;
+          try { playing = video.state() === "playing"; }
+          catch (err) { return; }
+          if (playing) return;                          // sound-on autoplay allowed
+
+          try { video.mute(); video.play(); }
+          catch (err) { return; }
+
+          function unmute() {
+            try { video.unmute(); } catch (err) { /* player gone */ }
+            UNMUTE_GESTURES.forEach(function (type) {
+              document.removeEventListener(type, unmute);
+            });
+          }
+          UNMUTE_GESTURES.forEach(function (type) {
+            document.addEventListener(type, unmute);
+          });
+        }, 800);
+      }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
      BOOT
      ----------------------------------------------------------------------- */
   function boot() {
@@ -1390,6 +1457,7 @@
     initIntakeForm();
     initProgressFill();
     initCallbackTimer();
+    initAutoplayVideo();
     initCelebration();
   }
 

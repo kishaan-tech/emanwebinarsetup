@@ -71,7 +71,18 @@ window.FUNNEL_CONFIG = {
   socialProofCount: "50+",         // number shown in "Trusted by ___ operators"
   socialProofLabel: "operators",   // noun after the count (keep it "operators"/"students")
   ratingStars:      5,             // 1..5, drives the star graphic in the social-proof strip
-  avatarCount:      5,             // how many placeholder avatars to show in the avatar row
+  avatarCount:      5,             // fallback only: blank circles drawn when avatarImages is empty
+
+  /* Faces in the "Trusted by ... operators" row. Real people: three are frames
+     from the student testimonial videos, the fourth is Eman. Nothing here is
+     stock or invented, which matters because these sit next to a trust claim.
+     Empty the array to fall back to avatarCount blank circles. */
+  avatarImages: [
+    "assets/img/avatars/avatar-01.jpg",
+    "assets/img/avatars/avatar-02.jpg",
+    "assets/img/avatars/avatar-03.jpg",
+    "assets/img/avatars/avatar-04.jpg"
+  ],
 
   /* ---------------------------------------------------------------------------
      4) LINKS & CALENDAR
