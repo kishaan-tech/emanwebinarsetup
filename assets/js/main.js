@@ -168,6 +168,31 @@
     return out;
   }
 
+  /* Mirror the three Meta event IDs into localStorage under their bare key
+     names, because the Pixel event snippets read them with
+     localStorage.getItem('meta_lead_event_id') and friends.
+
+     Two things make this fiddly, both handled here:
+
+     1. It runs SYNCHRONOUSLY, at script execution, not inside boot(). The event
+        snippets sit in <head> and register their own DOMContentLoaded handlers,
+        which therefore fire BEFORE boot()'s. Anything written inside boot()
+        would not exist yet and every event would silently no-op.
+
+     2. It is rewritten on every page load rather than written once. The IDs are
+        per-VISIT (they live in sessionStorage), so leaving a stale copy in
+        localStorage would make a returning visitor reuse an old event ID and
+        Meta would discard the second conversion as a duplicate. */
+  function mirrorEventIds() {
+    try {
+      var record = buildAttribution();
+      ATTR_EVENT_KEYS.forEach(function (key) {
+        if (record[key]) { localStorage.setItem(key, record[key]); }
+      });
+    } catch (err) { /* private mode: the Pixel events simply do not dedupe */ }
+  }
+  mirrorEventIds();
+
   // Exposed so your Meta Pixel snippet can reuse the same event IDs:
   //   fbq('track', 'Lead', {}, { eventID: window.FUNNEL_ATTRIBUTION.meta_lead_event_id })
   function initAttribution() {

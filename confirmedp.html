@@ -3,6 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1021776260566857');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1021776260566857&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
+
+  <!-- Meta standard events. THIS PAGE ONLY (confirmedp = the pixelled TYP).
+       confirmednp deliberately has the base pixel but none of these.
+
+       Each reads its event ID from localStorage, where assets/js/main.js mirrors
+       it synchronously on every page load. The IDs are per-visit, so passing the
+       same one to the browser Pixel and to a server-side CAPI call lets Meta
+       deduplicate the pair instead of counting the conversion twice. -->
+
+  <!-- Lead -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var eid = localStorage.getItem('meta_lead_event_id');
+    if (eid) fbq('track', 'Lead', {}, {eventID: eid});
+  });
+  </script>
+
+  <!-- Submit Application -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var eid = localStorage.getItem('meta_submit_event_id');
+    if (eid) fbq('track', 'SubmitApplication', {}, {eventID: eid});
+  });
+  </script>
+
+  <!-- Complete Registration -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var eid = localStorage.getItem('meta_complete_event_id');
+    if (eid) fbq('track', 'CompleteRegistration', {}, {eventID: eid});
+  });
+  </script>
   <title>Your spot is confirmed &middot; The Brand Operator</title>
   <meta name="robots" content="noindex" />
 
