@@ -35,7 +35,6 @@
   --shadow:        0 10px 30px rgba(20,20,15,0.08);
   --shadow-lg:     0 20px 50px rgba(20,20,15,0.12);
 
-
   /* spacing rhythm (8px base) */
   --sp-1: 8px;  --sp-2: 16px; --sp-3: 24px; --sp-4: 32px;
   --sp-5: 40px; --sp-6: 56px; --sp-7: 80px;
@@ -884,35 +883,7 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
    "What operators say" block; real video and screenshot proof replaced it) */
 
 /* FAQ — native <details>, so it opens with JS off */
-.faq { display: grid; gap: var(--sp-2); }
-.faq-item {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-.faq-item summary {
-  cursor: pointer; list-style: none;
-  padding: 16px 46px 16px 18px;
-  font-weight: 700; font-size: 15.5px; line-height: 1.45;
-  position: relative;
-}
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 /* chevron */
-.faq-item summary::after {
-  content: ""; position: absolute; right: 18px; top: 50%;
-  width: 9px; height: 9px;
-  border-right: 2.5px solid var(--accent-strong);
-  border-bottom: 2.5px solid var(--accent-strong);
-  transform: translateY(-70%) rotate(45deg);
-  transition: transform .2s ease;
-}
-.faq-item[open] summary::after { transform: translateY(-30%) rotate(-135deg); }
-.faq-item[open] summary { color: var(--accent-strong); }
-.faq-body { padding: 0 18px 18px; }
-.faq-body p { margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.65; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -925,8 +896,7 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   .btn--fx::after { opacity: 0; }
   /* no confetti at all: JS skips generating it, this is the belt-and-braces */
   .celebrate-layer { display: none; }
-  .faq-item summary::after { transition: none; }
-}
+  }
 
 /* ============================================================================
    BONUS SECTION ANIMATION
@@ -1115,131 +1085,17 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
    with orange line-art. A hairline is the only separation between the two
    halves; there is deliberately no second background or theme break.
    ============================================================================ */
-.prep-block {
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-4);
-  border-top: 1px solid var(--card-border);
-}
 
-.prep-title {
-  color: var(--ink);
-  text-align: center;
-  font-size: clamp(21px, 3.2vw, 28px);
-  margin-bottom: var(--sp-4);
-}
-
-.prep-steps {
-  list-style: none; margin: 0 auto; padding: 0;
-  display: grid; gap: var(--sp-4);
-  max-width: 620px;
-}
-.prep-step {
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: var(--sp-3);
-  align-items: start;
-}
 /* the same peach rounded-square tile the bonus cards use */
-.prep-icon {
-  width: 56px; height: 56px; border-radius: 16px;
-  display: grid; place-items: center;
-  background: var(--accent-wash);
-  color: var(--accent-strong);
-  flex: none;
-}
-.prep-icon svg { width: 28px; height: 28px; }
-.prep-copy h3 {
-  color: var(--ink);
-  font-size: 17px; line-height: 1.35;
-  margin: 0 0 6px;
-}
-.prep-copy p {
-  color: var(--ink-soft);
-  font-size: 15px; line-height: 1.65; margin: 0;
-}
 @media (max-width: 559px) {
   /* stack: tile above the copy, both centred */
-  .prep-step { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: var(--sp-2); }
-}
+  }
 
 /* ---- illustrative calendar-invite mock ---- */
-.cal-mock {
-  max-width: 560px;
-  margin: var(--sp-5) auto 0;
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  color: var(--ink);
-  font-size: 13px;
-}
-.cal-mock__bar {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
-  padding: 10px 12px;
-  background: rgba(20,20,15,0.035);
-  border-bottom: 1px solid var(--card-border);
-}
-.cal-mock__brand { display: inline-flex; gap: 5px; }
-.cal-mock__dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(20,20,15,0.16); }
 
 /* an arrow sitting immediately beside the thing it points at */
-.cal-mock__point { display: inline-flex; align-items: center; gap: 6px; }
-.cal-mock__arrow { width: 40px; height: 22px; color: var(--accent); flex: none; }
-.cal-mock__arrow--sm { width: 32px; height: 18px; }
-
-.cal-mock__btn {
-  display: inline-block;
-  background: var(--accent); color: var(--accent-ink);
-  font-weight: 700; font-size: 12px;
-  padding: 7px 13px; border-radius: var(--radius-pill);
-  white-space: nowrap;
-}
-.cal-mock__btn--ring { box-shadow: 0 0 0 3px var(--accent-wash), 0 0 0 4px var(--accent); }
-
-.cal-mock__body { padding: 14px 16px 16px; }
-.cal-mock__event { display: flex; gap: 14px; align-items: flex-start; }
-.cal-mock__when {
-  display: grid; place-items: center;
-  width: 52px; padding: 6px 0; flex: none;
-  border-radius: 10px; background: var(--accent-wash); color: var(--accent-strong);
-  line-height: 1.1;
-}
-.cal-mock__mon { font-size: 10px; font-weight: 700; letter-spacing: .08em; }
-.cal-mock__day { font-size: 20px; font-weight: 700; }
-.cal-mock__meta { display: grid; gap: 3px; }
-.cal-mock__meta strong { font-size: 14px; color: var(--ink); }
-.cal-mock__meta span { color: var(--ink-soft); font-size: 12.5px; }
-
-.cal-mock__rsvp {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  margin-top: 14px; padding-top: 12px;
-  border-top: 1px solid var(--card-border);
-}
-.cal-mock__label { color: var(--ink-soft); font-size: 12.5px; margin-right: 2px; }
-.cal-mock__yn {
-  display: inline-block;
-  border: 1px solid rgba(20,20,15,0.18); border-radius: var(--radius-pill);
-  padding: 5px 14px; font-size: 12.5px; font-weight: 700; color: var(--ink);
-  background: var(--card);
-}
-.cal-mock__yn--ring { box-shadow: 0 0 0 3px var(--accent-wash), 0 0 0 4px var(--accent); border-color: transparent; }
 
 /* ---- mail app marks ---- */
-.mail-apps {
-  display: flex; justify-content: center; align-items: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-5);
-}
-.mail-app {
-  width: 48px; height: 48px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-.mail-app svg { width: 30px; height: 30px; }
 
 /* Honeypot wrapper. Must NOT be display:none or visibility:hidden — bots skip
    those, which defeats the trap. Pushed off-screen instead, and kept out of the
@@ -1316,23 +1172,135 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 @media (min-width: 720px) { .video-embed-grid { grid-template-columns: 1fr 1fr; } }
 
 /* ---- callback countdown ---- */
-.callback-note {
-  display: grid; gap: var(--sp-2); justify-items: center; text-align: center;
+@media (min-width: 560px) {
+  }
+
+/* arrows are decorative; below ~420px the mock bar has no room for them */
+@media (max-width: 419px) {  }
+
+/* ============================================================================
+   CONFIRMATION PAGE v2
+   ============================================================================ */
+
+/* Attention banner. Sticky, so it stays with them as they scroll. */
+.topbar-alert {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--accent); color: var(--accent-ink);
+  text-align: center;
+  font-weight: 700; font-size: 14px; line-height: 1.4;
+  padding: 10px 0;
+  box-shadow: 0 2px 10px rgba(20,20,15,0.12);
+}
+@media (min-width: 560px) { .topbar-alert { font-size: 15px; } }
+
+/* Bar only: no step label, no percentage text. Shorter and thicker. */
+.progress-band--bare { padding-block: var(--sp-3); }
+.progress-band--bare .container { max-width: 420px; }
+.progress-track--thick { height: 14px; border-radius: 999px; }
+.progress-track--thick .progress-fill { border-radius: 999px; }
+/* JS arms it at 0 and lets the transition run it up; with JS off the inline
+   width has it sitting at the real value already. */
+.progress-track--thick.js-armed .progress-fill { width: 0 !important; transition: none; }
+.progress-track--thick.js-run .progress-fill { transition: width 1100ms cubic-bezier(.22,1,.36,1); }
+
+/* "You'll get a call from ..." */
+.contact-notice {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--sp-2);
+  align-items: start;
   margin-top: var(--sp-3);
   padding: var(--sp-3);
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   background: var(--accent-wash-soft);
 }
-@media (min-width: 560px) {
-  .callback-note { grid-template-columns: auto 1fr; text-align: left; justify-items: start; align-items: center; gap: var(--sp-3); }
-}
-.callback-clock {
-  font-size: clamp(30px, 7vw, 40px); font-weight: 700; line-height: 1;
-  color: var(--accent-strong); font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-.callback-copy { margin: 0; color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; }
+.contact-notice__icon { width: 26px; height: 26px; color: var(--accent-strong); flex: none; }
+.contact-notice__copy { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--ink-soft); }
+.contact-notice__copy strong { color: var(--ink); white-space: nowrap; }
 
-/* arrows are decorative; below ~420px the mock bar has no room for them */
-@media (max-width: 419px) { .cal-mock__arrow { display: none; } }
+/* Two numbered step boxes, then the event strip beneath them. */
+@media (min-width: 720px) {  }
+
+.event-strip .ty-details { display: grid; gap: var(--sp-2); }
+@media (min-width: 720px) {
+  .event-strip .ty-details { grid-template-columns: repeat(3, 1fr); align-items: center; }
+}
+
+/* Breakout videos: one per row by default so each plays large. */
+.video-stack { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
+@media (min-width: 720px) {
+  .video-stack--2up { grid-template-columns: 1fr 1fr; }
+}
+
+/* Short-form proof: two per row on desktop, one on mobile. */
+.proof-grid { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 620px) { .proof-grid { grid-template-columns: 1fr 1fr; } }
+.proof-grid .media-frame img { height: auto; object-fit: contain; }
+/* inside the two-up grid a testimonial stacks: player above, caption below */
+.vt-item--stacked { grid-template-columns: 1fr !important; gap: var(--sp-2) !important; }
+
+/* Long-form case study: video beside the context and outcome bullets. */
+.case-study { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
+@media (min-width: 860px) {
+  .case-study { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--sp-4); align-items: center; }
+}
+.case-study__context { color: var(--ink-soft); font-size: 15.5px; }
+.case-study__label {
+  font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent-strong); margin-bottom: 8px;
+}
+.case-study__body .check-list { gap: var(--sp-2); }
+
+/* ---- steps inside one card (confirmation page) --------------------------
+   Restored: the two steps read as one block rather than separate cards, with
+   the event details continuing in the same container below a hairline. */
+.prep-title { text-align: center; font-size: clamp(21px, 3.2vw, 28px); margin-bottom: var(--sp-4); }
+
+.prep-steps {
+  list-style: none; margin: 0 auto; padding: 0;
+  display: grid; gap: var(--sp-4);
+  max-width: 620px;
+}
+.prep-step { display: grid; grid-template-columns: 46px 1fr; gap: var(--sp-3); align-items: start; }
+/* the same peach tile the bonus cards use, carrying the step number */
+.prep-icon {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--accent-wash); color: var(--accent-strong);
+  font-weight: 700; font-size: 19px; line-height: 1;
+  flex: none;
+}
+.prep-copy h3 { font-size: 17px; line-height: 1.35; margin: 0 0 6px; }
+.prep-copy p { color: var(--ink-soft); font-size: 15px; line-height: 1.65; margin: 0 0 var(--sp-2); }
+.prep-copy .cal-buttons { margin-top: var(--sp-2); }
+@media (max-width: 559px) {
+  .prep-step { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: var(--sp-2); }
+}
+
+.event-strip {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--card-border);
+}
+.event-strip .ty-details { display: grid; gap: var(--sp-2); }
+@media (min-width: 720px) {
+  .event-strip .ty-details { grid-template-columns: repeat(3, 1fr); align-items: center; }
+}
+
+/* ---- mail provider links (confirmation page, step 1) --------------------
+   These are real anchors, not decoration, so they carry hover/active/focus
+   states and a 44px-plus hit target. */
+.mail-apps { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--sp-2); }
+.mail-app {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 14px 9px 10px;
+  border: 1.5px solid var(--card-border); border-radius: var(--radius-pill);
+  background: var(--card); color: var(--ink); text-decoration: none;
+  font-weight: 700; font-size: 14px; line-height: 1;
+  min-height: 44px;
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.mail-app svg { width: 22px; height: 22px; flex: none; }
+.mail-app:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+.mail-app:active { transform: translateY(0); }
+.mail-app:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 559px) { .mail-apps { justify-content: center; } }

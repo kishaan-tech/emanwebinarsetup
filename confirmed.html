@@ -47,50 +47,52 @@
     </div>
   </header>
 
+  <!-- Attention banner. Sticky so it stays visible while they scroll. -->
+  <div class="topbar-alert" role="status">
+    <div class="container">
+      <!-- PLACEHOLDER -->Last step to confirm your spot. Do not exit this page.
+    </div>
+  </div>
+
   <main>
 
     <!-- =================================================================== -->
-    <!-- PROGRESS BAR — 97%, deliberately not complete.                      -->
-    <!-- The last 3% is the callback: the seat is not confirmed until the    -->
-    <!-- team reaches them, so the bar stops short on purpose.               -->
+    <!-- PROGRESS BAR — 97%, no labels.                                      -->
+    <!-- Short, thick, and unlabelled on purpose: the bar itself carries the  -->
+    <!-- meaning, and the old "97% complete / Almost there" text was clutter. -->
+    <!-- JS adds .js-armed to animate it up from 0; with JS off it is already -->
+    <!-- sitting at 97%, so the page never renders an empty bar.              -->
     <!-- =================================================================== -->
-    <div class="progress-band">
+    <div class="progress-band progress-band--bare">
       <div class="container">
-        <div class="progress-head">
-          <span class="progress-step">Almost there</span>
-          <span class="progress-pct" aria-hidden="true">97% complete</span>
-        </div>
-        <div class="progress-track"
+        <div class="progress-track progress-track--thick"
              role="progressbar"
              aria-valuenow="97" aria-valuemin="0" aria-valuemax="100"
-             aria-label="Registration progress">
+             aria-label="Registration progress"
+             data-progress-fill-to="97">
           <div class="progress-fill" style="width:97%"></div>
         </div>
       </div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- HERO — almost confirmed                                             -->
+    <!-- HERO                                                                -->
     <!-- =================================================================== -->
-    <section class="hero" aria-labelledby="confirmed-title">
+    <section class="hero hero--top" aria-labelledby="confirmed-title">
       <div class="container" style="text-align:center">
-        <span class="pill">
-          <span class="dot" aria-hidden="true"></span>
-          <!-- PLACEHOLDER -->Almost confirmed
-        </span>
-
-        <!-- PLACEHOLDER START: confirmation headline + subhead -->
+        <!-- PLACEHOLDER START: NEEDS YOUR COPY — headline + subheadline.
+             The pill was removed to cut clutter, as asked. -->
         <h1 id="confirmed-title">Congrats, your spot has almost been confirmed.</h1>
         <p class="subhead">
-          You're on the list for the live training. Add it to your calendar now and our team will
-          reach out to you shortly.
+          You're on the list for the live training. Watch the short video below, then complete the
+          two steps so your seat is locked in.
         </p>
         <!-- PLACEHOLDER END -->
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- THANK-YOU VIDEO + CALLBACK COUNTDOWN                                -->
+    <!-- THANK-YOU VIDEO + CONTACT NOTICE                                    -->
     <!-- =================================================================== -->
     <section aria-labelledby="ty-video-title" style="padding-top:0">
       <div class="container">
@@ -102,310 +104,168 @@
           <span>Thank-you video<small>Replace with your embed</small></span>
         </div>
 
-        <!-- Counts down from 5 minutes on load. A nudge to stay by the phone;
-             it gates nothing and stops at 0:00 rather than going negative. -->
-        <div class="callback-note reveal" data-callback-timer data-minutes="5">
-          <div class="callback-clock" data-callback-clock aria-hidden="true">5:00</div>
-          <p class="callback-copy">
-            <!-- PLACEHOLDER -->Our team will reach out to you in the next five minutes. Make sure
-            you pick up the phone so that we can confirm your seat.
+        <!-- Replaces the countdown. Naming the actual numbers is what makes
+             someone pick up, so both are config-driven rather than hardcoded. -->
+        <div class="contact-notice reveal">
+          <svg class="contact-notice__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.5-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/>
+          </svg>
+          <p class="contact-notice__copy">
+            <!-- PLACEHOLDER: NEEDS YOUR REAL NUMBERS -->
+            You'll receive a text and/or a call from
+            <strong data-cfg="callFromNumber">(000) 000-0000</strong>
+            or
+            <strong data-cfg="callFromNumberAlt">(000) 000-0000</strong>
+            within the next five minutes. Make sure you pick up the phone so that we can confirm
+            your seat.
           </p>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- EVENT DETAILS + CALENDAR                                            -->
+    <!-- TWO STEPS + EVENT DETAILS                                           -->
     <!-- =================================================================== -->
-    <section aria-labelledby="details-title" style="padding-top:0">
+    <section aria-labelledby="steps-title">
       <div class="container">
         <div class="card reveal">
-          <h2 id="details-title" style="margin-bottom:var(--sp-3)">Event details</h2>
-          <div class="ty-details">
-            <div class="ty-detail-row">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
-              <span><strong data-cfg="webinarDateLabel">August 13, 2026</strong></span>
-            </div>
-            <div class="ty-detail-row">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              <span><strong data-cfg="webinarTimeLabel">7:00 PM</strong> <span data-cfg="timezoneLabel">ET / 4:00 PM PT</span></span>
-            </div>
-            <div class="ty-detail-row">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 1 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              <span data-cfg="eventLocation">Online</span>
-            </div>
-          </div>
 
-          <div class="cal-buttons">
-            <a class="btn btn--fx" data-gcal href="#" rel="noopener"><span class="btn-label"><!-- PLACEHOLDER -->Add to Google Calendar</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
-            <a class="btn btn--ghost" data-ics href="#"><!-- PLACEHOLDER -->Add to Apple Calendar</a>
-          </div>
+          <!-- PLACEHOLDER: NEEDS YOUR COPY — heading for the steps -->
+          <h2 id="steps-title" class="prep-title">Two things to do right now</h2>
 
-          <!-- ============================================================= -->
-          <!-- Same card, no theme break: the prep steps continue straight on -->
-          <!-- from the event details above, separated only by a hairline.    -->
-          <!-- ============================================================= -->
-          <div class="prep-block">
-
-          <!-- PLACEHOLDER START: call prep copy -->
-          <h2 id="prep-title" class="prep-title">3 things to do before your live training</h2>
-
+          <!-- PLACEHOLDER START: NEEDS YOUR COPY — the two steps -->
           <ol class="prep-steps">
 
             <li class="prep-step">
-              <span class="prep-icon" aria-hidden="true">
-                <!-- phone with a slash: no distractions -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7.2 3.5h9.6a1.7 1.7 0 0 1 1.7 1.7v13.6a1.7 1.7 0 0 1-1.7 1.7H7.2a1.7 1.7 0 0 1-1.7-1.7V5.2a1.7 1.7 0 0 1 1.7-1.7z"/>
-                  <path d="M10.6 17.6h2.8"/>
-                  <path d="M3 21 21 3"/>
-                </svg>
-              </span>
+              <span class="prep-icon" aria-hidden="true">1</span>
               <div class="prep-copy">
-                <h3>Get somewhere quiet, on a computer or laptop.</h3>
-                <p>So we can actually talk through your goals. We don't run these calls while you're driving or splitting your attention. This one matters, so treat it that way.</p>
+                <h3>Check your email inbox</h3>
+                <p>Look out for the email titled "Your seat for the live training" and open it to
+                claim your ticket. If it is not in your inbox, check promotions and spam.</p>
+
+                <!-- Real links, not decoration. Each opens that provider's web
+                     inbox in a new tab. Apple Mail has no web URL scheme a
+                     browser can open, so the Apple link goes to iCloud Mail,
+                     which is the web equivalent. -->
+                <div class="mail-apps">
+                  <a class="mail-app" href="https://mail.google.com/mail/u/0/#search/label%3Ainbox"
+                     target="_blank" rel="noopener noreferrer" aria-label="Open Gmail in a new tab">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                      <path fill="#fff" d="M6 13h36v22H6z"/>
+                      <path fill="#e94235" d="M6 13.6c0-1.6 1.8-2.5 3.1-1.6L24 23.1V35H8.4A2.4 2.4 0 0 1 6 32.6z"/>
+                      <path fill="#34a853" d="M42 13.6c0-1.6-1.8-2.5-3.1-1.6L24 23.1V35h15.6a2.4 2.4 0 0 0 2.4-2.4z"/>
+                      <path fill="#fbbc04" d="M6 13.6 24 27.1l18-13.5v6.2L24 33.3 6 19.8z"/>
+                    </svg>
+                    <span class="mail-app__name">Gmail</span>
+                  </a>
+
+                  <a class="mail-app" href="https://outlook.live.com/mail/0/"
+                     target="_blank" rel="noopener noreferrer" aria-label="Open Outlook in a new tab">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                      <path fill="#1a56c4" d="M26 11h16.2a1.8 1.8 0 0 1 1.8 1.8v22.4a1.8 1.8 0 0 1-1.8 1.8H26z"/>
+                      <path fill="#3d7ff0" d="M26 11h16.2a1.8 1.8 0 0 1 1.8 1.8v3.4L26 25.6z"/>
+                      <path fill="#0b3a92" d="M4 9.4 25 6v36L4 38.6z"/>
+                      <ellipse cx="14.4" cy="24" rx="6.2" ry="7.4" fill="#fff"/>
+                      <ellipse cx="14.4" cy="24" rx="3" ry="4.3" fill="#0b3a92"/>
+                    </svg>
+                    <span class="mail-app__name">Outlook</span>
+                  </a>
+
+                  <a class="mail-app" href="https://www.icloud.com/mail/"
+                     target="_blank" rel="noopener noreferrer" aria-label="Open iCloud Mail in a new tab">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                      <rect x="5" y="12" width="38" height="24" rx="5" fill="#2f95f6"/>
+                      <path d="M8.5 16.5 24 27l15.5-10.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="mail-app__name">Apple Mail</span>
+                  </a>
+                </div>
               </div>
             </li>
 
             <li class="prep-step">
-              <span class="prep-icon" aria-hidden="true">
-                <!-- person with a question bubble -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="9" cy="8.4" r="3.2"/>
-                  <path d="M2.9 20.2c0-3.2 2.7-5.4 6.1-5.4 1.5 0 2.9.4 4 1.2"/>
-                  <path d="M14.6 3.4h5.2a1.6 1.6 0 0 1 1.6 1.6v3.6a1.6 1.6 0 0 1-1.6 1.6h-1.9L15.4 12V10.2h-.8A1.6 1.6 0 0 1 13 8.6V5a1.6 1.6 0 0 1 1.6-1.6z"/>
-                  <path d="M17.2 5.9a.9.9 0 0 1 1.4.7c0 .6-.9.8-.9 1.3"/>
-                </svg>
-              </span>
+              <span class="prep-icon" aria-hidden="true">2</span>
               <div class="prep-copy">
-                <h3>Come with your questions.</h3>
-                <p>We want you making an informed decision, so bring anything you're unsure about and we'll answer it straight, to the best of our ability.</p>
-              </div>
-            </li>
-
-            <li class="prep-step">
-              <span class="prep-icon" aria-hidden="true">
-                <!-- envelope with an @ -->
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 7.4a1.8 1.8 0 0 1 1.8-1.8h14.4A1.8 1.8 0 0 1 21 7.4v9.2a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 16.6z"/>
-                  <path d="m3.6 6.9 8.4 6 8.4-6"/>
-                  <circle cx="12" cy="12" r="1.9"/>
-                  <path d="M13.9 12v.9a1.3 1.3 0 0 0 2.6 0V12a4.5 4.5 0 1 0-1.8 3.6"/>
-                </svg>
-              </span>
-              <div class="prep-copy">
-                <h3>Check your inbox and accept the calendar invite.</h3>
-                <p>The invite may arrive as an "Invitation from unknown sender." If it does, click "I know the sender," then accept so you get the reminder and the call link.</p>
+                <h3>Add the event to your calendar</h3>
+                <p>So it is booked like a meeting rather than something you catch if the day
+                allows.</p>
+                <div class="cal-buttons">
+                  <a class="btn btn--fx" data-gcal href="#" rel="noopener"><span class="btn-label">Add to Google Calendar</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+                  <a class="btn btn--ghost" data-ics href="#">Add to Apple Calendar</a>
+                </div>
               </div>
             </li>
 
           </ol>
           <!-- PLACEHOLDER END -->
 
-          <!-- =============================================================== -->
-          <!-- Illustrative calendar-invite mock. Pure HTML/CSS, not a real     -->
-          <!-- screenshot. The date, time and event details below are generic   -->
-          <!-- placeholders: the real ones are populated per booking by the     -->
-          <!-- scheduler, so nothing here should be treated as live data.       -->
-          <!-- =============================================================== -->
-          <div class="cal-mock" aria-hidden="true">
-
-            <div class="cal-mock__bar">
-              <span class="cal-mock__brand">
-                <i class="cal-mock__dot"></i><i class="cal-mock__dot"></i><i class="cal-mock__dot"></i>
-              </span>
-              <span class="cal-mock__point">
-                <svg class="cal-mock__arrow" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 16c7 2.5 16 1 22-7"/>
-                    <path d="M19 4.5 24.6 9 18 11.6"/>
-                </svg>
-                <span class="cal-mock__btn cal-mock__btn--ring">Add to calendar</span>
-              </span>
-            </div>
-
-            <div class="cal-mock__body">
-              <div class="cal-mock__event">
-                <span class="cal-mock__when">
-                  <span class="cal-mock__mon">AUG</span>
-                  <span class="cal-mock__day">13</span>
-                </span>
-                <span class="cal-mock__meta">
-                  <strong>Brand Operator Live Training with Eman</strong>
-                  <span>Thursday, 7:00 PM to 8:30 PM ET</span>
-                  <span>Google Meet, link in description</span>
-                </span>
+          <!-- Event details continue in the SAME card, separated only by a
+               hairline, so the block reads as one thing rather than two. -->
+          <div class="event-strip">
+            <div class="ty-details">
+              <div class="ty-detail-row">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+                <span><strong data-cfg="webinarDayLabel">THURSDAY</strong>, <strong data-cfg="webinarDateLabel">August 13, 2026</strong></span>
               </div>
-
-              <div class="cal-mock__rsvp">
-                <span class="cal-mock__label">Going?</span>
-                <span class="cal-mock__point">
-                  <svg class="cal-mock__arrow cal-mock__arrow--sm" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 16c7 2.5 16 1 22-7"/>
-                    <path d="M19 4.5 24.6 9 18 11.6"/>
-                  </svg>
-                  <span class="cal-mock__yn cal-mock__yn--ring">Yes</span>
-                </span>
-                <span class="cal-mock__yn">Maybe</span>
-                <span class="cal-mock__yn">No</span>
+              <div class="ty-detail-row">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span><strong data-cfg="webinarTimeLabel">7:00 PM</strong> <span data-cfg="timezoneLabel">ET / 4:00 PM PT</span></span>
+              </div>
+              <div class="ty-detail-row">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 1 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <span data-cfg="eventLocation">Online</span>
               </div>
             </div>
-
           </div>
 
-          <!-- Mail-app marks: "go open your email and find the invite". -->
-          <div class="mail-apps" aria-hidden="true">
-
-            <span class="mail-app" title="Outlook">
-              <svg viewBox="0 0 48 48">
-                <path fill="#1a56c4" d="M26 11h16.2a1.8 1.8 0 0 1 1.8 1.8v22.4a1.8 1.8 0 0 1-1.8 1.8H26z"/>
-                <path fill="#3d7ff0" d="M26 11h16.2a1.8 1.8 0 0 1 1.8 1.8v3.4L26 25.6z"/>
-                <path fill="#0b3a92" d="M4 9.4 25 6v36L4 38.6z"/>
-                <ellipse cx="14.4" cy="24" rx="6.2" ry="7.4" fill="#fff"/>
-                <ellipse cx="14.4" cy="24" rx="3" ry="4.3" fill="#0b3a92"/>
-              </svg>
-            </span>
-
-            <span class="mail-app" title="Gmail">
-              <svg viewBox="0 0 48 48">
-                <path fill="#fff" d="M6 13h36v22H6z"/>
-                <path fill="#e94235" d="M6 13.6c0-1.6 1.8-2.5 3.1-1.6L24 23.1V35H8.4A2.4 2.4 0 0 1 6 32.6z"/>
-                <path fill="#34a853" d="M42 13.6c0-1.6-1.8-2.5-3.1-1.6L24 23.1V35h15.6a2.4 2.4 0 0 0 2.4-2.4z"/>
-                <path fill="#fbbc04" d="M6 13.6 24 27.1l18-13.5v6.2L24 33.3 6 19.8z"/>
-              </svg>
-            </span>
-
-            <span class="mail-app" title="Apple Mail">
-              <svg viewBox="0 0 48 48">
-                <rect x="5" y="12" width="38" height="24" rx="5" fill="#2f95f6"/>
-                <path d="M8.5 16.5 24 27l15.5-10.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-
-          </div>
-
-          </div><!-- /.prep-block -->
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- FAQ — objection handling                                            -->
-    <!-- Native <details>/<summary>: opens and closes with no JS at all.     -->
+    <!-- BREAKOUT VIDEOS (replaces the written FAQ)                          -->
     <!-- =================================================================== -->
-    <section aria-labelledby="faq-title">
+    <section aria-labelledby="breakout-title">
       <div class="container">
         <div class="section-head reveal">
-          <!-- PLACEHOLDER START: FAQ heading -->
-          <h2 id="faq-title">Before you show up</h2>
-          <p>The questions people ask most often between registering and attending.</p>
-          <!-- PLACEHOLDER END -->
+          <!-- PLACEHOLDER: NEEDS YOUR COPY -->
+          <h2 id="breakout-title">A few of your questions and concerns answered</h2>
         </div>
 
-        <!-- PLACEHOLDER: swap each wrapper's contents for a real embed.
-             Keep .video-embed so the 16:9 box and rounded corners survive.
-             Delete any you do not need; the grid reflows on its own. -->
-        <div class="video-embed-grid reveal">
-          <div class="video-embed video-embed--placeholder">
-            <span>Video 1<small>Replace with your embed</small></span>
-          </div>
-          <div class="video-embed video-embed--placeholder">
-            <span>Video 2<small>Replace with your embed</small></span>
-          </div>
-          <div class="video-embed video-embed--placeholder">
-            <span>Video 3<small>Replace with your embed</small></span>
-          </div>
-          <div class="video-embed video-embed--placeholder">
-            <span>Video 4<small>Replace with your embed</small></span>
-          </div>
+        <!-- PLACEHOLDER: 8 breakout videos, one per row so each plays large.
+             Swap each wrapper's contents for the real embed and keep
+             .video-embed so the 16:9 box and rounded corners survive.
+             Add class .video-stack--2up on the container for two side by side. -->
+        <div class="video-stack reveal">
+          <div class="video-embed video-embed--placeholder"><span>Breakout video 1<small>Replace with your embed</small></span></div>
+          <div class="video-embed video-embed--placeholder"><span>Breakout video 2<small>Replace with your embed</small></span></div>
+          <div class="video-embed video-embed--placeholder"><span>Breakout video 3<small>Replace with your embed</small></span></div>
+          <div class="video-embed video-embed--placeholder"><span>Breakout video 4<small>Replace with your embed</small></span></div>
+          <div class="video-embed video-embed--placeholder"><span>Breakout video 5<small>Replace with your embed</small></span></div>
+          <div class="video-embed video-embed--placeholder"><span>Breakout video 6<small>Replace with your embed</small></span></div>
+          <div class="video-embed video-embed--placeholder"><span>Breakout video 7<small>Replace with your embed</small></span></div>
+          <div class="video-embed video-embed--placeholder"><span>Breakout video 8<small>Replace with your embed</small></span></div>
         </div>
-
-        <!-- PLACEHOLDER START: FAQ items -->
-        <div class="faq reveal">
-          <details class="faq-item">
-            <summary>How long is the training, and do I need to stay for all of it?</summary>
-            <div class="faq-body">
-              <p>Plan for about <span data-cfg="eventDurationMinutes">90</span> minutes. The parts
-              that matter most are in the back half, so treat the whole block as booked. Come with
-              something to write on.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>Is it actually free, or is this a paid workshop in disguise?</summary>
-            <div class="faq-body">
-              <p>It is free to attend. There is an offer at the end for people who want to keep
-              working with us, and you are under no obligation to take it. The training stands on its
-              own if you never spend a dollar.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>I am a complete beginner. Will any of this land?</summary>
-            <div class="faq-body">
-              <p>Yes. It starts from how the business actually works rather than assuming you already
-              sell. If you have never listed a product, you are the person this was built for.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>I tried Amazon before and it did not work. Why would this be different?</summary>
-            <div class="faq-body">
-              <p>Most first attempts fail on product selection and capital planning, not effort. Both
-              get direct attention here, including the specific decisions that quietly sink a launch
-              before it ships.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>How much money do I need to start?</summary>
-            <div class="faq-body">
-              <p>We cover how to size a first order against what you can afford to lose, and how to
-              tell when you do not have enough runway yet. If the honest answer for you is "not yet,"
-              you will leave knowing that, which is worth more than a number we made up.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>Will there be a replay if I cannot make it live?</summary>
-            <div class="faq-body">
-              <p>Attend live if you can. Questions get answered in the room, and that is most of the
-              value. <!-- PLACEHOLDER: state your real replay policy here. --></p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>What do I need ready before it starts?</summary>
-            <div class="faq-body">
-              <p>A quiet hour, a notepad, and the join link from your email. Nothing else. You do not
-              need an Amazon account or a product idea to follow along.</p>
-            </div>
-          </details>
-        </div>
-        <!-- PLACEHOLDER END -->
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- RESULTS: same block as the landing page. Videos first, then the      -->
-    <!-- student screenshots, with the earnings disclaimer covering both.     -->
+    <!-- PROOF: short form two-up, then the long-form case study             -->
     <!-- =================================================================== -->
-    <section aria-labelledby="results-title">
+    <section aria-labelledby="case-title">
       <div class="container">
         <div class="section-head reveal">
-          <h2 id="results-title">The results speak for themselves</h2>
-          <p class="ink-soft"><!-- PLACEHOLDER -->A sample of what students have built. Individual results vary.</p>
+          <!-- PLACEHOLDER: NEEDS YOUR COPY -->
+          <h2 id="case-title">The full story, start to finish</h2>
+          <p class="ink-soft">Where he started, what changed, and what it looks like now.</p>
         </div>
 
-        <!-- PLACEHOLDER START: results -->
-
-        <!-- Video testimonials (Wistia, vertical 9:16). Runtime is loaded once in
-             <head>; each video pulls only its own media module here. -->
-        <div class="video-testimonials">
-
-          <!-- 1. YouTube. Wrapper carries the 16:9 box so the iframe scales;
-               an embed's own width/height do not survive a fluid column. -->
-          <figure class="vt-item reveal">
-            <div class="vt-frame vt-frame--wide">
+        <!-- PLACEHOLDER START: NEEDS YOUR COPY — the context and bullets.
+             Duplicate this whole .case-study block for each future case study. -->
+        <div class="case-study card reveal">
+          <div class="case-study__video">
+            <div class="video-embed">
               <iframe src="https://www.youtube.com/embed/h1sWu42xnZA?si=S-hJmq1dXFmixQr4"
                       title="Timmy: from zero to 1,000 dollar days" loading="lazy"
                       frameborder="0"
@@ -413,14 +273,36 @@
                       referrerpolicy="strict-origin-when-cross-origin"
                       allowfullscreen></iframe>
             </div>
-            <figcaption>
-              <span class="vt-headline">Timmy 0 - $1000 days</span>
-              How he hit $1,000 a day within his first week. A first-time seller who expected to lose money on his test order. Instead he did over $6,000 and 100-plus units in his first seven days of launch, profitably.
-            </figcaption>
-          </figure>
+          </div>
+          <div class="case-study__body">
+            <span class="vt-headline">Timmy 0 - $1000 days</span>
+            <p class="case-study__context">A first-time seller who expected to lose money on his
+            test order.</p>
+            <p class="case-study__label">After joining Brand Operator</p>
+            <ul class="check-list">
+              <li class="check-item"><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="line">Hit $1,000 a day within his first week</span></li>
+              <li class="check-item"><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="line">Over $6,000 and 100-plus units in his first seven days of launch</span></li>
+              <li class="check-item"><span class="check-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="line">Profitable on the test order he expected to lose money on</span></li>
+            </ul>
+          </div>
+        </div>
+        <!-- PLACEHOLDER END -->
+      </div>
+    </section>
 
-          <!-- 2. -->
-          <figure class="vt-item reveal">
+    <!-- =================================================================== -->
+    <section aria-labelledby="results-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <!-- PLACEHOLDER: NEEDS YOUR COPY -->
+          <h2 id="results-title">Members inside Brand Operator know exactly where you are right now</h2>
+          <p class="ink-soft">Take a look at what happened after they stopped guessing.</p>
+        </div>
+
+        <!-- short form: videos and screenshots, two per row -->
+        <div class="proof-grid reveal">
+
+          <figure class="vt-item vt-item--stacked">
             <div class="vt-frame">
               <script src="https://fast.wistia.com/embed/r185w1sed0.js" async type="module"></script>
               <wistia-player media-id="r185w1sed0" aspect="0.5625"></wistia-player>
@@ -431,8 +313,7 @@
             </figcaption>
           </figure>
 
-          <!-- 3. -->
-          <figure class="vt-item reveal">
+          <figure class="vt-item vt-item--stacked">
             <div class="vt-frame">
               <script src="https://fast.wistia.com/embed/ejjhtlaboh.js" async type="module"></script>
               <wistia-player media-id="ejjhtlaboh" aspect="0.5625"></wistia-player>
@@ -443,48 +324,15 @@
             </figcaption>
           </figure>
 
-        </div>
+          <div class="media-frame"><img src="assets/img/results/result-01.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Amazon Seller app dashboard showing 443.3K USD in product sales over the last 30 days." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-02.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Amazon Seller app dashboard showing 500.2K USD in product sales this month, up 33 percent." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-03.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Student Wins post showing 290.7K USD in product sales over twelve months, up 176 percent." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-04.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Student message reading 'Finished the month strong, 12k in rev', with a dashboard showing 12.01K USD over 30 days." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-05.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Student Wins post captioned 'This brand came back from the dead', showing 5,749 USD this month, up 951 percent." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-06.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Amazon Seller dashboard showing 314.3K USD over twelve months, up 184 percent." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-07.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Text message from a student on their last 800 units and moving 80 units a day." /></div>
+          <div class="media-frame"><img src="assets/img/results/result-08.jpg" width="800" height="1739" loading="lazy" decoding="async" alt="Student Wins post showing 343.3K USD over the last 30 days and 376 units ordered." /></div>
 
-        <!-- Result screenshots. Sources live in assets/testimonials/; these are
-             resized web copies. width/height are set so the browser reserves
-             space and the section does not jump as they load. -->
-        <div class="result-grid">
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-01.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Amazon Seller app dashboard showing 443.3K USD in product sales over the last 30 days, 8,953 dollars today so far, and 110 units ordered." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-02.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Amazon Seller app dashboard showing 500.2K USD in product sales this month, up 33 percent on last month, with 17,113 dollars in sales today so far." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-03.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student Wins post showing an Amazon Seller dashboard with 290.7K USD in product sales over twelve months, up 176 percent on the previous period." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-04.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student message reading 'Finished the month strong, 12k in rev', alongside an Amazon Seller dashboard showing 12.01K USD over the last 30 days." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-05.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student Wins post captioned 'This brand came back from the dead', showing 5,749 USD in product sales this month, up 951 percent on last month." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-06.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Amazon Seller dashboard showing 314.3K USD in product sales over twelve months, up 184 percent, with a hand-drawn arrow marking the growth." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-07.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Text message from a student asking to slow their advertising down while waiting on inventory, saying they are on their last 800 units and moving 80 units a day." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-08.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student Wins post showing a student's Amazon Seller dashboard with 343.3K USD over the last 30 days, 11,136 dollars today, and 376 units ordered." />
-          </div>
-          <div class="media-frame reveal">
-            <img src="assets/img/results/result-09.jpg" width="800" height="1739" loading="lazy" decoding="async"
-                 alt="Student Wins post showing a seller dashboard with 7,361.04 dollars in sales last month, up 32.2 percent, across 190 orders and 296 units." />
-          </div>
         </div>
 
         <p class="ink-soft results-disclaimer">
@@ -492,26 +340,28 @@
           others. There are no guarantees about results or earnings. All numbers shown are
           illustrative.
         </p>
-        <!-- PLACEHOLDER END -->
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- CLOSING NOTE                                                        -->
+    <!-- LONG-FORM CASE STUDY                                                -->
+
+
+    <!-- =================================================================== -->
+    <!-- CLOSING                                                             -->
     <!-- =================================================================== -->
     <section aria-labelledby="closing-title">
       <div class="container">
-        <div class="card accent-block reveal" style="text-align:center">
+        <div class="card card--accent final-cta reveal" style="text-align:center">
           <!-- PLACEHOLDER START: closing note -->
           <h2 id="closing-title">One thing before you go</h2>
-          <p>
-            Put the session in your calendar now while it is in front of you. The people who get the
-            most out of this are the ones who treat it like a booked meeting rather than something
-            they will catch if the day allows.
+          <p style="color:rgba(27,18,6,0.82); max-width:var(--measure); margin-inline:auto">
+            Make sure you accept the email and the calendar invite, if you have not already, to
+            confirm your spot.
           </p>
           <!-- PLACEHOLDER END -->
           <div class="cal-buttons" style="justify-content:center">
-            <a class="btn btn--on-accent btn--fx" data-gcal href="#" rel="noopener"><span class="btn-label"><!-- PLACEHOLDER -->Add to Google Calendar</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+            <a class="btn btn--on-accent btn--fx" data-gcal href="#" rel="noopener"><span class="btn-label">Add to Google Calendar</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
       </div>
