@@ -1,8 +1,9 @@
 # Task Manager — Eman LA / The Brand Operator Webinar Funnel
 
-_Last updated: 2026-07-27_
+_Last updated: 2026-08-09_
 
-Static webinar registration funnel (2 pages, no framework, no build step).
+Static webinar registration funnel (no framework, no build step) + Vercel relay
+at `api/register.js`. Live: `https://live.thebrandoperator.com/`.
 Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
 
 ---
@@ -94,41 +95,35 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
 
 ## In Progress
 
-- Nothing mid-flight. Site is a complete, working prototype with placeholder content.
+- Nothing mid-flight on the webhook path. Confirmation / Pixel work continued in later commits
+  (`confirmedp` / `confirmednp`, Meta Pixel) — treat git log as source of truth for those.
 
 ---
 
 ## Up Next (to go live)
 
-1. **Replace all `[PLACEHOLDER]` copy** with Eman's real wording. Search the HTML for
-   `PLACEHOLDER`. Must obey the tone guardrails (operator voice; no income promises, hype
-   adjectives, em-dashes, emojis, AI-isms). See saved memory `eman-la-brand-operator`.
-2. **Fill in `assets/js/config.js`** go-live values: `webinarISO` + the date/time/tz labels,
-   `seatsTotal`/`seatsTaken`, `reminderGroupUrl`, `watchVideoUrl`, `howToAttendVideoUrl`,
-   `whyAttendVideoUrl`, `privacyUrl`/`termsUrl`, `socialProofCount`.
-3. **Deploy the relay and set its env vars.** `api/register.js` is written and tested but
-   nothing is deployed. On Vercel: import the repo (preset Other, no build command, output
-   `.`), generate a signing secret, and set `FUNNEL_SIGNING_SECRET`, `DASHBOARD_URL` and
-   `ZAPIER_HOOK_URL` as Sensitive environment variables. Then give the same secret to the
-   dashboard and have it implement the verifier in `WEBHOOK-CONTRACT.md`. Until that is done
-   `relayUrl` points at an endpoint that does not exist, so submissions fail and queue.
-
-4. **Decide on `fakeUrgency`** (currently `true` = simulated scarcity). See "Known issues".
-5. **Real Privacy Policy / Terms pages** (footer links are `#`).
-5b. **Replace the placeholder testimonials in `confirmed.html` with real, verifiable ones.**
-   Four quote cards currently hold structural placeholder text and "First Last" attributions.
-   Publishing invented testimonials on a paid-ads funnel is an FTC endorsement-rule problem;
-   keep written proof of each on file. The FAQ's replay-policy answer also has a
-   `[PLACEHOLDER]` that needs the real policy.
-6. **Replace placeholder SVG images** in `assets/img/` with real photos/logo.
-7. **Optional:** confetti currently re-fires each time the final row re-enters view. Can be made
-   one-time while keeping the rows reversible (offered, not done).
+1. **Replace or remove dead Zapier hook `46qdfha`** from `ZAPIER_HOOK_URL` (returns
+   `please unsubscribe me!`). Keep `44n4u23` or add a fresh Catch Hook.
+2. **Point Meta ads** at URL params for campaign/adset/ad id+name + `site_source_name`
+   (dynamic `{{campaign.id}}` etc.) so attribution fields populate.
+3. **Raise `DEST_TIMEOUT_MS`** if ops-hub cold starts keep 502'ing the relay (Zapier dupes).
+4. **Optional `.vercelignore`** for `assets/testimonials/` so CLI deploys don't upload ~877MB.
+5. **Question text for breakout videos 6, 7 and 8** on both confirmation pages. The embeds
+   (`nl3oc5uqbe`, `hrsjeqoucv`, `0wx48zqhb7`) shipped without wording, so their headings and
+   iframe titles read "Breakout video 6/7/8" and are marked PLACEHOLDER.
+6. **Replace remaining `[PLACEHOLDER]` copy** (tone guardrails apply).
+6. **Finish `assets/js/config.js` go-live values** still using placeholders
+   (`reminderGroupUrl`, videos, privacy/terms as needed).
+7. **Decide on `fakeUrgency`** (currently `true` = simulated scarcity).
+8. **Real Privacy / Terms pages**; real testimonials with endorsement proof on file.
+9. **Optional:** dashboard-side HMAC verify per `WEBHOOK-CONTRACT.md` (ops-hub currently
+   authenticates on `?secret=` only; `FUNNEL_SIGNING_SECRET` may be unset).
 
 ---
 
 ## Blocked
 
-- None.
+- None for form delivery (relay + dashboard + zapier2 are live).
 
 ---
 
@@ -159,11 +154,21 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
 
 ---
 
-## Verification status (this session)
+## Verification status (2026-08-09 webhook session)
 
-- `node --check` on `config.js` and `main.js`: **passing** after every JS change.
-- `curl` smoke checks against the local server: pages + assets return **200**.
-- Two adversarial multi-agent review passes: base build (7 findings, fixed) and timeline
-  (0 findings).
-- **No browser-based visual / end-to-end testing was run** (no browser automation available in
-  this environment). Behaviour was reasoned through and statically verified, not clicked through.
+- Live `POST /api/register` with full Meta + arbitrary custom fields → HTTP 200,
+  `dashboard: ok`, `zapier2: ok` (zapier1 unsubscribed).
+- Browser submit on `live.thebrandoperator.com` → `confirmed.html`,
+  `tbo_webhook_queue: "[]"`, lead row `processed` in Supabase.
+- `npm run smoke:custom-eman-brandop` against production: **ALL PASSED** (after secret fix).
+- `node --check` on relay/main after field-forwarding change: **passing**.
+
+### Confirmation split (same day, separate change)
+
+- `capital_10k` now routes the redirect: `"yes"` → `confirmedp.html`, `"no"`/unanswered →
+  `confirmednp.html`. Both forms go through `confirmationPageFor()`; no hardcoded target remains.
+- `node --check` **passing**; routing helper unit-tested in isolation across
+  `yes` / `Yes` / `" yes "` / `no` / `""` / `undefined` / `null` — **all passing**.
+- **Not clicked through in a browser.** Do one real submit per branch against the live relay
+  before running paid traffic, and confirm in Meta Events Manager that the `no` branch fires
+  PageView only.

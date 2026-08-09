@@ -61,11 +61,25 @@ memory `eman-la-brand-operator` for the full list.
 - **Dev-server caching:** `python -m http.server` sends no cache headers, so browsers reuse stale
   CSS/JS and edits look like they "didn't apply." Hard-refresh, or serve with a no-cache wrapper.
 - **No git history predates 2026-07-27.** Repo was initialised at session close.
+- **`ZAPIER_HOOK_URL` is comma-separated** (one or more Catch Hooks). All Zapier destinations are
+  `required: false`; dashboard is `required: true`. A Zapier 404/timeout must never 502 the browser.
+- **Relay no longer uses a hand allowlist** — it forwards safe keys (`SAFE_KEY` + deny
+  `client_ip_address`). Frontend `collectFormFields()` sends every named input. Adding a hidden
+  field no longer needs a relay code change.
+- **`DEST_TIMEOUT_MS` is 2500.** Ops-hub cold starts can exceed that → relay 502 → browser retry →
+  Zapier duplicates. Lead often still saves. Consider raising timeout or warming the function.
+- **Direct `vercel deploy` from repo root can create a stray project** and try to upload
+  `assets/testimonials/` (~877MB) despite `.gitignore`. Prefer git-triggered deploys; if using CLI,
+  deploy from a scratch tree of tracked files only. A `.vercelignore` would help.
+- **Env vars are Sensitive** — `vercel env pull` returns `[SENSITIVE]` placeholders; you can only
+  overwrite, not read back.
 
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),
 then open the page in a browser (serve over http to exercise the form/redirect). State plainly
-whether you actually opened it or only reasoned about it.
+whether you actually opened it or only reasoned about it. For webhook path: POST
+`https://live.thebrandoperator.com/api/register` and confirm `results` includes `dashboard` +
+each `zapierN`.
 
 ## Last session — 2026-07-27
 Built the funnel end to end; rebranded emerald → bright orange (two-token AA system); turned the
@@ -74,3 +88,21 @@ fixed the 375px hero pill; replaced "what we cover" with a scroll-activated, rev
 timeline that fires a CSS confetti burst on the final row. Two adversarial review passes (7
 findings fixed, then 0). See `TASK-MANAGER.md` for what's next (real copy, config values, form
 integration, policy pages, the `fakeUrgency` decision).
+
+## Last session — 2026-08-09
+- Live webhook path fixed: browser → `/api/register` → ops-hub `emanfba` + Zapier. Failure was
+  mismatched `ORG_EMANFBA_WEBHOOK_SECRET` vs secret embedded in `DASHBOARD_URL` (rotated both).
+- Multi-Zapier: `ZAPIER_HOOK_URL` accepts comma-separated URLs (`zapier` / `zapier1`…).
+  Hook `46qdfha` later unsubscribed (`404 please unsubscribe me!`); `44n4u23` still OK.
+- Meta/UTM fields expanded, then relay switched to safe-key forward + form DOM collection so
+  all custom/hidden fields ship without allowlist edits.
+- Browser E2E: opt-in submit → `confirmed.html`, empty `tbo_webhook_queue`, lead in Supabase.
+- Later same-day commits (outside the webhook debug thread) also landed Meta Pixel +
+  `confirmedp` / `confirmednp` split — see recent git log.
+- **Confirmation routing is answer-driven** (`CONFIRMATION SPLIT` in `main.js`). The optional
+  `capital_10k` radio decides the destination: `"yes"` → `confirmedp.html` (base pixel + Lead /
+  SubmitApplication / CompleteRegistration), anything else → `confirmednp.html` (base pixel only).
+  Unanswered groups with `"no"` on purpose — a blank answer is not evidence of qualification and
+  must not fire a conversion. The answer is mirrored to `sessionStorage` (`tbo_capital_10k`) so
+  the intake form on `thankyou.html`, which never asks it, routes the same way; unreadable
+  storage degrades to `confirmednp.html`.
