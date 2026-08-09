@@ -26,12 +26,6 @@ window.FUNNEL_CONFIG = {
      offset here would push the countdown and the calendar invite an hour late. */
   webinarISO:        "2026-08-13T19:00:00-04:00",
   webinarDateLabel:  "August 13, 2026",  // shown wherever {WEBINAR_DATE} appears
-  /* Numbers shown on the confirmation page: "you'll get a text and/or call
-     from X or Y". Naming the actual number is what makes someone answer, so
-     put the real setter / dialler numbers here before running traffic. */
-  callFromNumber:    "(000) 000-0000",   // <-- main dialler (e.g. GoHighLevel)
-  callFromNumberAlt: "(000) 000-0000",   // <-- backup (e.g. WhatsApp)
-
   webinarDayLabel:   "THURSDAY",         // day of the week in the "LIVE ON ___" heading (keep it matching webinarISO)
   webinarTimeLabel:  "7:00 PM",           // shown wherever {WEBINAR_TIME} appears
   timezoneLabel:     "ET / 4:00 PM PT",                // short tz shown next to the time, e.g. PT / ET / GMT
