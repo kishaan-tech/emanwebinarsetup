@@ -500,7 +500,7 @@
         // intake form) is bypassed, so no "intake" webhook fires for registrants
         // and stage/question are never collected. Change this back to
         // "thankyou.html" to restore the three-step flow.
-        window.location.href = "confirmed.html"; // no query string, no PII in URL
+        window.location.href = "confirmedp.html"; // no query string, no PII in URL
       }).catch(function () {
         if (submitBtn) { submitBtn.disabled = false; setBtnLabel(submitBtn, submitLabel); }
         alert("Something went wrong saving your seat. Please try again."); // placeholder UX
@@ -1049,7 +1049,7 @@
         try {
           sessionStorage.setItem(CFG.firstNameStorageKey || "tbo_first_name", data.firstName);
         } catch (err) { /* private mode: proceed without personalization */ }
-        window.location.href = "confirmed.html";   // no query string, no PII in URL
+        window.location.href = "confirmedp.html";   // no query string, no PII in URL
       }).catch(function () {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
         alert("Something went wrong confirming your seat. Please try again."); // placeholder UX

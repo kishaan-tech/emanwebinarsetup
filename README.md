@@ -6,7 +6,7 @@ Amazon FBA training. Three pages, in the order a visitor sees them:
 1. **`index.html`** — registration landing page (opt-in). The modal form redirects to...
 2. **`thankyou.html`** — "you're almost registered": two videos plus an intake form. Submitting
    that form redirects to...
-3. **`confirmed.html`** — "your spot is confirmed": progress bar at 100%, confetti burst,
+3. **`confirmedp.html`** — "your spot is confirmed": progress bar at 100%, confetti burst,
    testimonials, and an objection-handling FAQ.
 
 Open `index.html` by double-clicking it. The pages work from `file://` and from any static
@@ -22,7 +22,8 @@ simply no-op rather than being stored or sent. See section 3.
 ```
 index.html                 registration landing page
 thankyou.html              "almost registered": videos + intake form
-confirmed.html             "spot confirmed": call prep, FAQ, results
+confirmedp.html            "spot confirmed" (phone follow-up variant)
+confirmednp.html           same page, no-phone variant
 api/register.js            the signed webhook relay (server-side, holds the secret)
 assets/css/styles.css      all styles + the theme colours (one place to reskin)
 assets/js/config.js        ALL editable settings (dates, numbers, links)  <-- edit this

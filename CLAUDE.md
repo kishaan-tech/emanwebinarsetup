@@ -5,7 +5,7 @@ Agent guidance for this project. Read alongside `README.md` (how to edit), `TASK
 
 ## What this is
 A high-converting **webinar registration funnel**: `index.html` (opt-in landing),
-`thankyou.html` (videos + intake) and `confirmed.html` (confirmation). Plain static site —
+`thankyou.html` (videos + intake) and `confirmedp.html` / `confirmednp.html` (confirmation variants). Plain static site —
 **semantic HTML5 + one CSS file + vanilla JS. No framework, no build step, no bundler, no
 npm.** The three pages still open from `file://` and deploy to any static host. **Form
 delivery additionally requires the relay** (`api/register.js`), which needs a
