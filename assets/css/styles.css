@@ -1210,8 +1210,17 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   background: var(--accent-wash-soft);
 }
 .contact-notice__icon { width: 26px; height: 26px; color: var(--accent-strong); flex: none; }
-.contact-notice__copy { margin: 0; font-size: 15.5px; line-height: 1.6; color: var(--ink-soft); }
-.contact-notice__copy strong { color: var(--ink); white-space: nowrap; }
+.contact-notice__body { display: grid; gap: 4px; }
+/* bold and in full-strength ink: this is the line that has to land */
+.contact-notice__copy {
+  margin: 0; font-size: 16.5px; line-height: 1.5;
+  font-weight: 700; color: var(--ink);
+}
+.contact-notice__timer { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+.contact-notice__clock {
+  font-weight: 700; color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
 
 /* Two numbered step boxes, then the event strip beneath them. */
 @media (min-width: 720px) {  }
@@ -1312,3 +1321,8 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 /* the arrow points back up the page, since the button scrolls rather than leaves */
 .btn-arrow--up { transform: none; }
 .btn--fx:hover .btn-arrow--up { transform: translateY(-3px); }
+
+/* The banner is sticky, so an anchor jump would land the target underneath it.
+   scroll-margin-top offsets the landing point by the banner's height plus a
+   little breathing room. Applies to smooth and instant scrolling alike. */
+[id="steps-title"] { scroll-margin-top: 78px; }

@@ -1109,6 +1109,39 @@
   }
 
   /* -----------------------------------------------------------------------
+     CALLBACK COUNTDOWN (confirmation page)
+
+     Counts down from data-minutes on load, inside the contact notice. It is a
+     nudge to stay by the phone, not a gate: nothing depends on it, it stops at
+     0:00 rather than running negative, and with JS off the markup already shows
+     the starting time so the sentence still reads correctly.
+     ----------------------------------------------------------------------- */
+  function initCallbackTimer() {
+    var box = $("[data-callback-timer]");
+    if (!box) return;                       // not this page
+    var clock = $("[data-callback-clock]", box);
+    if (!clock) return;
+
+    var minutes = Number(box.getAttribute("data-minutes"));
+    if (!isFinite(minutes) || minutes <= 0) minutes = 5;
+
+    var endsAt = Date.now() + minutes * 60 * 1000;
+    var tick;
+
+    function render() {
+      var total = Math.floor(Math.max(0, endsAt - Date.now()) / 1000);
+      clock.textContent = Math.floor(total / 60) + ":" + pad(total % 60);
+      if (total <= 0) {
+        clearInterval(tick);
+        box.setAttribute("data-elapsed", "");   // styling hook if ever wanted
+      }
+    }
+
+    render();
+    tick = setInterval(render, 1000);
+  }
+
+  /* -----------------------------------------------------------------------
      CONFIRMATION PAGE: run the progress bar up to its real value on load.
 
      Driven entirely by inline styles rather than by toggling classes. The
@@ -1278,6 +1311,7 @@
     initThankYouLinks();
     initIntakeForm();
     initProgressFill();
+    initCallbackTimer();
     initCelebration();
   }
 
