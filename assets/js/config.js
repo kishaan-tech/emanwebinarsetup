@@ -73,9 +73,10 @@ window.FUNNEL_CONFIG = {
   ratingStars:      5,             // 1..5, drives the star graphic in the social-proof strip
   avatarCount:      5,             // fallback only: blank circles drawn when avatarImages is empty
 
-  /* Faces in the "Trusted by ... operators" row. Real people: three are frames
-     from the student testimonial videos, the fourth is Eman. Nothing here is
-     stock or invented, which matters because these sit next to a trust claim.
+  /* Faces in the "Trusted by ... operators" row. Four real students, cropped
+     from their own testimonial videos. Nothing here is stock or invented, which
+     matters because these sit next to a trust claim, and they are all operators
+     rather than staff, which is what the label next to them says.
      Empty the array to fall back to avatarCount blank circles. */
   avatarImages: [
     "assets/img/avatars/avatar-01.jpg",

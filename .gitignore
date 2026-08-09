@@ -20,6 +20,10 @@ assets/img/DSC*.JPEG
 assets/img/DSC*.jpeg
 assets/img/DSC*.JPG
 
+# Same idea for screenshots dropped in as source material. The page never links
+# one directly; what ships is the crop made from it (assets/img/avatars/).
+assets/img/Screenshot*.png
+
 # Secrets and host tooling. `vercel env pull` writes .env.local by default;
 # committing it once puts the signing secret in git history permanently.
 .env
