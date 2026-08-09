@@ -529,12 +529,24 @@ section { padding-block: var(--section-y); }
    section as if they were part of the original card set. */
 /* Videos lead the section, screenshots follow underneath. */
 .video-testimonials {
-  display: grid; gap: var(--sp-3); grid-template-columns: 1fr;
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: 1fr;      /* one testimonial per row, always */
   margin-bottom: var(--sp-3);
 }
-@media (min-width: 720px) { .video-testimonials { grid-template-columns: repeat(3, 1fr); } }
 
-.vt-item { margin: 0; }
+/* Each testimonial is its own two-column row on desktop (player | caption) and
+   collapses to player-above-caption on mobile. The player column is capped so a
+   9:16 vertical clip cannot grow to full width and push the caption off-screen. */
+.vt-item { margin: 0; display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
+@media (min-width: 720px) {
+  .vt-item {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: var(--sp-4);
+    align-items: center;
+  }
+}
+
 .vt-frame {
   border-radius: var(--radius);
   overflow: hidden;                    /* clips the player to the rounded corners */
@@ -542,15 +554,38 @@ section { padding-block: var(--section-y); }
   border: 1px solid var(--card-border);
   background: var(--card);
 }
+/* 16:9 embeds (YouTube). The wrapper owns the box; the iframe fills it, because
+   an embed's own width/height attributes do not survive a fluid column. */
+.vt-frame--wide { aspect-ratio: 16 / 9; }
+.vt-frame--wide iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (min-width: 720px) {
+  /* a 16:9 clip in a 300px column is tiny, so let the wide ones run larger */
+  .vt-item:has(.vt-frame--wide) { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); }
+}
+
 .vt-item figcaption {
-  margin-top: var(--sp-2);
-  font-size: 15px; line-height: 1.6; color: var(--ink-soft);
+  font-size: 16px; line-height: 1.6; color: var(--ink-soft);
+  align-self: center;
+}
+/* Orange headline above each testimonial caption. Uses --accent-strong, not
+   --accent: the bright orange fails AA as text on a light background. */
+.vt-headline {
+  display: block;
+  color: var(--accent-strong);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+@media (min-width: 720px) { .vt-headline { font-size: 20px; } }
+@media (min-width: 720px) {
+  .vt-item figcaption { font-size: 17px; max-width: 52ch; }
 }
 
 /* Wistia's own placeholder: a blurred swatch holding the 9:16 box while the
    web component boots. Kept from the embed snippets, moved here so the markup
    stays free of inline <style> blocks. padding-top:177.78% == 16/9. */
-wistia-player[media-id='l5a81bdwg3']:not(:defined),
 wistia-player[media-id='r185w1sed0']:not(:defined),
 wistia-player[media-id='ejjhtlaboh']:not(:defined) {
   display: block;
@@ -560,7 +595,6 @@ wistia-player[media-id='ejjhtlaboh']:not(:defined) {
   background-size: contain;
   background-repeat: no-repeat;
 }
-wistia-player[media-id='l5a81bdwg3']:not(:defined) { background-image: url('https://fast.wistia.com/embed/medias/l5a81bdwg3/swatch'); }
 wistia-player[media-id='r185w1sed0']:not(:defined) { background-image: url('https://fast.wistia.com/embed/medias/r185w1sed0/swatch'); }
 wistia-player[media-id='ejjhtlaboh']:not(:defined) { background-image: url('https://fast.wistia.com/embed/medias/ejjhtlaboh/swatch'); }
 
@@ -1216,3 +1250,33 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   width: 1px; height: 1px;
   overflow: hidden;
 }
+
+/* ---- segmented Yes/No choice in the opt-in form -------------------------
+   The real radios stay in the DOM (keyboard, screen readers, form semantics)
+   but are visually replaced by their label, so the whole pill is the hit
+   target. Sized past 44px for thumbs. */
+.choice-field { border: 0; padding: 0; margin: 0 0 var(--sp-2); }
+.choice-field legend {
+  padding: 0; margin-bottom: 8px;
+  font-weight: 700; font-size: 14px; line-height: 1.45; color: var(--ink);
+}
+.choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice { position: relative; display: block; cursor: pointer; }
+/* not display:none - that would drop it from the accessibility tree */
+.choice input {
+  position: absolute; opacity: 0;
+  width: 100%; height: 100%; margin: 0; inset: 0; cursor: pointer;
+}
+.choice span {
+  display: block; text-align: center;
+  padding: 13px 14px; min-height: 46px;
+  border: 1.5px solid var(--card-border); border-radius: var(--radius-sm);
+  background: var(--card); color: var(--ink);
+  font-weight: 700; font-size: 15px; line-height: 1.4;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.choice:hover span { border-color: var(--accent); }
+.choice input:checked + span {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+}
+.choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }

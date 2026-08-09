@@ -359,28 +359,45 @@
              <head>; each video pulls only its own media module here. -->
         <div class="video-testimonials">
 
+          <!-- 1. YouTube. Wrapper carries the 16:9 box so the iframe scales;
+               an embed's own width/height do not survive a fluid column. -->
           <figure class="vt-item reveal">
-            <div class="vt-frame">
-              <script src="https://fast.wistia.com/embed/l5a81bdwg3.js" async type="module"></script>
-              <wistia-player media-id="l5a81bdwg3" aspect="0.5625"></wistia-player>
+            <div class="vt-frame vt-frame--wide">
+              <iframe src="https://www.youtube.com/embed/h1sWu42xnZA?si=S-hJmq1dXFmixQr4"
+                      title="Timmy: from zero to 1,000 dollar days" loading="lazy"
+                      frameborder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allowfullscreen></iframe>
             </div>
-            <figcaption>A first-time seller who expected to lose money on his test order. Instead he did over $6,000 and 100-plus units in his first seven days of launch, profitably.</figcaption>
+            <figcaption>
+              <span class="vt-headline">Timmy 0 - $1000 days</span>
+              How he hit $1,000 a day within his first week. A first-time seller who expected to lose money on his test order. Instead he did over $6,000 and 100-plus units in his first seven days of launch, profitably.
+            </figcaption>
           </figure>
 
+          <!-- 2. -->
           <figure class="vt-item reveal">
             <div class="vt-frame">
               <script src="https://fast.wistia.com/embed/r185w1sed0.js" async type="module"></script>
               <wistia-player media-id="r185w1sed0" aspect="0.5625"></wistia-player>
             </div>
-            <figcaption>Stuck at $2,000 a month, he scaled past $20,000 a month, mostly by avoiding the manufacturing, listing, and PPC mistakes that quietly drain cash.</figcaption>
+            <figcaption>
+              <span class="vt-headline">Allan - from 2000 to 20000 a month in revenue</span>
+              Stuck at $2,000 a month, he scaled past $20,000 a month, mostly by avoiding the manufacturing, listing, and PPC mistakes that quietly drain cash.
+            </figcaption>
           </figure>
 
+          <!-- 3. -->
           <figure class="vt-item reveal">
             <div class="vt-frame">
               <script src="https://fast.wistia.com/embed/ejjhtlaboh.js" async type="module"></script>
               <wistia-player media-id="ejjhtlaboh" aspect="0.5625"></wistia-player>
             </div>
-            <figcaption>A beginner who was unprofitable and unsure, until he could get direct feedback in the community. Six to eight months later he's at a 35% net margin and launching new products.</figcaption>
+            <figcaption>
+              <span class="vt-headline">From almost unprofitable to 35% margins</span>
+              A beginner who was unprofitable and unsure, until he could get direct feedback in the community. Six to eight months later he's at a 35% net margin and launching new products.
+            </figcaption>
           </figure>
 
         </div>

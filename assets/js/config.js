@@ -26,7 +26,7 @@ window.FUNNEL_CONFIG = {
      offset here would push the countdown and the calendar invite an hour late. */
   webinarISO:        "2026-08-12T18:00:00-04:00",
   webinarDateLabel:  "August 12, 2026",  // shown wherever {WEBINAR_DATE} appears
-  webinarDayLabel:   "WEDNESDAY",         // day of the week in the "LIVE ON ___" heading (keep it matching webinarISO)
+  webinarDayLabel:   "THURSDAY",         // day of the week in the "LIVE ON ___" heading (keep it matching webinarISO)
   webinarTimeLabel:  "6:00 PM",           // shown wherever {WEBINAR_TIME} appears
   timezoneLabel:     "ET",                // short tz shown next to the time, e.g. PT / ET / GMT
 

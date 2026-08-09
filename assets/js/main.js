@@ -483,6 +483,11 @@
       // Non-empty means a bot filled the off-screen trap. Sent as-is; the
       // relay drops it and still answers 200 so the bot learns nothing.
       data.website = honeypot ? honeypot.value : "";
+      // The capital question is optional, so neither radio may be checked and
+      // collectFormFields omits the key entirely. Send "" instead, so the
+      // dashboard always gets the column and "unanswered" is distinguishable
+      // from a field that silently stopped being sent.
+      if (typeof data.capital_10k !== "string") { data.capital_10k = ""; }
 
       if (submitBtn) { submitBtn.disabled = true; setBtnLabel(submitBtn, "Saving your seat..."); }
 
