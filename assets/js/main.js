@@ -471,6 +471,48 @@
      ----------------------------------------------------------------------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+  /* -----------------------------------------------------------------------
+     CONFIRMATION SPLIT
+
+     The capital question (name="capital_10k" on the registration form) decides
+     which confirmation page a submission lands on:
+
+       "yes" -> confirmedp.html   the pixelled TYP. Base pixel PLUS the Lead /
+                                  SubmitApplication / CompleteRegistration
+                                  standard events, so the ad account only ever
+                                  optimizes toward qualified registrants.
+       else  -> confirmednp.html  base pixel and PageView only, no conversion
+                                  events.
+
+     "else" deliberately covers BOTH "no" and unanswered. The radio group is
+     optional, so a blank answer is not evidence of qualification and must not
+     fire a conversion.
+
+     The answer is mirrored into sessionStorage because the intake form on
+     thankyou.html does not ask the question again, yet has to route to the same
+     page the registrant would have reached. Missing (direct hit, private mode)
+     degrades to the unpixelled page, which is the safe direction to be wrong in.
+     ----------------------------------------------------------------------- */
+  var CONFIRM_PAGE_PIXELLED = "confirmedp.html";
+  var CONFIRM_PAGE_PLAIN = "confirmednp.html";
+  var CAPITAL_STORAGE_KEY = "tbo_capital_10k";
+
+  function confirmationPageFor(answer) {
+    return String(answer || "").trim().toLowerCase() === "yes"
+      ? CONFIRM_PAGE_PIXELLED
+      : CONFIRM_PAGE_PLAIN;
+  }
+
+  function rememberCapitalAnswer(answer) {
+    try { sessionStorage.setItem(CAPITAL_STORAGE_KEY, String(answer || "")); }
+    catch (err) { /* private mode: intake falls back to the plain page */ }
+  }
+
+  function recalledCapitalAnswer() {
+    try { return sessionStorage.getItem(CAPITAL_STORAGE_KEY) || ""; }
+    catch (err) { return ""; }
+  }
+
   function initForm(form, closeModal) {
     var firstName = $("#reg-firstname", form);
     var email = $("#reg-email", form);
@@ -521,11 +563,16 @@
         try {
           sessionStorage.setItem(CFG.firstNameStorageKey || "tbo_first_name", data.firstName);
         } catch (err) { /* private mode: proceed without personalization */ }
+        // Carried forward so thankyou.html's intake form can route to the same
+        // confirmation page without asking the capital question a second time.
+        rememberCapitalAnswer(data.capital_10k);
         // Straight to the confirmation page. thankyou.html (two videos + the
         // intake form) is bypassed, so no "intake" webhook fires for registrants
         // and stage/question are never collected. Change this back to
         // "thankyou.html" to restore the three-step flow.
-        window.location.href = "confirmedp.html"; // no query string, no PII in URL
+        // "yes" to the capital question lands on the pixelled page, "no" and
+        // unanswered on the plain one. See CONFIRMATION SPLIT above.
+        window.location.href = confirmationPageFor(data.capital_10k); // no query string, no PII in URL
       }).catch(function () {
         if (submitBtn) { submitBtn.disabled = false; setBtnLabel(submitBtn, submitLabel); }
         alert("Something went wrong saving your seat. Please try again."); // placeholder UX
@@ -1074,7 +1121,13 @@
         try {
           sessionStorage.setItem(CFG.firstNameStorageKey || "tbo_first_name", data.firstName);
         } catch (err) { /* private mode: proceed without personalization */ }
-        window.location.href = "confirmedp.html";   // no query string, no PII in URL
+        // This form does not ask the capital question, so the answer comes from
+        // registration. Should it ever gain a capital_10k field, that live
+        // answer wins over the remembered one.
+        var capital = (typeof data.capital_10k === "string" && data.capital_10k)
+          ? data.capital_10k
+          : recalledCapitalAnswer();
+        window.location.href = confirmationPageFor(capital);   // no query string, no PII in URL
       }).catch(function () {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
         alert("Something went wrong confirming your seat. Please try again."); // placeholder UX

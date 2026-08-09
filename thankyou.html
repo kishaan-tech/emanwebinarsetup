@@ -271,8 +271,11 @@
             <p class="form-foot"><!-- PLACEHOLDER -->No spam. You can unsubscribe at any time.</p>
           </form>
 
-          <!-- On success this form no longer swaps in place: it redirects to
-               confirmedp.html, which carries the confirmation, steps and proof. -->
+          <!-- On success this form no longer swaps in place: it redirects to a
+               confirmation page carrying the confirmation, steps and proof.
+               Which one depends on the capital question answered back at
+               registration: "yes" goes to confirmedp.html, "no" or unanswered
+               to confirmednp.html. See CONFIRMATION SPLIT in main.js. -->
 
         </div>
       </div>
