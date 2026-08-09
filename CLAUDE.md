@@ -73,6 +73,14 @@ memory `eman-la-brand-operator` for the full list.
   deploy from a scratch tree of tracked files only. A `.vercelignore` would help.
 - **Env vars are Sensitive** — `vercel env pull` returns `[SENSITIVE]` placeholders; you can only
   overwrite, not read back.
+- **`vercel.json` is validated STRICTLY and a bad one fails the build silently from the outside.**
+  Unknown properties are rejected, including a `"comment"` key inside a `redirects[]` entry, and
+  JSON has no comment syntax to fall back on. The failure mode is nasty: the push succeeds, the
+  build errors, and production quietly keeps serving the previous deploy, so the site looks alive
+  while your change is missing. Cost one confused debugging round on 2026-08-09. Explain redirect
+  intent HERE or in `README.md`, never inside the file. To tell what is actually deployed, grep the
+  live HTML for a marker only the new commit has, e.g.
+  `curl -s https://live.thebrandoperator.com/ | grep -c reg-lastname`.
 
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),

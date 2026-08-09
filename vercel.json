@@ -3,11 +3,6 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    {
-      "comment": "The opt-in page is fboptin.html, so with cleanUrls it serves at /fboptin and there is no longer an index.html at the root. Without this, the bare domain 404s. Deliberately NOT permanent: a 301 is cached hard by browsers and is painful to undo if the slug changes again.",
-      "source": "/",
-      "destination": "/fboptin",
-      "permanent": false
-    }
+    { "source": "/", "destination": "/fboptin", "permanent": false }
   ]
 }
