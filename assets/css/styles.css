@@ -1280,3 +1280,59 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
 }
 .choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---- video placeholders (confirmation page) -----------------------------
+   A 16:9 box that keeps its shape before any embed exists, so dropping a real
+   iframe in later cannot shift the layout. Replace the inner <span> with the
+   embed and the wrapper keeps the rounded corners and clipping. */
+.video-embed {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.video-embed iframe,
+.video-embed video { display: block; width: 100%; height: 100%; border: 0; }
+
+.video-embed--placeholder {
+  display: grid; place-items: center;
+  background: var(--accent-wash-soft);
+  border-style: dashed;
+  border-color: rgba(249,115,22,0.35);
+}
+.video-embed--placeholder span {
+  display: grid; gap: 4px; justify-items: center; text-align: center;
+  color: var(--accent-strong); font-weight: 700; font-size: 15px;
+}
+.video-embed--placeholder small { color: var(--ink-soft); font-weight: 400; font-size: 12.5px; }
+
+.video-embed-grid {
+  display: grid; gap: var(--sp-3); grid-template-columns: 1fr;
+  margin-top: var(--sp-3);
+}
+@media (min-width: 720px) { .video-embed-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ---- callback countdown ---- */
+.callback-note {
+  display: grid; gap: var(--sp-2); justify-items: center; text-align: center;
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  background: var(--accent-wash-soft);
+}
+@media (min-width: 560px) {
+  .callback-note { grid-template-columns: auto 1fr; text-align: left; justify-items: start; align-items: center; gap: var(--sp-3); }
+}
+.callback-clock {
+  font-size: clamp(30px, 7vw, 40px); font-weight: 700; line-height: 1;
+  color: var(--accent-strong); font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.callback-copy { margin: 0; color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; }
+
+/* arrows are decorative; below ~420px the mock bar has no room for them */
+@media (max-width: 419px) { .cal-mock__arrow { display: none; } }

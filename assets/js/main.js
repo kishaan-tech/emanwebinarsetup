@@ -1109,6 +1109,38 @@
   }
 
   /* -----------------------------------------------------------------------
+     CALLBACK COUNTDOWN (confirmation page)
+
+     Counts down from data-minutes on page load. It is a nudge to stay by the
+     phone, not a gate: nothing depends on it, it stops at 0:00 rather than
+     going negative, and with JS off the markup already shows the starting time.
+     ----------------------------------------------------------------------- */
+  function initCallbackTimer() {
+    var box = $("[data-callback-timer]");
+    if (!box) return;                      // not this page
+    var clock = $("[data-callback-clock]", box);
+    if (!clock) return;
+
+    var minutes = Number(box.getAttribute("data-minutes"));
+    if (!isFinite(minutes) || minutes <= 0) minutes = 5;
+
+    var endsAt = Date.now() + minutes * 60 * 1000;
+
+    function render() {
+      var left = Math.max(0, endsAt - Date.now());
+      var total = Math.floor(left / 1000);
+      clock.textContent = Math.floor(total / 60) + ":" + pad(total % 60);
+      if (left <= 0) {
+        clearInterval(tick);
+        box.setAttribute("data-elapsed", "");   // hook for styling if wanted
+      }
+    }
+
+    render();
+    var tick = setInterval(render, 1000);
+  }
+
+  /* -----------------------------------------------------------------------
      CONFIRMATION PAGE: one page-wide confetti burst on arrival.
 
      Reuses CONFETTI_COLORS so a reskin only has to change that one array.
@@ -1218,6 +1250,7 @@
     initThankYouName();
     initThankYouLinks();
     initIntakeForm();
+    initCallbackTimer();
     initCelebration();
   }
 
