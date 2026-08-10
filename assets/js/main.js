@@ -580,6 +580,15 @@
     var submitBtn = $('button[type="submit"]', form);
     // Captured from the markup so rewording the button in HTML needs no JS edit.
     var submitLabel = getBtnLabel(submitBtn) || "Save my seat";
+    var partial = initPartialCapture(form, "registration");
+
+    /* Dismissing the modal without submitting is the clearest abandon signal
+       this page produces, and unlike pagehide it costs nothing to detect. The
+       native close event covers Esc, the backdrop and the close button alike. */
+    var dialog = form.closest ? form.closest("dialog") : null;
+    if (dialog && partial) {
+      dialog.addEventListener("close", function () { partial.flush("modal-close"); });
+    }
 
     function setError(input, on) {
       var field = input.closest(".field");
@@ -632,6 +641,9 @@
       // that relaxes the field must not silently start omitting it.
       if (typeof data.capital_10k !== "string") { data.capital_10k = ""; }
 
+      // Before the send, so neither the in-flight request nor the redirect that
+      // follows it can trip the pagehide partial.
+      if (partial) partial.lock();
       if (submitBtn) { submitBtn.disabled = true; setBtnLabel(submitBtn, "Saving your seat..."); }
 
       submitRegistration(data).then(function () {
@@ -650,6 +662,8 @@
         // unanswered on the plain one. See CONFIRMATION SPLIT above.
         window.location.href = confirmationPageFor(data.capital_10k); // no query string, no PII in URL
       }).catch(function () {
+        // The registration did not land, so this visitor is abandonable again.
+        if (partial) partial.unlock();
         if (submitBtn) { submitBtn.disabled = false; setBtnLabel(submitBtn, submitLabel); }
         alert("Something went wrong saving your seat. Please try again."); // placeholder UX
       });
@@ -878,6 +892,141 @@
       if (result.configured && result.delivered === 0) { queueForRetry(payload); }
       return result;
     });
+  }
+
+  /* -----------------------------------------------------------------------
+     PARTIAL CAPTURE
+
+     Every visible field is mandatory now, which is exactly the change that
+     creates abandoned forms: someone types an email, stalls on the phone field
+     or the capital question, and leaves. Without this they are simply lost.
+     This captures whatever they had typed so the lead is still reachable.
+
+     Rules, and the reason for each:
+
+       1. Only sent once there is something to CONTACT them with. A name alone
+          is not a lead, so a partial needs a valid email or a usable phone.
+       2. Never sent for a bot. A filled honeypot means automation, and paying
+          to store junk leads is worse than losing them.
+       3. Never sent once the real submission is under way. Otherwise the
+          pagehide fired by our own redirect to the confirmation page would post
+          a partial for every completed registration.
+       4. Only sent when the content actually CHANGED since the last one, and at
+          most PARTIAL_MAX times per visit. Tabbing away and back five times is
+          one lead, not five.
+       5. Delivered with sendBeacon where possible. During pagehide a normal
+          fetch can be cancelled, and this is precisely the moment that matters.
+       6. NOT put in the retry queue on failure. The queue is flushed on the
+          next page load, which would resurrect a stale partial after the person
+          had already registered. A dropped partial is an acceptable loss; a
+          confusing duplicate in the dashboard is not.
+
+     The envelope is the normal one with event "<name>_partial" plus isPartial,
+     partialId (stable for the visit, so the dashboard can collapse a series and
+     tie it to the completed lead) and partialSeq. See WEBHOOK-CONTRACT.md.
+     ----------------------------------------------------------------------- */
+  var PARTIAL_MAX = 3;
+  var PARTIAL_IDLE_MS = 10000;
+
+  function partialIsContactable(data) {
+    return EMAIL_RE.test(String(data.email || "").trim()) ||
+           isUsablePhone(data.phone);
+  }
+
+  // Cheap change-detector over the fields a human types. Attribution and the
+  // per-send ids are excluded on purpose: they must not make an unchanged form
+  // look like new input.
+  function partialSignature(data) {
+    return ["firstname", "lastname", "firstName", "lastName", "email", "phone",
+            "capital_10k", "stage", "question"]
+      .map(function (k) { return String(data[k] == null ? "" : data[k]).trim(); })
+      .join("");
+  }
+
+  function beaconPayload(target, payload) {
+    try {
+      if (!navigator.sendBeacon) return false;
+      var blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+      return navigator.sendBeacon(target.url, blob);
+    } catch (err) { return false; }
+  }
+
+  function initPartialCapture(form, eventName) {
+    if (!form) return null;
+    var state = {
+      partialId: newEventId(),
+      sent: 0,
+      lastSignature: "",
+      submitting: false,
+      idleTimer: null
+    };
+
+    function send(reason) {
+      if (state.submitting || state.sent >= PARTIAL_MAX) return;
+
+      var data = collectFormFields(form);
+      if (data.website) return;                   // honeypot: a bot, not a lead
+      if (!partialIsContactable(data)) return;
+
+      var sig = partialSignature(data);
+      if (sig === state.lastSignature) return;
+
+      var attribution = currentAttribution(form);
+      Object.keys(attribution).forEach(function (k) { data[k] = attribution[k]; });
+
+      var payload = buildPayload(eventName + "_partial", data);
+      payload.isPartial = true;
+      payload.partialId = state.partialId;
+      payload.partialSeq = state.sent + 1;
+      payload.partialReason = reason;
+
+      state.lastSignature = sig;
+      state.sent += 1;
+
+      var targets = webhookTargets();
+      if (!targets.length) return;
+      /* Beacon survives unload, which is the whole point here, but it posts a
+         JSON blob and that is a CORS-relevant request. It is therefore only
+         valid for the same-origin relay; a no-cors destination has to keep the
+         text/plain fetch path it was built for. Anything the beacon declines
+         (unsupported, queue full, payload too large) falls through to fetch,
+         which at least carries keepalive. Never queued on failure. */
+      targets.forEach(function (t) {
+        if (!t.noCors && beaconPayload(t, payload)) return;
+        postWebhook(t, payload);
+      });
+    }
+
+    /* Typing is NOT a send trigger, only a timer reset. Sending on every field
+       change looked reasonable and was wrong: a visitor filling the form
+       normally blurs four or five fields on the way to the button, so a
+       completed registration was arriving with two or three partials attached
+       to it. Partials should only ever be produced by someone who stops.
+       Steady progress to submit now sends nothing at all. */
+    function resetIdle() {
+      if (state.idleTimer) clearTimeout(state.idleTimer);
+      // Catches the visitor who types an email then simply stops, on a browser
+      // that never gets to fire pagehide (app killed, battery, tab discarded).
+      state.idleTimer = setTimeout(function () { send("idle"); }, PARTIAL_IDLE_MS);
+    }
+    form.addEventListener("input", resetIdle);
+    form.addEventListener("change", resetIdle);
+
+    // The two reliable "they are leaving" signals. visibilitychange is the one
+    // that actually fires on mobile; pagehide covers desktop navigation.
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") send("hidden");
+    });
+    window.addEventListener("pagehide", function () { send("pagehide"); });
+
+    return {
+      // Called the moment a real submission starts, so our own redirect cannot
+      // trigger a partial, and released again if that submission fails.
+      lock: function () { state.submitting = true; if (state.idleTimer) clearTimeout(state.idleTimer); },
+      unlock: function () { state.submitting = false; },
+      flush: function (reason) { send(reason); },
+      partialId: state.partialId
+    };
   }
 
   /* -----------------------------------------------------------------------
@@ -1245,6 +1394,7 @@
     var question = $("#in-question", form);
     var submitBtn = $('button[type="submit"]', form);
     var submitLabel = submitBtn ? submitBtn.textContent : "";
+    var partial = initPartialCapture(form, "intake");
 
     // prefill the name we already captured at registration
     try {
@@ -1290,6 +1440,9 @@
       var attribution = currentAttribution(form);
       Object.keys(attribution).forEach(function (key) { data[key] = attribution[key]; });
 
+      // Same reasoning as the registration form: lock before the send so the
+      // redirect to the confirmation page cannot fire a partial.
+      if (partial) partial.lock();
       if (submitBtn) { submitBtn.disabled = true; setBtnLabel(submitBtn, "Confirming..."); }
 
       submitIntake(data).then(function () {
@@ -1307,6 +1460,7 @@
           : recalledCapitalAnswer();
         window.location.href = confirmationPageFor(capital);   // no query string, no PII in URL
       }).catch(function () {
+        if (partial) partial.unlock();   // not confirmed, so abandonable again
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
         alert("Something went wrong confirming your seat. Please try again."); // placeholder UX
       });

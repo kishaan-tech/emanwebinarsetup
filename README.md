@@ -360,6 +360,31 @@ The **Meta Pixel** is on the paid pages only (`fboptin`, `thankyou`, `confirmedp
 
 ---
 
+## 8b) Partial capture: leads who start the form and leave
+
+Every field is mandatory, which means people will abandon the form. When someone has typed
+something we can reach them with and then leaves, the site posts what they had so far.
+
+- **Events:** `registration_partial` (opt-in form) and `intake_partial` (thank-you form).
+- **When:** 10 seconds of inactivity, the tab being hidden, the page being closed, or the
+  registration modal being dismissed.
+- **Only if reachable:** nothing is sent until there is a valid email or a usable phone. A
+  name on its own is not a lead.
+- **Never for bots:** a filled honeypot means no partial, ever.
+- **Never for finishers:** somebody who fills the form and submits generates **zero**
+  partials. Capture is locked the moment a real submission starts.
+- **Capped:** at most 3 per visitor per form, and only when the content actually changed.
+
+**You must handle these separately.** They are not registrations. Branch your Zap and your
+dashboard on `isPartial` and put them on a follow-up list, not the "you're registered" flow.
+Collapse a series on `partialId` and keep the highest `partialSeq`, which is the most complete
+one. Reconcile against real registrations on email or phone before contacting anyone, because
+a person can abandon and then come back and finish. Full field list in `WEBHOOK-CONTRACT.md`.
+
+Note these also consume Zapier tasks, so a busy ad day costs more tasks than before.
+
+---
+
 ## 9) The two funnels: paid vs organic
 
 There are two independent entry points sharing one stylesheet, one `config.js` and one

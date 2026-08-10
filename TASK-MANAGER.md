@@ -142,6 +142,16 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   in headless Chrome by submitting each form with one field missing at a time: 7/7 blocked on the
   opt-in form, 6/6 on intake, and the fully-valid case still submits.
 
+- **2026-08-09 — Partial (abandoned-form) capture.** Making every field mandatory is exactly
+  what creates abandonment, so both forms now post what the visitor had typed if they leave:
+  `registration_partial` / `intake_partial`, carrying `isPartial`, `partialId`, `partialSeq`,
+  `partialReason`. Fires on 10s idle, tab hidden, `pagehide`, and modal close. Never fires
+  without a usable email or phone, never for a filled honeypot, never while a real submit is in
+  flight, at most 3 per visit and only on changed content. Uses `sendBeacon` and is never added
+  to the retry queue. All four new keys pass the relay's `SAFE_KEY` filter, so no relay change
+  was needed. Verified in headless Chrome on both forms (8/8 and 6/6 cases), including that a
+  completed registration emits zero partials.
+
 ---
 
 ## In Progress

@@ -65,6 +65,56 @@ funnel's relay (`api/register.js`) — never directly by a browser.
 | `meta_lead_event_id` | one **visit** | Meta CAPI deduplication and visit correlation. **Never** a uniqueness constraint — two distinct submissions in one visit share it. |
 | `requestId` / `webhook-id` | one **delivery attempt** | Logs and debugging only. Changes on every retry. |
 
+### Partial (abandoned) submissions
+
+Every visible field on both forms is mandatory, so people abandon them. When a visitor
+has entered something we can contact them with and then leaves without submitting, you
+also receive:
+
+| `event` | Meaning |
+|---|---|
+| `registration_partial` | Someone started the opt-in form and left. |
+| `intake_partial` | Someone started the thank-you intake form and left. |
+
+These carry three extra keys:
+
+```json
+{
+  "event": "registration_partial",
+  "isPartial": true,
+  "partialId": "b21c...-uuid",
+  "partialSeq": 2,
+  "partialReason": "hidden"
+}
+```
+
+- **`isPartial`** is always `true` on these. Branch on this, not on string-matching the
+  event name.
+- **`partialId`** is stable for one visitor's attempt at one form. Successive partials
+  from the same person share it, so you can collapse a series into a single record.
+- **`partialSeq`** counts 1, 2, 3 within that `partialId`. **Higher is more complete** —
+  keep the highest and discard the rest.
+- **`partialReason`** is why it fired: `idle`, `hidden`, `pagehide` or `modal-close`.
+  Diagnostic only.
+
+What you must know before wiring these up:
+
+1. **A partial is not a lead yet.** The person did not complete the form. Treat these as
+   a separate follow-up list, and do not let them into a flow that says "thanks for
+   registering" — they did not register.
+2. **They are incomplete by definition.** Any field can be missing. Only `email` **or**
+   `phone` is guaranteed, because nothing is sent until one of those is usable.
+3. **`clientEventId` is still unique per send**, so partials are not deduplicated against
+   each other by your existing idempotency check. Collapse on `partialId` instead.
+4. **A partial does not mean they never registered.** Someone can abandon, come back and
+   complete. Reconcile on email/phone before you contact anyone, or you will chase people
+   who already have a seat.
+5. **At most 3 partials per visitor per form**, and only when the content changed. A
+   visitor who fills the form steadily and submits generates **none**.
+6. Partials are delivered with `sendBeacon` where possible and are **never** placed in the
+   browser retry queue, so unlike a real submission they can be lost. That is deliberate:
+   a resurrected stale partial is worse than a missing one.
+
 ---
 
 ## 2. Verify the signature
