@@ -140,6 +140,15 @@ memory `eman-la-brand-operator` for the full list.
   (`+12125550123`), but only when it validates, so a half-typed partial is never stamped with a
   `+1` it did not have.
 
+- **The opt-in modal must fit one phone screen without scrolling inside itself.** At 375x667 it
+  used to run 873px of content in a 627px dialog, putting the submit button 143px below the
+  screen with nothing to suggest more existed. Now 523px. It is held there by the `.field-row`
+  pairing of first/last name and a `@media (max-height: 760px)` density block (keyed on HEIGHT,
+  not width, because it is a vertical problem). Two floors in that block are not negotiable:
+  input `font-size` stays **16px** or iOS zooms the page on focus, and tap targets stay at/above
+  **44px**. `dialog.modal` keeps `overflow-y: auto` as a last resort so a landscape phone scrolls
+  rather than hiding its own submit button. Adding a field to that form means re-measuring.
+
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),
 then open the page in a browser (serve over http to exercise the form/redirect). State plainly

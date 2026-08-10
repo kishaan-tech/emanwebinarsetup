@@ -589,15 +589,20 @@
       <!-- PLACEHOLDER END -->
 
       <form novalidate>
-        <div class="field">
-          <label for="reg-firstname">First name</label>
-          <input id="reg-firstname" name="firstname" type="text" autocomplete="given-name" required aria-describedby="reg-firstname-error" />
-          <span class="error-msg" id="reg-firstname-error" role="alert">Please enter your first name.</span>
-        </div>
-        <div class="field">
-          <label for="reg-lastname">Last name</label>
-          <input id="reg-lastname" name="lastname" type="text" autocomplete="family-name" required aria-describedby="reg-lastname-error" />
-          <span class="error-msg" id="reg-lastname-error" role="alert">Please enter your last name.</span>
+        <!-- Two columns. Names are short enough to share a row even at 375px,
+             and it buys ~90px of height, which is what lets the whole form sit
+             on one phone screen without scrolling inside the dialog. -->
+        <div class="field-row">
+          <div class="field">
+            <label for="reg-firstname">First name</label>
+            <input id="reg-firstname" name="firstname" type="text" autocomplete="given-name" required aria-describedby="reg-firstname-error" />
+            <span class="error-msg" id="reg-firstname-error" role="alert">Please enter your first name.</span>
+          </div>
+          <div class="field">
+            <label for="reg-lastname">Last name</label>
+            <input id="reg-lastname" name="lastname" type="text" autocomplete="family-name" required aria-describedby="reg-lastname-error" />
+            <span class="error-msg" id="reg-lastname-error" role="alert">Please enter your last name.</span>
+          </div>
         </div>
         <div class="field">
           <label for="reg-email">Email</label>

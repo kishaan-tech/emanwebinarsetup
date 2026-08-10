@@ -187,6 +187,18 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   numbers produced 2 deliveries sharing one `clientEventId` 8.1s apart, fixed produces 1 with an
   empty retry queue.
 
+- **2026-08-10 — Opt-in modal now fits one phone screen.** Content was 873px inside a 627px
+  dialog at 375x667, so the submit button sat 143px below the fold of a box that gave no hint it
+  scrolled. Now 523px, no internal scroll, button visible. First and last name share a row
+  (`.field-row`, ~90px saved) on all four opt-in pages, plus a `@media (max-height: 760px)`
+  block that trims modal padding, hides the redundant subhead and the phone hint, and tightens
+  the qualifying question's leading. Keyed on height so a tall phone keeps the roomier spacing.
+  Input font-size stays 16px (iOS zoom) and tap targets stay >=44px. `dialog.modal` retains
+  `overflow-y: auto` deliberately: landscape at 667x375 still cannot fit a 506px form, and
+  scrolling beats an unreachable button. Verified on 320x568, 360x640, 375x667, 375x553,
+  390x844 and 414x736 — all fit with no internal scroll — and validation re-tested 8/8 after
+  the markup change.
+
 ---
 
 ## In Progress

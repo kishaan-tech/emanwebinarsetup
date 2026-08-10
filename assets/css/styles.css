@@ -706,6 +706,56 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
 .modal .btn { margin-top: var(--sp-1); }
 .modal .form-foot { font-size: 12px; color: var(--ink-soft); margin-top: var(--sp-2); text-align: center; }
 
+/* First and last name share a row. Two ~145px inputs are comfortable even at
+   375px, and collapsing that pair is worth ~90px of dialog height. */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-row .field { margin-bottom: var(--sp-2); }
+
+/* ----------------------------------------------------------------------------
+   MODAL DENSITY ON SHORT SCREENS
+
+   The opt-in form must be usable without scrolling INSIDE the dialog: the
+   submit button being below the fold of a box that is itself below the fold is
+   the single easiest way to lose a registration. At 375x667 the content ran
+   873px inside a 627px dialog, so the button sat 143px past the bottom of the
+   screen and nothing on screen suggested there was more.
+
+   Keyed on max-height, not max-width, because this is a vertical problem. A
+   tall phone has room and keeps the roomier spacing; a short laptop window gets
+   the same treatment a phone does, which is correct.
+
+   Two things are deliberately NOT touched:
+     - input font-size stays 16px. Anything smaller makes iOS zoom the page on
+       focus, which is far worse than a slightly taller form.
+     - tap targets stay at/above 44px. Padding is trimmed only as far as that
+       floor allows.
+   ---------------------------------------------------------------------------- */
+@media (max-height: 760px) {
+  .modal-inner { padding: 18px; }
+  .modal h2 { font-size: 21px; margin-bottom: 4px; }
+  /* The subhead repeats what the heading and the button already say. It is the
+     cheapest 60px on the screen. */
+  .modal .modal-sub { display: none; }
+  .modal .field { margin-bottom: 10px; }
+  .modal .field-row .field { margin-bottom: 10px; }
+  .modal .field label { font-size: 13px; margin-bottom: 4px; }
+  .modal .field input, .modal .field select { padding: 11px 12px; }
+  .modal .tel-group .tel-cc select { padding-right: 24px; }
+  /* The reassurance under the phone field is nice, not load-bearing. */
+  .modal #reg-phone-hint { display: none; }
+  .modal .choice-field legend { font-size: 13px; line-height: 1.32; margin-bottom: 6px; }
+  .modal .choice span { padding: 11px 12px; min-height: 44px; font-size: 14px; }
+  .modal .btn { margin-top: 4px; }
+  .modal .form-foot { font-size: 11px; margin-top: 8px; }
+}
+
+/* Safety net, and it must stay. Aiming to fit is not the same as guaranteeing
+   it: a landscape phone, a 250px-tall browser window or a visitor with large
+   text can still overflow. Clipping there would put the submit button
+   permanently out of reach, so the dialog is allowed to scroll as a last
+   resort rather than hide its own button. */
+dialog.modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
+
 /* ----------------------------------------------------------------------------
    THANK-YOU PAGE
    ---------------------------------------------------------------------------- */
