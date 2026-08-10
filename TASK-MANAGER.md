@@ -142,7 +142,8 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   in headless Chrome by submitting each form with one field missing at a time: 7/7 blocked on the
   opt-in form, 6/6 on intake, and the fully-valid case still submits.
 
-- **2026-08-09 — Partial (abandoned-form) capture.** Making every field mandatory is exactly
+- **2026-08-09 — Partial (abandoned-form) capture. REMOVED 2026-08-10 at the client's request;
+  kept here only as history, none of it is in the code any more.** Making every field mandatory is exactly
   what creates abandonment, so both forms now post what the visitor had typed if they leave:
   `registration_partial` / `intake_partial`, carrying `isPartial`, `partialId`, `partialSeq`,
   `partialReason`. Fires on 10s idle, tab hidden, `pagehide`, and modal close. Never fires
@@ -186,6 +187,8 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
 
 ## Up Next (to go live)
 
+0. **Tell the dashboard/Zap owner that partial capture is gone.** If anything was built to
+   branch on `isPartial` / `partialId`, those events will simply never arrive again.
 0. **Click through both new organic pages in a browser** before posting the link. `/igoptin`
    submit should land on `/confirmedig` for BOTH capital answers, Meta Events Manager should
    show nothing at all from either page, and the lead should still appear in Supabase. Also

@@ -120,18 +120,6 @@ memory `eman-la-brand-operator` for the full list.
   and must never become required. Phone uses `isUsablePhone()` (7-15 digits) rather than a format
   regex, so international numbers are not rejected.
 
-- **Partial capture is live.** Abandoned forms post `registration_partial` / `intake_partial`
-  with `isPartial`, `partialId` (stable per visitor per form), `partialSeq` and
-  `partialReason`. Guardrails, all deliberate: never sent without a usable email or phone,
-  never for a filled honeypot, never once a real submit is in flight (`partial.lock()`, or our
-  own redirect's `pagehide` would post one for every completed registration), max 3 per visit,
-  and only when the content changed. Typing is NOT a trigger, only a 10s idle timer reset —
-  sending on `change` meant a normal fill produced 2-3 partials per completed lead. Delivered
-  by `sendBeacon` (fetch is cancellable during unload) and **never queued for retry**, since
-  the queue flushes on the next page load and would resurrect a stale partial after the person
-  registered. **The dashboard and Zaps must branch on `isPartial`** or partials will be treated
-  as real leads. See `WEBHOOK-CONTRACT.md`.
-
 - **Phone is US-only, exactly 10 digits.** A `phone_country_code` select sits beside the number
   input offering only `+1`; adding a country is one more `<option>` plus a rule in
   `isUsablePhone()`. Validation is the real NANP pattern (`/^[2-9]\d{2}[2-9]\d{6}$/`), not a
