@@ -75,12 +75,28 @@
      own public IP without calling a third-party service, so the field ships
      empty and your endpoint must fill it from the inbound request.
      ----------------------------------------------------------------------- */
+  /* The organic (Instagram) pages carry data-organic on <html>. They have no
+     Meta Pixel, so every Meta-specific piece of this module is dead weight
+     there: fbclid has nothing to attribute, _fbp/_fbc cookies are never written,
+     and the meta_*_event_id values exist purely to dedupe a Pixel event against
+     a CAPI call that this funnel never sends. Read from the document rather than
+     config because it is a property of the PAGE, not of the campaign, and both
+     funnels share one config.js. */
+  var IS_ORGANIC = (function () {
+    try { return document.documentElement.hasAttribute("data-organic"); }
+    catch (err) { return false; }
+  })();
+
   var ATTR_URL_KEYS = [
     "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
     "campaign_id", "campaign_name", "adset_id", "adset_name",
-    "ad_id", "ad_name", "placement", "site_source_name", "fbclid"
+    "ad_id", "ad_name", "placement", "site_source_name"
   ];
-  var ATTR_EVENT_KEYS = [
+  // Paid only. Organic keeps the utm_* keys above so an IG bio or story link
+  // tagged utm_source=instagram still tells the dashboard which post converted.
+  if (!IS_ORGANIC) { ATTR_URL_KEYS.push("fbclid"); }
+
+  var ATTR_EVENT_KEYS = IS_ORGANIC ? [] : [
     "meta_lead_event_id", "meta_submit_event_id", "meta_complete_event_id"
   ];
   var ATTR_KEY = (CFG.attributionStorageKey || "tbo_attribution");
@@ -150,17 +166,21 @@
 
     saveStoredAttribution(store);
 
-    // 3. Cookies — always read live, never cached.
+    // 3. Cookies — always read live, never cached. Skipped on the organic pages:
+    //    with no Pixel on the page these cookies are never written, and reading
+    //    them would only ship empty Meta fields the organic form does not have.
     var out = {};
     Object.keys(store).forEach(function (k) { out[k] = store[k]; });
 
-    out._fbp = readCookie("_fbp");
-    var fbc = readCookie("_fbc");
-    if (!fbc && out.fbclid) {
-      // Meta's documented shape when you have to build it yourself.
-      fbc = "fb.1." + Date.now() + "." + out.fbclid;
+    if (!IS_ORGANIC) {
+      out._fbp = readCookie("_fbp");
+      var fbc = readCookie("_fbc");
+      if (!fbc && out.fbclid) {
+        // Meta's documented shape when you have to build it yourself.
+        fbc = "fb.1." + Date.now() + "." + out.fbclid;
+      }
+      out._fbc = fbc;
     }
-    out._fbc = fbc;
 
     // Never guessed client-side; the receiving server fills this in.
     out.client_ip_address = "";
@@ -184,6 +204,8 @@
         localStorage would make a returning visitor reuse an old event ID and
         Meta would discard the second conversion as a duplicate. */
   function mirrorEventIds() {
+    // Organic pages have no Pixel snippet to read these, so nothing is written.
+    if (IS_ORGANIC) return;
     try {
       var record = buildAttribution();
       ATTR_EVENT_KEYS.forEach(function (key) {
@@ -508,7 +530,21 @@
   var CONFIRM_PAGE_PLAIN = "confirmednp.html";
   var CAPITAL_STORAGE_KEY = "tbo_capital_10k";
 
+  /* A page may opt out of the split entirely with data-confirm-page on <html>.
+     igoptin.html uses this: the organic funnel has one confirmation page, and
+     the whole point of the split is choosing which conversion events fire, which
+     is meaningless where no Pixel exists. The capital answer is still collected
+     and still ships to the dashboard, it just no longer picks the destination. */
+  function confirmationPageOverride() {
+    try {
+      var page = document.documentElement.getAttribute("data-confirm-page");
+      return page ? String(page).trim() : "";
+    } catch (err) { return ""; }
+  }
+
   function confirmationPageFor(answer) {
+    var override = confirmationPageOverride();
+    if (override) return override;
     return String(answer || "").trim().toLowerCase() === "yes"
       ? CONFIRM_PAGE_PIXELLED
       : CONFIRM_PAGE_PLAIN;
