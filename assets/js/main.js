@@ -853,6 +853,22 @@
 
   /* -----------------------------------------------------------------------
      SCROLL REVEAL (IntersectionObserver). Disabled under reduced motion.
+
+     threshold MUST stay 0. It used to be 0.12, which reads as "reveal once 12%
+     of it is on screen" but actually means 12% of the ELEMENT'S OWN AREA, and
+     that is unreachable for anything taller than about 8x the viewport. The
+     proof grid is exactly that: single-column on mobile it runs ~7500px (eight
+     screenshots at a 2.17 aspect, two vertical videos, three inline CTAs) while
+     the root is only ~613px, so its ratio topped out near 0.08 and it could
+     never cross 0.12. The section stayed at opacity 0 forever and the
+     testimonials were simply invisible on every phone. Desktop cleared the bar
+     only because the two-column grid is shorter and the viewport taller, and
+     even then by so little that a short laptop window failed too.
+
+     With threshold 0 the negative bottom rootMargin is what times the reveal:
+     an element becomes visible when its top edge rises past 92% of the viewport
+     height. That trigger is independent of element height, so it behaves the
+     same for a one-line heading and for a 7500px grid.
      ----------------------------------------------------------------------- */
   function initReveal() {
     var items = $all(".reveal");
@@ -870,7 +886,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
     items.forEach(function (el) { io.observe(el); });
   }
 

@@ -120,6 +120,17 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   in both, so the test is fair. No config or `vercel.json` change: `cleanUrls` serves the slugs
   and `buildPayload()`'s existing `page` / `pageUrl` keys are what separates the leads.
 
+- **2026-08-09 — Testimonials were invisible on mobile, every page. Fixed.** The proof section
+  (case study, Wistia testimonials, eight result screenshots) rendered but sat at `opacity: 0`
+  on phones. Cause: `initReveal()` used `threshold: 0.12`, and `IntersectionObserver`'s
+  threshold is a fraction of the observed element's OWN area, not of the viewport. Single
+  column on a 375px phone `.proof-grid` is 8071px tall against a ~613px root, so its ratio
+  could never exceed 0.076 and `.is-visible` was never added. Images and markup were fine all
+  along. Fixed by `threshold: 0`, leaving the negative bottom `rootMargin` to time the reveal,
+  which is height-independent. Verified in headless Chrome over CDP at 375x667: bug reproduced
+  on the live site, all eight pages revealed after the fix, and the proof grid still starts
+  hidden before scrolling, so the animation is preserved rather than disabled.
+
 ---
 
 ## In Progress

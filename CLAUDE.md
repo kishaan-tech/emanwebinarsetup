@@ -105,6 +105,14 @@ memory `eman-la-brand-operator` for the full list.
   silently drop an over-long line, which looks exactly like "the invite has no link in it".
   An explicit `CFG.googleCalendarUrl` is used verbatim and must carry its own link.
 
+- **The scroll-reveal `threshold` must stay `0`.** `IntersectionObserver`'s `threshold` is a
+  share of the OBSERVED ELEMENT'S OWN AREA, not of the screen. It was `0.12`, which is
+  unreachable for anything taller than ~8x the viewport, and `.proof-grid` is 8071px on a 375px
+  phone against a ~613px root — max ratio 0.076. The testimonials sat at `opacity: 0` on every
+  phone, on every page, from the day the screenshots were added. Desktop only escaped because
+  the two-column grid is shorter (0.132 at 1280x720, i.e. barely). Timing the reveal is the
+  negative bottom `rootMargin`'s job; it is height-independent, `threshold` is not.
+
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),
 then open the page in a browser (serve over http to exercise the form/redirect). State plainly
