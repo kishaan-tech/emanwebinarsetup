@@ -1158,6 +1158,10 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
   background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
 }
 .choice input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* The generic .field.has-error rule paints an input border, but these radios are
+   opacity:0 and the visible control is the sibling span, so the error state has
+   to be forwarded to it or the group would go red-flagged with nothing to see. */
+.choice-field.has-error .choice span { border-color: var(--danger); }
 
 /* ---- video placeholders (confirmation page) -----------------------------
    A 16:9 box that keeps its shape before any embed exists, so dropping a real

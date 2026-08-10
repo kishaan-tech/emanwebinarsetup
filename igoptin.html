@@ -594,13 +594,10 @@
           <input id="reg-firstname" name="firstname" type="text" autocomplete="given-name" required aria-describedby="reg-firstname-error" />
           <span class="error-msg" id="reg-firstname-error" role="alert">Please enter your first name.</span>
         </div>
-        <!-- Optional, like phone. Left un-required on purpose: this is a webinar
-             opt-in, and every required field past the email costs registrations.
-             collectFormFields() picks it up by name, and the relay forwards any
-             safe key, so nothing server-side needed changing. -->
         <div class="field">
-          <label for="reg-lastname">Last name <span class="ink-soft" style="font-weight:400">(optional)</span></label>
-          <input id="reg-lastname" name="lastname" type="text" autocomplete="family-name" />
+          <label for="reg-lastname">Last name</label>
+          <input id="reg-lastname" name="lastname" type="text" autocomplete="family-name" required aria-describedby="reg-lastname-error" />
+          <span class="error-msg" id="reg-lastname-error" role="alert">Please enter your last name.</span>
         </div>
         <div class="field">
           <label for="reg-email">Email</label>
@@ -608,28 +605,31 @@
           <span class="error-msg" id="reg-email-error" role="alert">Please enter a valid email address.</span>
         </div>
         <div class="field">
-          <label for="reg-phone">Phone <span class="ink-soft" style="font-weight:400">(optional)</span></label>
-          <input id="reg-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="reg-phone-hint" />
+          <label for="reg-phone">Phone</label>
+          <input id="reg-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="reg-phone-hint reg-phone-error" />
           <span class="hint" id="reg-phone-hint">For text reminders only. We will not share your number.</span>
+          <span class="error-msg" id="reg-phone-error" role="alert">Please enter a phone number we can reach you on.</span>
         </div>
 
         <!-- Qualifying question. Two radios styled as a segmented control: one
              tap, both options visible, no native picker. A checkbox was avoided
              because unchecked cannot be told apart from unanswered, and a select
-             costs an extra tap on mobile. Deliberately NOT required, so it can
-             never block a submission; unanswered simply sends "". -->
-        <fieldset class="field choice-field">
+             costs an extra tap on mobile. REQUIRED as of 2026-08-09: an answer
+             is now mandatory, so "" reaches the dashboard only if someone posts
+             to the relay directly, never from this form. -->
+        <fieldset class="field choice-field" aria-describedby="reg-capital-error">
           <legend>To help us tailor this training better to your situation, do you have at least $10,000 USD in accessible capital set aside to deploy into launching your first product?</legend>
           <div class="choice-row">
             <label class="choice">
-              <input type="radio" name="capital_10k" value="yes" />
+              <input type="radio" name="capital_10k" value="yes" required />
               <span>Yes</span>
             </label>
             <label class="choice">
-              <input type="radio" name="capital_10k" value="no" />
+              <input type="radio" name="capital_10k" value="no" required />
               <span>No</span>
             </label>
           </div>
+          <span class="error-msg" id="reg-capital-error" role="alert">Please choose Yes or No.</span>
         </fieldset>
 
         <!-- ATTRIBUTION (hidden, never shown to the visitor).

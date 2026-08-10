@@ -239,9 +239,10 @@
               </div>
 
               <div class="field">
-                <label for="in-phone">Phone <span class="ink-soft" style="font-weight:400">(optional)</span></label>
-                <input id="in-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="in-phone-hint" />
+                <label for="in-phone">Phone</label>
+                <input id="in-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="in-phone-hint in-phone-error" />
                 <span class="hint" id="in-phone-hint">For text reminders only. We will not share your number.</span>
+                <span class="error-msg" id="in-phone-error" role="alert">Please enter a phone number we can reach you on.</span>
               </div>
 
               <!-- PLACEHOLDER START: qualifying question + options -->
@@ -260,9 +261,10 @@
               </div>
 
               <div class="field field--wide">
-                <label for="in-question">What do you most want covered on the call <span class="ink-soft" style="font-weight:400">(optional)</span></label>
-                <textarea id="in-question" name="question" rows="4" aria-describedby="in-question-hint"></textarea>
+                <label for="in-question">What do you most want covered on the call</label>
+                <textarea id="in-question" name="question" rows="4" required aria-describedby="in-question-hint in-question-error"></textarea>
                 <span class="hint" id="in-question-hint">One or two sentences is plenty. Eman reads these before the training.</span>
+                <span class="error-msg" id="in-question-error" role="alert">Please tell us what you want covered.</span>
               </div>
               <!-- PLACEHOLDER END -->
             </div>

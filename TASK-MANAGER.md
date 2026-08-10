@@ -131,6 +131,17 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   on the live site, all eight pages revealed after the fix, and the proof grid still starts
   hidden before scrolling, so the animation is preserved rather than disabled.
 
+- **2026-08-09 — All form fields are now mandatory.** Last name and phone were optional on the
+  four opt-in forms; phone and the free-text question were optional on the intake form. All are
+  required now, as is the `capital_10k` radio group. Because both forms are `novalidate`, the
+  `required` attributes are for semantics and screen readers only and the real enforcement is the
+  JS: `initForm()` and the intake handler validate each field, light the existing `.has-error`
+  treatment and focus the first offender. Phone validates as 7-15 digits (`isUsablePhone`) so
+  international formats pass. The `website` honeypot stays un-required by design. New error
+  copy + `.choice-field.has-error` styling so the radio group can show an error at all. Verified
+  in headless Chrome by submitting each form with one field missing at a time: 7/7 blocked on the
+  opt-in form, 6/6 on intake, and the fully-valid case still submits.
+
 ---
 
 ## In Progress

@@ -504,6 +504,16 @@
      ----------------------------------------------------------------------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+  /* Phone is mandatory on every form, but "mandatory" must not mean "must look
+     American". Visitors paste +44 7700 900123, (555) 010-1234, 0912-345-678 and
+     every other shape, so the only rule is a plausible count of digits: 7 is the
+     shortest real national subscriber number, 15 is the E.164 maximum. That
+     rejects a lazy "x" or "1234" without rejecting a genuine foreign number. */
+  function isUsablePhone(value) {
+    var digits = String(value || "").replace(/\D/g, "");
+    return digits.length >= 7 && digits.length <= 15;
+  }
+
   /* -----------------------------------------------------------------------
      CONFIRMATION SPLIT
 
@@ -562,8 +572,10 @@
 
   function initForm(form, closeModal) {
     var firstName = $("#reg-firstname", form);
+    var lastName = $("#reg-lastname", form);
     var email = $("#reg-email", form);
     var phone = $("#reg-phone", form);
+    var capitalRadios = $all('input[name="capital_10k"]', form);
     var honeypot = $("#reg-website", form);   // bot trap, always empty for humans
     var submitBtn = $('button[type="submit"]', form);
     // Captured from the markup so rewording the button in HTML needs no JS edit.
@@ -580,13 +592,30 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
 
+      /* Both forms carry novalidate, so the browser enforces nothing and this
+         is the ONLY gate. Every visible field is mandatory as of 2026-08-09;
+         the honeypot is the sole deliberate exception and must never be
+         required, since a human leaving it empty is the whole point. */
       var okName = firstName.value.trim().length > 0;
+      var okLast = !lastName || lastName.value.trim().length > 0;
       var okEmail = EMAIL_RE.test(email.value.trim());
+      var okPhone = !phone || isUsablePhone(phone.value);
+      var checked = capitalRadios.filter(function (r) { return r.checked; });
+      var okCapital = !capitalRadios.length || checked.length > 0;
+
       setError(firstName, !okName);
+      if (lastName) setError(lastName, !okLast);
       setError(email, !okEmail);
+      if (phone) setError(phone, !okPhone);
+      // Radios share one .field (the fieldset), so toggling via any one of
+      // them lights the whole group's error state.
+      if (capitalRadios.length) setError(capitalRadios[0], !okCapital);
 
       if (!okName) { firstName.focus(); return; }
+      if (!okLast) { lastName.focus(); return; }
       if (!okEmail) { email.focus(); return; }
+      if (!okPhone) { phone.focus(); return; }
+      if (!okCapital) { capitalRadios[0].focus(); return; }
 
       // Pull every named field on the form (visible + hidden custom fields),
       // then overlay a fresh attribution read so Pixel cookies are current.
@@ -597,10 +626,10 @@
       // Non-empty means a bot filled the off-screen trap. Sent as-is; the
       // relay drops it and still answers 200 so the bot learns nothing.
       data.website = honeypot ? honeypot.value : "";
-      // The capital question is optional, so neither radio may be checked and
-      // collectFormFields omits the key entirely. Send "" instead, so the
-      // dashboard always gets the column and "unanswered" is distinguishable
-      // from a field that silently stopped being sent.
+      // The radio group is required now, so the validation above guarantees one
+      // is checked and collectFormFields always finds the key. Kept as a floor
+      // anyway: the dashboard should always get the column, and a future edit
+      // that relaxes the field must not silently start omitting it.
       if (typeof data.capital_10k !== "string") { data.capital_10k = ""; }
 
       if (submitBtn) { submitBtn.disabled = true; setBtnLabel(submitBtn, "Saving your seat..."); }
@@ -1233,16 +1262,25 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
 
+      // novalidate again, so this is the only gate. Every visible field on the
+      // intake form is mandatory too; see initForm for the reasoning.
       var okName = firstName.value.trim().length > 0;
       var okEmail = EMAIL_RE.test(email.value.trim());
+      var okPhone = !phone || isUsablePhone(phone.value);
       var okStage = !stage || stage.value !== "";
+      var okQuestion = !question || question.value.trim().length > 0;
+
       setError(firstName, !okName);
       setError(email, !okEmail);
+      if (phone) setError(phone, !okPhone);
       if (stage) setError(stage, !okStage);
+      if (question) setError(question, !okQuestion);
 
       if (!okName) { firstName.focus(); return; }
       if (!okEmail) { email.focus(); return; }
+      if (!okPhone) { phone.focus(); return; }
       if (!okStage) { stage.focus(); return; }
+      if (!okQuestion) { question.focus(); return; }
 
       /* Every named field on the form, plus ad attribution. Attribution is
          merged even when thankyou.html has no hidden inputs — the record

@@ -113,6 +113,13 @@ memory `eman-la-brand-operator` for the full list.
   the two-column grid is shorter (0.132 at 1280x720, i.e. barely). Timing the reveal is the
   negative bottom `rootMargin`'s job; it is height-independent, `threshold` is not.
 
+- **Every visible form field is REQUIRED** (2026-08-09), on all four opt-in pages and the
+  `thankyou.html` intake form. Both forms carry `novalidate`, so the browser enforces nothing and
+  `initForm()` / the intake handler in `main.js` are the ONLY gate: adding a `required` attribute
+  without adding a JS check does nothing. The `website` honeypot is the one deliberate exception
+  and must never become required. Phone uses `isUsablePhone()` (7-15 digits) rather than a format
+  regex, so international numbers are not rejected.
+
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),
 then open the page in a browser (serve over http to exercise the form/redirect). State plainly
