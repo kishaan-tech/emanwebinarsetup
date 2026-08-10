@@ -170,8 +170,15 @@ window.FUNNEL_CONFIG = {
   ],
 
   /* How long to wait for a webhook before giving up (milliseconds). The visitor
-     is never made to wait on this: the send is fired and the page moves on. */
-  webhookTimeoutMs: 8000,
+     is never made to wait on this: the send is fired and the page moves on.
+
+     MUST stay comfortably ABOVE the relay's own DEST_TIMEOUT_MS (8s, set in
+     api/register.js). If the browser gives up first it records a delivery that
+     actually succeeded as failed, queues it, and re-sends the whole envelope
+     from the next page. The dashboard dedupes on clientEventId so it survives
+     that, but Zapier does not, so each one is a duplicate Zap run. Both numbers
+     were 8000, which is why raising only the relay would have fixed nothing. */
+  webhookTimeoutMs: 15000,
 
   /* ---------------------------------------------------------------------------
      7) INTERNAL — you normally do not need to change these

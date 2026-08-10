@@ -176,6 +176,17 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   input all normalise, a 9-digit number is still blocked, the two controls share a row without
   horizontal scroll, and the wire value is `+12125550123`.
 
+- **2026-08-10 — Fixed opt-ins firing twice.** Cause was a timeout inversion, not Zapier. The
+  relay gave the dashboard 2.5s (`DEST_TIMEOUT_MS`) and returned 502 when it ran over, and the
+  browser queued that "failure" and re-sent the identical envelope from the confirmation page.
+  The dashboard had usually saved the lead already (aborting cancels our wait, not its work), so
+  the retry was pure duplication, and Zapier has no dedupe. Relay now waits 8s. The browser's own
+  `webhookTimeoutMs` had to go 8000 -> 15000 in the same change: it was equal to the new relay
+  value, so the browser would have given up at the exact moment the relay replied and retried
+  anyway. Reproduced end to end against a deliberately slow (9s) relay in headless Chrome: old
+  numbers produced 2 deliveries sharing one `clientEventId` 8.1s apart, fixed produces 1 with an
+  empty retry queue.
+
 ---
 
 ## In Progress
@@ -198,7 +209,6 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
    `please unsubscribe me!`). Keep `44n4u23` or add a fresh Catch Hook.
 2. **Point Meta ads** at URL params for campaign/adset/ad id+name + `site_source_name`
    (dynamic `{{campaign.id}}` etc.) so attribution fields populate.
-3. **Raise `DEST_TIMEOUT_MS`** if ops-hub cold starts keep 502'ing the relay (Zapier dupes).
 4. **Optional `.vercelignore`** for `assets/testimonials/` so CLI deploys don't upload ~877MB.
 5. **Accessible names for breakout videos 6, 7 and 8.** The visible question headings were
    removed by request, so each iframe's `title` is now the only label a screen reader gets.

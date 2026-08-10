@@ -35,7 +35,26 @@ const crypto = require("crypto");
 
 const MAX_BODY_BYTES  = 16 * 1024;   // a real submission is well under 2KB
 const MAX_FIELD_LEN   = 2000;        // truncate rather than reject
-const DEST_TIMEOUT_MS = 2500;        // per destination, they run in parallel
+/* Per destination, and they run in parallel, so this is roughly the worst-case
+   duration of the whole function.
+
+   THREE NUMBERS HAVE TO STAY ORDERED, or opt-ins duplicate:
+
+     DEST_TIMEOUT_MS (8s)  <  CFG.webhookTimeoutMs (15s)  <  function limit (10s+)
+     relay waits for           browser waits for              Vercel kills the
+     the dashboard             the relay                      function
+
+   If the browser gives up before the relay answers, it treats a delivery that
+   actually succeeded as failed, queues it, and re-sends the whole envelope from
+   the next page. The dashboard dedupes on clientEventId so it survives that, but
+   Zapier does not, so every one of those is a duplicate Zap run.
+
+   That is exactly what 2500 was doing here. An ops-hub cold start regularly
+   passed 2.5s, the relay aborted, returned 502, and the browser retried on the
+   confirmation page a second later - while the dashboard had almost certainly
+   saved the lead already, because aborting the fetch cancels our WAIT, not the
+   work the dashboard is doing. 8s clears a cold start with room to spare. */
+const DEST_TIMEOUT_MS = 8000;
 
 /* Forward every form / attribution field the browser sends, with a SAFE-KEY
    gate instead of a hand-maintained allowlist. Adding a hidden input on the

@@ -82,8 +82,17 @@ memory `eman-la-brand-operator` for the full list.
 - **Relay no longer uses a hand allowlist** — it forwards safe keys (`SAFE_KEY` + deny
   `client_ip_address`). Frontend `collectFormFields()` sends every named input. Adding a hidden
   field no longer needs a relay code change.
-- **`DEST_TIMEOUT_MS` is 2500.** Ops-hub cold starts can exceed that → relay 502 → browser retry →
-  Zapier duplicates. Lead often still saves. Consider raising timeout or warming the function.
+- **Two timeouts must stay ordered, or opt-ins duplicate.** `DEST_TIMEOUT_MS` in
+  `api/register.js` (how long the relay waits for the dashboard) must be comfortably BELOW
+  `CFG.webhookTimeoutMs` in `config.js` (how long the browser waits for the relay), and the relay
+  value plus overhead must stay under Vercel's function limit. Now **8s relay / 15s browser**.
+  Both used to be 8000 with the relay at 2500: an ops-hub cold start passed 2.5s, the relay
+  aborted and returned 502, and the browser queued and re-sent the whole envelope from the
+  confirmation page a second later — while the dashboard had already saved the lead, because
+  aborting cancels our WAIT, not the dashboard's work. The dashboard dedupes on `clientEventId`
+  so it survived; Zapier does not, so every one was a duplicate Zap run. Reproduced against a
+  9s relay: old numbers gave 2 deliveries with an identical `clientEventId`, fixed gives 1.
+  **Raising only one of the two fixes nothing** — equal values still abort at the same instant.
 - **Direct `vercel deploy` from repo root can create a stray project** and try to upload
   `assets/testimonials/` (~877MB) despite `.gitignore`. Prefer git-triggered deploys; if using CLI,
   deploy from a scratch tree of tracked files only. A `.vercelignore` would help.
