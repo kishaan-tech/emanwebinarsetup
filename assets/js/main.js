@@ -504,57 +504,154 @@
      ----------------------------------------------------------------------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  /* Phone is US-only: the forms offer a single country code (+1), so a number is
-     exactly ten digits, no more and no less.
+  /* Phone accepts every country. The picker supplies the dial code and the
+     input holds the national number.
 
-     Pasting is the case worth handling. Someone copying their number out of a
-     contact card brings "+1 (555) 010-1234" or "15550101234" with them, so a
-     leading country-code 1 on an eleven-digit string is dropped rather than
-     treated as the start of the number. Everything is then reduced to bare
-     digits and capped at ten.
+     How strict the check is depends on the country, deliberately:
 
-     Validation is the real NANP rule, not just a length check: neither the area
-     code nor the exchange may begin with 0 or 1. That is what rejects filler
-     like 1234567890 and 0000000000, which any length-only check accepts. */
-  function phoneDigits(value) {
-    var digits = String(value || "").replace(/\D/g, "");
-    if (digits.length === 11 && digits.charAt(0) === "1") { digits = digits.slice(1); }
+       +1  (NANP)  exact. Ten digits, and neither the area code nor the exchange
+                   may begin with 0 or 1. This is the ads' main market and the
+                   rule is unambiguous, so filler like 1234567890 is rejected.
+       everything  a length range only: at least 4 digits, and at most
+       else        15 minus the dial code, which is the E.164 total-length cap.
+
+     Per-country exact lengths are deliberately NOT attempted beyond NANP.
+     National number lengths vary within a single country (Germany runs 6 to 11
+     digits), the tables go stale, and every mistake silently blocks a real
+     registration. A loose bound that lets a bad number through costs one junk
+     lead; a wrong strict rule costs paying customers. */
+  var NANP_RE = /^[2-9]\d{2}[2-9]\d{6}$/;
+  var E164_MAX = 15;
+
+  function phoneRulesFor(dial) {
+    var d = String(dial == null ? "" : dial).replace(/\D/g, "") || "1";
+    if (d === "1") return { dial: d, min: 10, max: 10, nanp: true };
+    return { dial: d, min: 4, max: Math.max(4, E164_MAX - d.length), nanp: false };
+  }
+
+  function fitsRules(digits, rules) {
+    if (rules.nanp) return NANP_RE.test(digits);
+    return digits.length >= rules.min && digits.length <= rules.max;
+  }
+
+  /* Reduces whatever was typed to the NATIONAL number, never truncating, so the
+     validator judges everything the visitor actually entered.
+
+     The hard part is a pasted international number, where the dial code is
+     repeated inside the field. Two signals resolve it:
+
+       - an explicit leading "+" means the digits that follow start with a
+         country code, so a matching prefix is definitely not part of the
+         national number;
+       - otherwise the prefix is only stripped when keeping it does not produce
+         a valid number but dropping it does.
+
+     Both conditions are needed. Stripping any matching prefix unconditionally
+     would eat the real leading digits of national numbers that happen to start
+     with their own dial code, and stripping none would store +44447700900123
+     for anyone who pastes their full UK number. */
+  function phoneDigits(value, dial) {
+    var rules = phoneRulesFor(dial);
+    var raw = String(value == null ? "" : value);
+    var digits = raw.replace(/\D/g, "");
+    if (digits.indexOf(rules.dial) !== 0) return digits;
+
+    var stripped = digits.slice(rules.dial.length);
+    if (/^\s*\+/.test(raw)) return stripped;
+    if (!fitsRules(digits, rules) && fitsRules(stripped, rules)) return stripped;
     return digits;
   }
 
-  /* Trimming to ten belongs HERE, in what the field accepts as you type, and
-     NOT inside the validator. Truncating during validation silently turned a
-     12-digit foreign number into a valid-looking US one by chopping the tail
-     off, so +44 7700 900123 passed as "4477009001". The validator must judge
-     everything the visitor actually entered. */
-  function phoneDigitsCapped(value) {
-    return phoneDigits(value).slice(0, 10);
+  /* Trimming belongs HERE, in what the field accepts as you type, and NOT in
+     the validator. Truncating during validation silently turned a 12-digit
+     foreign number into a valid-looking US one by chopping the tail off, so
+     +44 7700 900123 passed as "4477009001". */
+  function phoneDigitsCapped(value, dial) {
+    return phoneDigits(value, dial).slice(0, phoneRulesFor(dial).max);
   }
 
-  var NANP_RE = /^[2-9]\d{2}[2-9]\d{6}$/;
-
-  function isUsablePhone(value) {
-    return NANP_RE.test(phoneDigits(value));
+  function isUsablePhone(value, dial) {
+    return fitsRules(phoneDigits(value, dial), phoneRulesFor(dial));
   }
 
-  /* Keeps the field itself to ten digits as they type, so "max 10" is enforced
-     by the control and not only by the error message. maxlength alone is not
-     enough: it counts characters, so a pasted "(555) 010-1234" would be cut to
-     "(555) 010-" and read as four digits. */
-  function initPhoneField(input) {
+  /* Builds the country picker from countries.js. The markup ships one static
+     "United States +1" option so the field is never empty and works before (or
+     without) this running; everything here replaces it.
+
+     The <select> value is the dial code because that is what the number needs.
+     A hidden phone_country_iso rides alongside it, because +1 alone cannot tell
+     the dashboard whether the visitor is in the US, Canada or Barbados. */
+  function initPhoneCountry(select, input, isoField) {
+    if (!select) return;
+    var list = window.COUNTRY_DIAL_CODES;
+    if (!list || !list.length) return;      // countries.js missing: keep the static option
+
+    var previous = select.value || "+1";
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var name = list[i][0], iso = list[i][1], dial = list[i][2];
+      /* Dial code FIRST. A <select> sizes itself to its widest option, and
+         "Saint Vincent and the Grenadines" made it 318px inside a 279px row,
+         squeezing the number input to 30px. The width is pinned in CSS instead,
+         so the label is clipped when closed - which means the dial code, the
+         one part that has to stay visible while typing a number, must lead.
+         The full country name is still there in the open dropdown. */
+      html += '<option value="+' + dial + '" data-iso="' + iso + '">+' +
+              dial + " " + escapeHTML(name) + "</option>";
+    }
+    select.innerHTML = html;
+
+    // Default to the US: the ads target it, and +1 has 24 entries so the first
+    // "+1" option alphabetically would otherwise be American Samoa.
+    var target = -1;
+    for (var j = 0; j < select.options.length; j++) {
+      if (select.options[j].getAttribute("data-iso") === "US") { target = j; break; }
+    }
+    select.selectedIndex = target > -1 ? target : 0;
+    if (previous && previous !== "+1") {
+      for (var k = 0; k < select.options.length; k++) {
+        if (select.options[k].value === previous) { select.selectedIndex = k; break; }
+      }
+    }
+
+    function syncCountry() {
+      var opt = select.options[select.selectedIndex];
+      if (isoField && opt) { isoField.value = opt.getAttribute("data-iso") || ""; }
+      if (input) {
+        var rules = phoneRulesFor(select.value);
+        // The cap follows the country, so switching from +1 to +49 stops
+        // truncating at ten. Re-run the existing value through the new rules.
+        input.setAttribute("maxlength", String(rules.max));
+        if (input.value) { input.value = phoneDigitsCapped(input.value, select.value); }
+      }
+    }
+    select.addEventListener("change", syncCountry);
+    syncCountry();
+  }
+
+  function escapeHTML(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* Keeps the field to the selected country's digit limit as they type, so the
+     maximum is enforced by the control and not only by the error message.
+     maxlength alone is not enough: it counts characters, so a pasted
+     "(212) 555-0123" would be cut to "(212) 555-" and read as four digits. */
+  function initPhoneField(input, select) {
     if (!input) return;
+    function dial() { return select ? select.value : "+1"; }
     input.addEventListener("input", function () {
       var raw = input.value;
       var caret = input.selectionStart;
       // how many digits sat before the caret, so it can be put back in the same
       // logical place once the non-digits are gone
-      var digitsBeforeCaret = String(raw.slice(0, caret)).replace(/\D/g, "").length;
-      var all = raw.replace(/\D/g, "");
-      if (all.length === 11 && all.charAt(0) === "1") {
-        digitsBeforeCaret = Math.max(0, digitsBeforeCaret - 1);
-      }
-      var clean = phoneDigitsCapped(raw);
+      var digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, "").length;
+      var clean = phoneDigitsCapped(raw, dial());
       if (clean === raw) return;             // already clean: never touch the caret
+      // a stripped country code shifts every digit left by its length
+      var removed = raw.replace(/\D/g, "").length - phoneDigits(raw, dial()).length;
+      if (removed > 0) { digitsBeforeCaret = Math.max(0, digitsBeforeCaret - removed); }
       input.value = clean;
       var pos = Math.min(digitsBeforeCaret, clean.length);
       try { input.setSelectionRange(pos, pos); } catch (err) { /* older browsers */ }
@@ -572,7 +669,8 @@
        invalid exactly as the visitor typed it. */
     if (!isUsablePhone(data.phone)) return data;
     var cc = String(data.phone_country_code || "+1").trim() || "+1";
-    data.phone = cc + phoneDigits(data.phone);
+    if (!isUsablePhone(data.phone, cc)) return data;
+    data.phone = cc + phoneDigits(data.phone, cc);
     return data;
   }
 
@@ -671,7 +769,7 @@
       var okName = firstName.value.trim().length > 0;
       var okLast = !lastName || lastName.value.trim().length > 0;
       var okEmail = EMAIL_RE.test(email.value.trim());
-      var okPhone = !phone || isUsablePhone(phone.value);
+      var okPhone = !phone || isUsablePhone(phone.value, phoneCC ? phoneCC.value : "+1");
       var checked = capitalRadios.filter(function (r) { return r.checked; });
       var okCapital = !capitalRadios.length || checked.length > 0;
 
@@ -1482,7 +1580,7 @@
       // intake form is mandatory too; see initForm for the reasoning.
       var okName = firstName.value.trim().length > 0;
       var okEmail = EMAIL_RE.test(email.value.trim());
-      var okPhone = !phone || isUsablePhone(phone.value);
+      var okPhone = !phone || isUsablePhone(phone.value, phoneCC ? phoneCC.value : "+1");
       var okStage = !stage || stage.value !== "";
       var okQuestion = !question || question.value.trim().length > 0;
 

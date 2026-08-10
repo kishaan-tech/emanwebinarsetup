@@ -690,8 +690,14 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
    width and push the row past the modal at 375px, which is the one width this
    site is not allowed to break at. */
 .tel-group { display: flex; align-items: stretch; gap: 8px; }
-.tel-group .tel-cc { flex: 0 0 auto; }
-.tel-group .tel-cc select { width: auto; min-width: 104px; }
+/* Pinned width, NOT auto. A select sizes to its widest option, and with 229
+   countries in the list that is "Saint Vincent and the Grenadines", which blew
+   the row out and left 30px for the number. Fixed width clips the label; the
+   options are written dial-code-first so what survives the clip is the part
+   that matters while typing. */
+.tel-group .tel-cc { flex: 0 0 104px; }
+.tel-group .tel-cc select { width: 100%; padding-right: 28px; text-overflow: ellipsis; }
+@media (min-width: 480px) { .tel-group .tel-cc { flex-basis: 132px; } }
 .tel-group input { flex: 1 1 auto; min-width: 0; }
 .field .hint { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
 .field .error-msg { color: var(--danger); font-size: 13px; margin-top: 5px; display: none; }

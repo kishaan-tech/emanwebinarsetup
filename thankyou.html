@@ -240,17 +240,22 @@
 
               <div class="field">
                 <label for="in-phone">Phone</label>
-                <!-- Same US-only +1 picker as the opt-in form; see fboptin.html. -->
+                <!-- Same all-countries picker as the opt-in form; see fboptin.html. -->
                 <div class="tel-group">
                   <div class="select-wrap tel-cc">
                     <select id="in-phone-cc" name="phone_country_code" aria-label="Country code" autocomplete="tel-country-code">
-                      <option value="+1" selected>US +1</option>
+                      <!-- Replaced at runtime by initPhoneCountry() from assets/js/countries.js.
+                           This single option is the fallback if that file fails to load. -->
+                      <option value="+1" selected>United States +1</option>
                     </select>
                   </div>
                   <input id="in-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" required aria-describedby="in-phone-hint in-phone-error" />
                 </div>
+                <!-- Which country was picked. Dial codes are not unique (+1 is the US,
+                     Canada and ~22 more), so the ISO code is what the dashboard needs. -->
+                <input type="hidden" name="phone_country_iso" value="US" />
                 <span class="hint" id="in-phone-hint">For text reminders only. We will not share your number.</span>
-                <span class="error-msg" id="in-phone-error" role="alert">Please enter a valid 10 digit US phone number.</span>
+                <span class="error-msg" id="in-phone-error" role="alert">Please enter a valid phone number for the country you picked.</span>
               </div>
 
               <!-- PLACEHOLDER START: qualifying question + options -->
@@ -319,6 +324,7 @@
     </div>
   </footer>
 
+  <script src="assets/js/countries.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/main.js"></script>
 </body>

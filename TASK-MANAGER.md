@@ -152,7 +152,19 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   was needed. Verified in headless Chrome on both forms (8/8 and 6/6 cases), including that a
   completed registration emits zero partials.
 
-- **2026-08-09 — US-only phone with a +1 country picker.** Every phone field (four opt-in forms
+- **2026-08-10 — Phone picker covers every country.** `assets/js/countries.js` (new, data only,
+  229 entries as `[name, ISO2, dial]`) is loaded before `main.js` on all five form pages and
+  `initPhoneCountry()` builds the `<select>` from it. Validation follows the selection: `+1`
+  keeps the exact NANP rule (10 digits, area code and exchange not starting 0 or 1), every other
+  country is checked only against the E.164 length bound (4 to `15 - dialLength`). Per-country
+  exact lengths are deliberately not attempted; a wrong strict rule silently blocks real
+  registrations. Payload now carries `phone_country_iso` too, because a dial code is not unique
+  (+1 covers 24 countries). Options are labelled dial-code-first and the select width is pinned
+  in CSS: a `<select>` sizes to its widest option, and "Saint Vincent and the Grenadines" made
+  it 318px inside a 279px row, leaving 30px for the number input.
+
+- **2026-08-09 — US-only phone with a +1 country picker.** _(superseded the same week by the
+  all-countries picker above.)_ Every phone field (four opt-in forms
   + intake) now has a `phone_country_code` select offering only `+1`, and the number itself is
   restricted to exactly 10 digits: `maxlength="10"`, `inputmode="numeric"`, and a live input
   handler that strips non-digits, drops a pasted leading country-code `1`, and caps at 10 while

@@ -606,22 +606,30 @@
         </div>
         <div class="field">
           <label for="reg-phone">Phone</label>
-          <!-- Country code and number are two controls that read as one. Only +1
-               is offered: this training sells to the US, and a single fixed code
-               lets the number be validated as a real NANP number instead of
-               "some digits". Adding a country later is one more <option> plus a
-               matching rule in isUsablePhone(). The split also lets the browser
-               autofill each part correctly (tel-country-code / tel-national). -->
+          <!-- Country code and number are two controls that read as one. The
+               picker lists every country and is built at runtime from
+               assets/js/countries.js; edit that file to change the list.
+               Validation follows the selection: +1 is checked as a real NANP
+               number (exactly 10 digits, area code and exchange not starting 0
+               or 1), everything else only against the E.164 length bound, since
+               inventing strict per-country rules blocks real registrations.
+               The split also lets the browser autofill each part correctly
+               (tel-country-code / tel-national). -->
           <div class="tel-group">
             <div class="select-wrap tel-cc">
               <select id="reg-phone-cc" name="phone_country_code" aria-label="Country code" autocomplete="tel-country-code">
-                <option value="+1" selected>US +1</option>
+                <!-- Replaced at runtime by initPhoneCountry() from assets/js/countries.js.
+                     This single option is the fallback if that file fails to load. -->
+                <option value="+1" selected>United States +1</option>
               </select>
             </div>
             <input id="reg-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" required aria-describedby="reg-phone-hint reg-phone-error" />
           </div>
+          <!-- Which country was picked. Dial codes are not unique (+1 is the US,
+               Canada and ~22 more), so the ISO code is what the dashboard needs. -->
+          <input type="hidden" name="phone_country_iso" value="US" />
           <span class="hint" id="reg-phone-hint">For text reminders only. We will not share your number.</span>
-          <span class="error-msg" id="reg-phone-error" role="alert">Please enter a valid 10 digit US phone number.</span>
+          <span class="error-msg" id="reg-phone-error" role="alert">Please enter a valid phone number for the country you picked.</span>
         </div>
 
         <!-- Qualifying question. Two radios styled as a segmented control: one
@@ -693,6 +701,7 @@
     </div>
   </dialog>
 
+  <script src="assets/js/countries.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
