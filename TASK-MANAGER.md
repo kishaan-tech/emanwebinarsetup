@@ -91,6 +91,35 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
     in-flow content), collapsing CTA contrast from 6.6:1 to ~1.9:1 mid-sweep. Fixed with
     `.btn--fx > * { position: relative; z-index: 1 }`.
 
+- **2026-08-09 — Zoom link in the calendar invites.** New `CFG.webinarJoinUrl` holds the Zoom
+  URL. When set it becomes the calendar event's `LOCATION` and is appended to the notes, so
+  both the Google Calendar button and the `.ics` carry it; the `.ics` additionally emits
+  `URL;VALUE=URI`, `CONFERENCE;VALUE=URI;FEATURE=VIDEO;LABEL=Zoom` (Apple Calendar renders this
+  as a tappable Join button) and `X-GOOGLE-CONFERENCE` (Google's Join button on .ics import).
+  Added RFC 5545 line folding (`foldICSLines()`, octet-accurate, surrogate-safe) because a Zoom
+  URL pushes `DESCRIPTION`/`LOCATION` past the 75-octet cap and strict importers drop over-long
+  lines. `joinLink()` rejects anything that is not `http…`, so an emptied or placeholder value
+  degrades to the old no-link invite rather than shipping placeholder text into a calendar.
+
+- **2026-08-09 — Organic (Instagram) funnel.** `igoptin.html` (copy of `fboptin.html`) and
+  `confirmedig.html` (copy of `confirmednp.html`), served at `/igoptin` and `/confirmedig` via
+  the existing `cleanUrls` setting — no `vercel.json` change. Meta Pixel block removed from
+  both; the six Meta hidden inputs (`_fbp`, `_fbc`, `fbclid`, three `meta_*_event_id`) removed
+  from the form. `main.js` gained `IS_ORGANIC`, read once from `data-organic` on `<html>`,
+  which skips `fbclid` capture, the Pixel cookie reads and `mirrorEventIds()`. Confirmation
+  routing gained a `data-confirm-page` override so organic ignores the yes/no split. Humblytics
+  and the `utm_*`/campaign fields were kept on purpose, so IG post attribution still reaches the
+  dashboard. The capital question is still asked and still ships as a qualification field.
+
+- **2026-08-09 — Subhead A/B/C variants of the paid opt-in.** `fboptin5.html` (`/fboptin5`) and
+  `fboptin6.html` (`/fboptin6`), each a copy of `fboptin.html` differing only in the last clause
+  of the hero subhead. `5` replaces "or wasting capital on 'testing' and guessing what works"
+  with "all while building an exitable brand" (and repairs the list punctuation, since the new
+  clause is not a list item); `6` replaces it with "or dealing with a big team and logistics"
+  and keeps the original three-item shape. Pixel, attribution and the yes/no split are untouched
+  in both, so the test is fair. No config or `vercel.json` change: `cleanUrls` serves the slugs
+  and `buildPayload()`'s existing `page` / `pageUrl` keys are what separates the leads.
+
 ---
 
 ## In Progress
@@ -102,6 +131,11 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
 
 ## Up Next (to go live)
 
+0. **Click through both new organic pages in a browser** before posting the link. `/igoptin`
+   submit should land on `/confirmedig` for BOTH capital answers, Meta Events Manager should
+   show nothing at all from either page, and the lead should still appear in Supabase. Also
+   download the `.ics` from any confirmation page and open it in Apple Calendar to confirm the
+   Zoom Join button renders.
 1. **Replace or remove dead Zapier hook `46qdfha`** from `ZAPIER_HOOK_URL` (returns
    `please unsubscribe me!`). Keep `44n4u23` or add a fresh Catch Hook.
 2. **Point Meta ads** at URL params for campaign/adset/ad id+name + `site_source_name`

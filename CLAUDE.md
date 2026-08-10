@@ -14,8 +14,24 @@ reachable the pages work normally and submissions no-op, which is exactly what a
 preview does. Primary audience is mobile (paid Meta ads), so it is mobile-first and must be flawless at
 375px with no horizontal scroll.
 
+## Two funnels
+`fboptin` → `confirmedp`/`confirmednp` is the **paid** funnel (Meta Pixel + full Meta
+attribution). `igoptin` → `confirmedig` is the **organic Instagram** funnel: same design, same
+config, same relay, but **no Pixel and no Meta fields**. Both slugs come free from `cleanUrls`;
+do not add redirects for them. Two attributes on `<html>` drive the difference — `data-organic`
+(main.js reads it into `IS_ORGANIC` and skips every Meta branch) and `data-confirm-page`
+(overrides the yes/no split, so organic always lands on `confirmedig.html`). The organic pages
+are **copies**, not includes: a copy or asset change has to be made in both. `fboptin5.html` and
+`fboptin6.html` are further copies of the paid page (subhead A/B/C), so a shared copy edit now
+has to land in FOUR files: `fboptin.html`, `fboptin5.html`, `fboptin6.html`, `igoptin.html`.
+
 ## File map
 - `fboptin.html` / `thankyou.html` — the two pages.
+- `igoptin.html` / `confirmedig.html` — the organic variants (copies of `fboptin.html` and
+  `confirmednp.html` with the Meta Pixel block and the six Meta hidden inputs removed).
+- `fboptin5.html` / `fboptin6.html` — copies of `fboptin.html` differing ONLY in the hero
+  subhead's last clause (A/B/C test). Same Pixel, same attribution, same yes/no split. Told
+  apart in the dashboard by the `page` / `pageUrl` keys already in the envelope.
 - `assets/js/config.js` — the ONLY file a non-dev edits. All dates, numbers, links live here.
 - `assets/js/main.js` — mechanics: countdown, capacity "waitroom" meter, modal, form, calendar,
   scroll reveal, training timeline + confetti. Guards every block so page-specific code no-ops
@@ -81,6 +97,13 @@ memory `eman-la-brand-operator` for the full list.
   intent HERE or in `README.md`, never inside the file. To tell what is actually deployed, grep the
   live HTML for a marker only the new commit has, e.g.
   `curl -s https://live.thebrandoperator.com/ | grep -c reg-lastname`.
+
+- **Calendar invites carry the Zoom link via `CFG.webinarJoinUrl`.** When set it replaces
+  `eventLocation` and is repeated in the notes, and the `.ics` also emits `URL`, `CONFERENCE`
+  (what Apple renders as a Join button) and `X-GOOGLE-CONFERENCE`. `.ics` lines are folded to
+  75 octets by `foldICSLines()` — a Zoom URL blows past the RFC 5545 cap and strict importers
+  silently drop an over-long line, which looks exactly like "the invite has no link in it".
+  An explicit `CFG.googleCalendarUrl` is used verbatim and must carry its own link.
 
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),

@@ -20,10 +20,14 @@ simply no-op rather than being stored or sent. See section 3.
 ## File structure
 
 ```
-fboptin.html               registration landing page (served at /fboptin)
+fboptin.html               PAID registration landing page (served at /fboptin)
+fboptin5.html              paid page, subhead copy variant (served at /fboptin5)
+fboptin6.html              paid page, subhead copy variant (served at /fboptin6)
 thankyou.html              "almost registered": videos + intake form
 confirmedp.html            "spot confirmed" (phone follow-up variant)
 confirmednp.html           same page, no-phone variant
+igoptin.html               ORGANIC (Instagram) landing page (served at /igoptin)
+confirmedig.html           organic "spot confirmed" (served at /confirmedig)
 api/register.js            the signed webhook relay (server-side, holds the secret)
 assets/css/styles.css      all styles + the theme colours (one place to reskin)
 assets/js/config.js        ALL editable settings (dates, numbers, links)  <-- edit this
@@ -55,7 +59,8 @@ will almost certainly change:
 | `howToAttendVideoUrl` / `whyAttendVideoUrl` | The two video links on the thank-you page. Until each holds a real URL its still stays on `#`. |
 | `progressPercent` | Where the thank-you progress bar **starts** (0-100). It advances on its own from there. |
 | `progressStepLabel` / `progressDoneLabel` | The small caps label above the bar, and what it changes to at 100%. |
-| `googleCalendarUrl` | Leave `""` to auto-build the Google Calendar link from the date. |
+| `googleCalendarUrl` | Leave `""` to auto-build the Google Calendar link from the date. A custom URL here is used verbatim, so it must carry its own join link. |
+| `webinarJoinUrl` | **The Zoom link that appears inside the calendar invite.** Set it and the invite's location becomes the link, the notes repeat it, and Apple Calendar draws a Join button. Set it to `""` and the invites fall back to `eventLocation` with no link at all. |
 | `privacyUrl` / `termsUrl` | Footer legal links. |
 | `year` | Footer copyright year. |
 | `eventTitle` / `eventDescription` / `eventLocation` / `eventDurationMinutes` | Calendar event details. |
@@ -335,6 +340,90 @@ confetti burst. It reverses when the visitor scrolls back up, so it replays on t
   array just above that function.
 - It respects reduced motion (no particles, instant states) and degrades to a fully-lit
   checklist if JavaScript is off.
+
+---
+
+## 8) Analytics, and the "page flashes blank" reveal hack
+
+Every page loads **Humblytics** (`app.humblytics.com/hmbl.min.js`). Immediately above that
+script is a small inline block that sets `documentElement.style.opacity = 0` and registers
+`window._hmblReveal()` to put it back. It has to run before first paint, which is why it sits
+above the stylesheet.
+
+The failsafe matters: a `setTimeout(window._hmblReveal, 2000)` reveals the page even if the
+script never loads. So **if an ad blocker blocks Humblytics, the page is invisible for a full
+two seconds** and then appears. That is the usual explanation for "the confirmation page looks
+broken." Lower the 2000 if that trade is not worth it.
+
+The **Meta Pixel** is on the paid pages only (`fboptin`, `thankyou`, `confirmedp`,
+`confirmednp`). See section 3's "Meta Pixel deduplication" for the event-ID story.
+
+---
+
+## 9) The two funnels: paid vs organic
+
+There are two independent entry points sharing one stylesheet, one `config.js` and one
+`main.js`:
+
+| | Paid (Meta ads) | Organic (Instagram) |
+|---|---|---|
+| Landing page | `/fboptin` (+ copy variants `/fboptin5`, `/fboptin6`) | `/igoptin` |
+| Confirmation | `/confirmedp` or `/confirmednp` | `/confirmedig` |
+| Meta Pixel | yes | **no** |
+| `_fbp` / `_fbc` / `fbclid` fields | yes | **no** |
+| `meta_*_event_id` | yes | **no** |
+| `utm_*`, campaign/adset/ad ids | yes | yes |
+| Humblytics | yes | yes |
+| Capital question decides the page | yes | no, everyone lands on `/confirmedig` |
+
+Both slugs come free from `"cleanUrls": true` in `vercel.json` — `igoptin.html` is served at
+`/igoptin`, `confirmedig.html` at `/confirmedig`. No redirect entry is needed, and adding one
+risks the strict-validation failure described in `CLAUDE.md`.
+
+**How the organic pages differ mechanically.** Two attributes on `<html>` do all the work:
+
+- `data-organic` — `main.js` reads this once at load into `IS_ORGANIC` and skips every
+  Meta-specific branch: no `fbclid` capture, no `_fbp`/`_fbc` cookie reads, no
+  `meta_*_event_id` generation, and `mirrorEventIds()` returns immediately so nothing is
+  written to `localStorage`.
+- `data-confirm-page="confirmedig.html"` — overrides the yes/no confirmation split outright.
+  The `$10k` capital question is still asked and still ships to the dashboard and Zapier as a
+  qualification field; it just no longer picks the destination, because the split only ever
+  existed to control which conversion events fired.
+
+**Tag your Instagram links.** The `utm_*` hidden fields are still on the organic form, so a bio
+or story link like `…/igoptin?utm_source=instagram&utm_medium=organic&utm_content=reel-0812`
+tells the dashboard which post produced the lead. Untagged links still convert, they just
+arrive with blank attribution.
+
+**Keeping them in step.** `igoptin.html` is a copy of `fboptin.html` and `confirmedig.html` a
+copy of `confirmednp.html`. Nothing syncs them automatically — a copy headline, a new video or
+a price change has to be made in both. Each file says so in a comment at the top.
+
+### `/fboptin5` and `/fboptin6` — the subhead copy variants
+
+`fboptin5.html` and `fboptin6.html` are copies of `fboptin.html` that each differ in exactly one
+place, the hero subhead. The last clause is what is being tested:
+
+| | Subhead |
+|---|---|
+| `/fboptin` | All without directly competing against them, spending more than 20 hours per week, **or wasting capital on 'testing' and guessing what works** |
+| `/fboptin5` | All without directly competing against them or spending more than 20 hours per week, **all while building an exitable brand** |
+| `/fboptin6` | All without directly competing against them, spending more than 20 hours per week, **or dealing with a big team and logistics** |
+
+`/fboptin5` also drops one comma and turns the second one into "or", because its replacement
+clause is not a list item like the other two — the sentence would not parse otherwise.
+`/fboptin6` keeps the original three-item shape exactly.
+
+Everything else in both files is identical, deliberately: same Pixel, same attribution fields,
+same yes/no `confirmedp` / `confirmednp` split. That is what makes them a fair A/B/C test.
+
+**You do not need to tag the pages to tell their leads apart.** `buildPayload()` already puts
+`page` (`/fboptin5`, `/fboptin6`) and `pageUrl` in every webhook envelope, so the dashboard can
+split on that. Point one ad set at each URL and compare.
+
+That makes four copies of the paid page in total: a headline or offer change now has to land in
+`fboptin.html`, `fboptin5.html`, `fboptin6.html` **and** `igoptin.html`.
 
 ---
 
