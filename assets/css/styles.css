@@ -772,7 +772,11 @@ dialog.modal::backdrop { background: rgba(20,20,15,0.55); backdrop-filter: blur(
    simply sits high enough that the fields being typed into stay above the
    keyboard. */
 dialog.modal {
-  max-height: calc(100dvh - 24px);
+  /* 16px, not 24px. The form is 546px on a 320x568 SE and a 24px inset caps the
+     box at 544, which is a 2px overflow and therefore a scrollbar on the one
+     device with the least room to spare. Pairs with the 10px top margin below,
+     so the dialog still sits clear of both screen edges. */
+  max-height: calc(100dvh - 16px);
   overflow-y: auto;
 }
 
