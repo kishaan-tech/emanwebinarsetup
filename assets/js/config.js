@@ -95,6 +95,14 @@ window.FUNNEL_CONFIG = {
   googleCalendarUrl: "",
   icsFilename:       "the-brand-operator-training.ics",
 
+  /* The Zoom join link for the live training. This is the URL that shows up
+     INSIDE the calendar entry: it becomes the event location, it is repeated in
+     the event notes, and Apple Calendar turns it into a real "Join" button. Set
+     it to "" and the invites fall back to eventLocation ("Online") with no link
+     at all, which is what they did before this key existed. Must start with
+     http(s) to be used. */
+  webinarJoinUrl: "https://events.zoom.us/ej/AkqiHAis4NoB0qTNDXHzxto40exd_2EguJNzTf5VHDEo_i88DSCP~A7RNztCypQa4NCwt-KIV-4J3uxv5OLWS3-Ias4XD8iK0p10Ckv-26ssmvX0QA",
+
   /* Reminder group the thank-you page sends people to (WhatsApp / Telegram / SMS).
      Replace the placeholder with your real invite link before running ads. */
   reminderGroupUrl:  "[PLACEHOLDER: paste WhatsApp or Telegram group invite link]",
@@ -193,6 +201,7 @@ window.FUNNEL_CONFIG = {
    GO-LIVE CHECKLIST (edit these, then you are live):
      [ ] webinarISO / webinarDateLabel / webinarTimeLabel / timezoneLabel
      [ ] seatsTotal / seatsTaken  (and decide on fakeUrgency — default OFF)
+     [ ] webinarJoinUrl  (the Zoom link that shows up inside the calendar invite)
      [ ] reminderGroupUrl  (real WhatsApp/Telegram link)
      [ ] howToAttendVideoUrl / whyAttendVideoUrl  (thank-you page videos)
      [ ] privacyUrl / termsUrl

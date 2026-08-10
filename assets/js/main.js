@@ -937,6 +937,54 @@
     return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   }
 
+  /* The Zoom join link, but only if it is a real URL. Guards the case where the
+     key is emptied or still holds a "[PLACEHOLDER: ...]" string, so a
+     half-configured site can never ship the literal placeholder text into
+     someone's calendar as the event location. */
+  function joinLink() {
+    var raw = String(CFG.webinarJoinUrl || "").trim();
+    return raw.indexOf("http") === 0 ? raw : "";
+  }
+
+  /* RFC 5545 caps a content line at 75 octets and requires anything longer to
+     be folded onto continuation lines that begin with a single space. A Zoom
+     link pushes DESCRIPTION and LOCATION far past that, and strict parsers
+     (Google's .ics import among them) drop or truncate an over-long line, which
+     shows up as exactly the bug this whole block exists to prevent: an invite
+     that imports fine but has no link in it. Folded on octets, not characters,
+     because the limit is a byte limit. */
+  function utf8Size(ch) {
+    var code = ch.charCodeAt(0);
+    if (code < 0x80) return 1;
+    if (code < 0x800) return 2;
+    if (code >= 0xD800 && code <= 0xDBFF) return 4;   // leading surrogate: whole pair
+    return 3;
+  }
+
+  function foldICSLines(lines) {
+    var out = [];
+    lines.forEach(function (line) {
+      var run = "", used = 0, continued = false;
+      for (var i = 0; i < line.length; i++) {
+        var code = line.charCodeAt(i);
+        // Take a surrogate pair as one unit so folding never splits a character.
+        var ch = (code >= 0xD800 && code <= 0xDBFF && i + 1 < line.length)
+          ? line.slice(i, i + 2)
+          : line.charAt(i);
+        var size = utf8Size(ch);
+        // Continuation lines spend one octet on their leading space.
+        if (used + size > (continued ? 74 : 75)) {
+          out.push(continued ? " " + run : run);
+          continued = true; run = ""; used = 0;
+        }
+        run += ch; used += size;
+        if (ch.length === 2) i++;
+      }
+      out.push(continued ? " " + run : run);
+    });
+    return out;
+  }
+
   function initCalendar() {
     var gcalLinks = $all("[data-gcal]");
     var icsLinks = $all("[data-ics]");
@@ -950,7 +998,25 @@
     var details = CFG.eventDescription || "";
     var location = CFG.eventLocation || "Online";
 
-    // Google Calendar
+    /* Put the Zoom link where each calendar app actually looks for it. No single
+       field works everywhere, so it goes in more than one on purpose:
+         LOCATION    both Google and Apple linkify this and show it on the event
+                     itself, so the link is reachable without opening anything.
+         DESCRIPTION survives the clients and the forwarded copies that drop
+                     LOCATION, and is where people look for "the link".
+         URL         the event's canonical link.
+         CONFERENCE  RFC 7986; this is what Apple Calendar renders as a tappable
+                     Join button rather than plain text.
+       eventLocation ("Online") stays the fallback when no join URL is set. */
+    var join = joinLink();
+    if (join) {
+      location = join;
+      details = details ? details + "\n\nJoin the training: " + join
+                        : "Join the training: " + join;
+    }
+
+    // Google Calendar. An explicit CFG.googleCalendarUrl is an intentional
+    // override and is used verbatim, so a custom URL must carry its own link.
     var gcalUrl = CFG.googleCalendarUrl && CFG.googleCalendarUrl.indexOf("http") === 0
       ? CFG.googleCalendarUrl
       : "https://calendar.google.com/calendar/render?action=TEMPLATE" +
@@ -963,7 +1029,7 @@
     });
 
     // .ics (generated client-side, works from file://)
-    var ics = [
+    var lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
       "PRODID:-//The Brand Operator//Webinar//EN",
@@ -976,10 +1042,20 @@
       "DTEND:" + toICSStamp(end),
       "SUMMARY:" + icsEscape(title),
       "DESCRIPTION:" + icsEscape(details),
-      "LOCATION:" + icsEscape(location),
-      "END:VEVENT",
-      "END:VCALENDAR"
-    ].join("\r\n");
+      "LOCATION:" + icsEscape(location)
+    ];
+    if (join) {
+      // URI-valued properties are NOT text-escaped, so these take the raw URL.
+      // X-GOOGLE-CONFERENCE is non-standard but is what Google Calendar reads to
+      // draw a Join button when someone imports the .ics instead of using the
+      // Google button; every other client ignores an unknown X- property.
+      lines.push("URL;VALUE=URI:" + join);
+      lines.push("CONFERENCE;VALUE=URI;FEATURE=VIDEO;LABEL=Zoom:" + join);
+      lines.push("X-GOOGLE-CONFERENCE:" + join);
+    }
+    lines.push("END:VEVENT");
+    lines.push("END:VCALENDAR");
+    var ics = foldICSLines(lines).join("\r\n") + "\r\n";
 
     var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     var url = URL.createObjectURL(blob);
