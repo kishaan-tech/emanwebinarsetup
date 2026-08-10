@@ -149,15 +149,15 @@ memory `eman-la-brand-operator` for the full list.
   **44px**. `dialog.modal` keeps `overflow-y: auto` as a last resort so a landscape phone scrolls
   rather than hiding its own submit button. Adding a field to that form means re-measuring.
 
-- **The modal is keyboard-aware; do not undo any of the three pieces.** `dialog.modal` is
-  top-anchored (`margin-block: 10px auto`) on short screens because a `<dialog>` centres itself
-  in the LAYOUT viewport, which does not shrink when the keyboard opens. `--modal-max-h` is set
-  from JS off `window.visualViewport` — the only API that knows the keyboard is there; `100dvh`
-  does not. `.modal-actions` is `position: sticky; bottom: 0` so the submit button rides the
-  bottom of the scroll box instead of sitting under the keyboard. Autofocus is skipped unless
-  `(pointer: fine)`, so opening the modal on a phone no longer throws the keyboard up over a
-  form nobody has read yet. Simulated 290px keyboard at 375x667: dialog occupies 10-367, entirely
-  above the keyboard line at 377, button visible.
+- **The modal keeps a fixed height when the keyboard opens. Do not re-add a `visualViewport`
+  binding.** Sizing the dialog to the visual viewport was tried and rejected: it made the
+  container visibly collapse the moment the keyboard appeared, which reads as the page breaking.
+  What handles the keyboard instead is position — `dialog.modal` is top-anchored
+  (`margin-block: 10px auto`) on short screens, because a `<dialog>` centres itself in the layout
+  viewport, which does not shrink for the keyboard, so a centred one puts its lower half behind
+  it. Autofocus is skipped unless `(pointer: fine)`, so opening on a phone no longer throws the
+  keyboard up over a form nobody has read yet. `.modal-actions` stays `position: sticky` but is a
+  no-op at every size that fits; it only matters in landscape.
 - **The country picker shows flag + dial code only** (`🇺🇸 +1`), built by `flagFor()` from the ISO
   code via regional indicators. The country name lives in `title=`. Windows Chrome has no flag
   glyphs and renders the letters `US`/`GB` instead, which is legible next to the dial code.

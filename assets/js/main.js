@@ -466,37 +466,6 @@
     var form = $("form", dialog);
     var lastFocused = null;
 
-    /* Keeps the dialog inside the space the on-screen keyboard leaves behind.
-
-       window.innerHeight and 100dvh both describe the LAYOUT viewport, which on
-       iOS does not shrink when the keyboard appears. visualViewport is the only
-       one that does, so it is the only correct source for "how much of the
-       screen can the visitor actually see right now". Without this the dialog
-       keeps its full height, and everything below the keyboard line - including
-       the submit button - is unreachable.
-
-       Returns its own teardown so the listeners do not accumulate across opens. */
-    function bindViewport() {
-      var vv = window.visualViewport;
-      if (!vv) return function () {};
-      function apply() {
-        if (!dialog.open) return;
-        // 240px floor: below that the dialog would be too small to be usable,
-        // and it is better to let it overflow than to collapse it to nothing.
-        var h = Math.max(240, Math.round(vv.height - 20));
-        dialog.style.setProperty("--modal-max-h", h + "px");
-      }
-      vv.addEventListener("resize", apply);
-      vv.addEventListener("scroll", apply);
-      apply();
-      return function () {
-        vv.removeEventListener("resize", apply);
-        vv.removeEventListener("scroll", apply);
-        dialog.style.removeProperty("--modal-max-h");
-      };
-    }
-    var unbindViewport = null;
-
     function open(e) {
       if (e) e.preventDefault();
       lastFocused = document.activeElement;
@@ -505,9 +474,6 @@
       } else {
         dialog.setAttribute("open", ""); // very old-browser fallback
       }
-      if (unbindViewport) unbindViewport();
-      unbindViewport = bindViewport();
-
       /* Autofocus only where there is no on-screen keyboard. On a phone,
          focusing a field the instant the dialog opens throws the keyboard up
          over a form the visitor has not even read yet, which is the problem
@@ -520,7 +486,6 @@
       }
     }
     function close() {
-      if (unbindViewport) { unbindViewport(); unbindViewport = null; }
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
       else dialog.removeAttribute("open");
       if (lastFocused && lastFocused.focus) lastFocused.focus();

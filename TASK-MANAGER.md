@@ -200,13 +200,13 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   the markup change.
 
 - **2026-08-10 — Modal opens high and the keyboard can no longer bury the button.** Three parts:
-  top-anchored dialog on short screens, `--modal-max-h` driven from `window.visualViewport` (the
-  only source that shrinks when the keyboard opens — `100dvh` does not), and a sticky
-  `.modal-actions` footer holding the submit button and the fine print. Autofocus is now limited
-  to `(pointer: fine)` so a phone does not get a keyboard thrown at it on open. Verified with a
-  simulated 290px keyboard at 375x667: dialog 10-367 against a keyboard line at 377, button
-  visible while scrolled to the top. Also trimmed the last 4-6px of overflow, so 320x568 and
-  375x553 now fit with no internal scroll; all six tested sizes pass.
+  the dialog is top-anchored on short screens, autofocus is limited to `(pointer: fine)` so a
+  phone does not get a keyboard thrown at it on open, and `.modal-actions` is sticky for the
+  overflow cases. A `visualViewport`-driven height was implemented and then **removed on request**
+  (2026-08-10): it worked, but shrinking the container as the keyboard rose looked like the page
+  collapsing. Height is now fixed at 529px and verified stable across focus and resize events.
+  Also trimmed the last 4-6px of overflow, so 320x568 and 375x553 fit with no internal scroll;
+  all six tested sizes pass.
 - **2026-08-10 — Country picker shows flag + dial code** (`🇺🇸 +1`) instead of the country name,
   built by `flagFor()` from the ISO code. Name preserved in `title=`, list still sorted by name.
   Picker narrowed 104px -> 88px, giving the number input the space back.
