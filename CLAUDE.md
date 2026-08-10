@@ -149,6 +149,19 @@ memory `eman-la-brand-operator` for the full list.
   **44px**. `dialog.modal` keeps `overflow-y: auto` as a last resort so a landscape phone scrolls
   rather than hiding its own submit button. Adding a field to that form means re-measuring.
 
+- **The modal is keyboard-aware; do not undo any of the three pieces.** `dialog.modal` is
+  top-anchored (`margin-block: 10px auto`) on short screens because a `<dialog>` centres itself
+  in the LAYOUT viewport, which does not shrink when the keyboard opens. `--modal-max-h` is set
+  from JS off `window.visualViewport` — the only API that knows the keyboard is there; `100dvh`
+  does not. `.modal-actions` is `position: sticky; bottom: 0` so the submit button rides the
+  bottom of the scroll box instead of sitting under the keyboard. Autofocus is skipped unless
+  `(pointer: fine)`, so opening the modal on a phone no longer throws the keyboard up over a
+  form nobody has read yet. Simulated 290px keyboard at 375x667: dialog occupies 10-367, entirely
+  above the keyboard line at 377, button visible.
+- **The country picker shows flag + dial code only** (`🇺🇸 +1`), built by `flagFor()` from the ISO
+  code via regional indicators. The country name lives in `title=`. Windows Chrome has no flag
+  glyphs and renders the letters `US`/`GB` instead, which is legible next to the dial code.
+
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),
 then open the page in a browser (serve over http to exercise the form/redirect). State plainly

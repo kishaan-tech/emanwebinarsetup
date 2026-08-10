@@ -466,6 +466,37 @@
     var form = $("form", dialog);
     var lastFocused = null;
 
+    /* Keeps the dialog inside the space the on-screen keyboard leaves behind.
+
+       window.innerHeight and 100dvh both describe the LAYOUT viewport, which on
+       iOS does not shrink when the keyboard appears. visualViewport is the only
+       one that does, so it is the only correct source for "how much of the
+       screen can the visitor actually see right now". Without this the dialog
+       keeps its full height, and everything below the keyboard line - including
+       the submit button - is unreachable.
+
+       Returns its own teardown so the listeners do not accumulate across opens. */
+    function bindViewport() {
+      var vv = window.visualViewport;
+      if (!vv) return function () {};
+      function apply() {
+        if (!dialog.open) return;
+        // 240px floor: below that the dialog would be too small to be usable,
+        // and it is better to let it overflow than to collapse it to nothing.
+        var h = Math.max(240, Math.round(vv.height - 20));
+        dialog.style.setProperty("--modal-max-h", h + "px");
+      }
+      vv.addEventListener("resize", apply);
+      vv.addEventListener("scroll", apply);
+      apply();
+      return function () {
+        vv.removeEventListener("resize", apply);
+        vv.removeEventListener("scroll", apply);
+        dialog.style.removeProperty("--modal-max-h");
+      };
+    }
+    var unbindViewport = null;
+
     function open(e) {
       if (e) e.preventDefault();
       lastFocused = document.activeElement;
@@ -474,10 +505,22 @@
       } else {
         dialog.setAttribute("open", ""); // very old-browser fallback
       }
-      var firstInput = $("input", dialog);
-      if (firstInput) firstInput.focus();
+      if (unbindViewport) unbindViewport();
+      unbindViewport = bindViewport();
+
+      /* Autofocus only where there is no on-screen keyboard. On a phone,
+         focusing a field the instant the dialog opens throws the keyboard up
+         over a form the visitor has not even read yet, which is the problem
+         this whole block exists to avoid. On a pointer device it saves a click
+         and costs nothing. */
+      var finePointer = !window.matchMedia || window.matchMedia("(pointer: fine)").matches;
+      if (finePointer) {
+        var firstInput = $("input", dialog);
+        if (firstInput) firstInput.focus();
+      }
     }
     function close() {
+      if (unbindViewport) { unbindViewport(); unbindViewport = null; }
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
       else dialog.removeAttribute("open");
       if (lastFocused && lastFocused.focus) lastFocused.focus();
@@ -590,14 +633,20 @@
     var html = "";
     for (var i = 0; i < list.length; i++) {
       var name = list[i][0], iso = list[i][1], dial = list[i][2];
-      /* Dial code FIRST. A <select> sizes itself to its widest option, and
-         "Saint Vincent and the Grenadines" made it 318px inside a 279px row,
-         squeezing the number input to 30px. The width is pinned in CSS instead,
-         so the label is clipped when closed - which means the dial code, the
-         one part that has to stay visible while typing a number, must lead.
-         The full country name is still there in the open dropdown. */
-      html += '<option value="+' + dial + '" data-iso="' + iso + '">+' +
-              dial + " " + escapeHTML(name) + "</option>";
+      /* Flag + dial code only, no country name. Keeps the control narrow
+         enough to leave the number input real estate on a phone, and a flag is
+         recognised faster than a name is read.
+
+         The name is NOT lost: it goes in title= for hover and for anything
+         reading the accessibility tree, and the list stays sorted by it so the
+         order is still predictable.
+
+         Windows Chrome ships no flag glyphs and renders the pair of regional
+         indicators as the letters "US", "GB" and so on. That degrades to
+         something still perfectly readable next to the dial code, which is why
+         no image fallback is worth the weight here. */
+      html += '<option value="+' + dial + '" data-iso="' + iso + '" title="' +
+              escapeHTML(name) + '">' + flagFor(iso) + " +" + dial + "</option>";
     }
     select.innerHTML = html;
 
@@ -627,6 +676,16 @@
     }
     select.addEventListener("change", syncCountry);
     syncCountry();
+  }
+
+  /* ISO 3166-1 alpha-2 -> the flag emoji, by mapping each letter to its
+     regional indicator symbol (A = U+1F1E6). No lookup table needed, and any
+     country added to countries.js gets its flag for free. */
+  function flagFor(iso) {
+    var code = String(iso || "").trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code)) return "";
+    return String.fromCodePoint(0x1F1E6 + code.charCodeAt(0) - 65) +
+           String.fromCodePoint(0x1F1E6 + code.charCodeAt(1) - 65);
   }
 
   function escapeHTML(s) {

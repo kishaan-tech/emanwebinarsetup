@@ -645,7 +645,7 @@
               <select id="reg-phone-cc" name="phone_country_code" aria-label="Country code" autocomplete="tel-country-code">
                 <!-- Replaced at runtime by initPhoneCountry() from assets/js/countries.js.
                      This single option is the fallback if that file fails to load. -->
-                <option value="+1" selected>United States +1</option>
+                <option value="+1" title="United States" selected>🇺🇸 +1</option>
               </select>
             </div>
             <input id="reg-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" required aria-describedby="reg-phone-hint reg-phone-error" />
@@ -724,11 +724,15 @@
           <input id="reg-website" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
 
-        <button class="btn btn--block btn--fx" type="submit">
-          <span class="btn-label"><!-- PLACEHOLDER -->Save my seat</span>
-          <span class="btn-arrow" aria-hidden="true">&rarr;</span>
-        </button>
-        <p class="form-foot"><!-- PLACEHOLDER -->No spam. You can unsubscribe at any time.</p>
+        <!-- Pinned to the bottom of the dialog while it scrolls, so an open
+             keyboard can never bury the button. See .modal-actions in the CSS. -->
+        <div class="modal-actions">
+          <button class="btn btn--block btn--fx" type="submit">
+            <span class="btn-label"><!-- PLACEHOLDER -->Save my seat</span>
+            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+          <p class="form-foot"><!-- PLACEHOLDER -->No spam. You can unsubscribe at any time.</p>
+        </div>
       </form>
     </div>
   </dialog>
