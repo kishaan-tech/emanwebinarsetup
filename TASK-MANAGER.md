@@ -152,6 +152,17 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   was needed. Verified in headless Chrome on both forms (8/8 and 6/6 cases), including that a
   completed registration emits zero partials.
 
+- **2026-08-09 — US-only phone with a +1 country picker.** Every phone field (four opt-in forms
+  + intake) now has a `phone_country_code` select offering only `+1`, and the number itself is
+  restricted to exactly 10 digits: `maxlength="10"`, `inputmode="numeric"`, and a live input
+  handler that strips non-digits, drops a pasted leading country-code `1`, and caps at 10 while
+  preserving the caret. Validation uses the real NANP pattern rather than a digit count. Values
+  ship as E.164 (`+12125550123`) plus `phone_country_code`, both of which pass the relay's
+  `SAFE_KEY` filter. Verified in headless Chrome at 375px on the registration, organic and
+  intake forms: picker has one option, typing 14 digits yields 10, pasted/formatted/lettered
+  input all normalise, a 9-digit number is still blocked, the two controls share a row without
+  horizontal scroll, and the wire value is `+12125550123`.
+
 ---
 
 ## In Progress

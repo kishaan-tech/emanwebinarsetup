@@ -132,6 +132,17 @@ memory `eman-la-brand-operator` for the full list.
   registered. **The dashboard and Zaps must branch on `isPartial`** or partials will be treated
   as real leads. See `WEBHOOK-CONTRACT.md`.
 
+- **Phone is US-only, exactly 10 digits.** A `phone_country_code` select sits beside the number
+  input offering only `+1`; adding a country is one more `<option>` plus a rule in
+  `isUsablePhone()`. Validation is the real NANP pattern (`/^[2-9]\d{2}[2-9]\d{6}$/`), not a
+  length check, so `1234567890` and `0000000000` are rejected. Two separate helpers on purpose:
+  `phoneDigits()` never truncates and feeds the VALIDATOR, `phoneDigitsCapped()` slices to 10 and
+  feeds the INPUT. Truncating inside validation made `+44 7700 900123` pass as `4477009001`.
+  `maxlength` alone is not enough either, since it counts characters and would cut a pasted
+  `(212) 555-0123` mid-number. On submit `applyPhoneFormat()` rewrites `phone` to E.164
+  (`+12125550123`), but only when it validates, so a half-typed partial is never stamped with a
+  `+1` it did not have.
+
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),
 then open the page in a browser (serve over http to exercise the form/redirect). State plainly

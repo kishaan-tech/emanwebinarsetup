@@ -240,9 +240,17 @@
 
               <div class="field">
                 <label for="in-phone">Phone</label>
-                <input id="in-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="in-phone-hint in-phone-error" />
+                <!-- Same US-only +1 picker as the opt-in form; see fboptin.html. -->
+                <div class="tel-group">
+                  <div class="select-wrap tel-cc">
+                    <select id="in-phone-cc" name="phone_country_code" aria-label="Country code" autocomplete="tel-country-code">
+                      <option value="+1" selected>US +1</option>
+                    </select>
+                  </div>
+                  <input id="in-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" required aria-describedby="in-phone-hint in-phone-error" />
+                </div>
                 <span class="hint" id="in-phone-hint">For text reminders only. We will not share your number.</span>
-                <span class="error-msg" id="in-phone-error" role="alert">Please enter a phone number we can reach you on.</span>
+                <span class="error-msg" id="in-phone-error" role="alert">Please enter a valid 10 digit US phone number.</span>
               </div>
 
               <!-- PLACEHOLDER START: qualifying question + options -->

@@ -618,9 +618,22 @@
         </div>
         <div class="field">
           <label for="reg-phone">Phone</label>
-          <input id="reg-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="reg-phone-hint reg-phone-error" />
+          <!-- Country code and number are two controls that read as one. Only +1
+               is offered: this training sells to the US, and a single fixed code
+               lets the number be validated as a real NANP number instead of
+               "some digits". Adding a country later is one more <option> plus a
+               matching rule in isUsablePhone(). The split also lets the browser
+               autofill each part correctly (tel-country-code / tel-national). -->
+          <div class="tel-group">
+            <div class="select-wrap tel-cc">
+              <select id="reg-phone-cc" name="phone_country_code" aria-label="Country code" autocomplete="tel-country-code">
+                <option value="+1" selected>US +1</option>
+              </select>
+            </div>
+            <input id="reg-phone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" required aria-describedby="reg-phone-hint reg-phone-error" />
+          </div>
           <span class="hint" id="reg-phone-hint">For text reminders only. We will not share your number.</span>
-          <span class="error-msg" id="reg-phone-error" role="alert">Please enter a phone number we can reach you on.</span>
+          <span class="error-msg" id="reg-phone-error" role="alert">Please enter a valid 10 digit US phone number.</span>
         </div>
 
         <!-- Qualifying question. Two radios styled as a segmented control: one

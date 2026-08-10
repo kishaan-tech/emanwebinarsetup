@@ -360,6 +360,25 @@ The **Meta Pixel** is on the paid pages only (`fboptin`, `thankyou`, `confirmedp
 
 ---
 
+## 8a) The phone field is US-only
+
+Beside every phone input is a country-code picker holding a single option, **US +1**, and the
+number itself must be **exactly 10 digits**. The field enforces that as you type: it accepts
+digits only, drops a leading `1` if you paste a full `+1 212 555 0123`, and stops at 10.
+
+Validation is the actual North American numbering rule, not just a length check, so neither the
+area code nor the exchange may start with 0 or 1. `1234567890` and `0000000000` are rejected.
+
+Submissions carry `phone` as `+12125550123` (E.164) and `phone_country_code` as `+1`, so your
+dashboard and any SMS tool get one consistent format no matter how it was typed.
+
+**To add another country later:** add an `<option>` to the picker in each of the five forms
+(`fboptin`, `fboptin5`, `fboptin6`, `igoptin`, `thankyou`) and add a matching rule to
+`isUsablePhone()` in `main.js`. The E.164 assembly already uses the picker's value, so that part
+needs no change.
+
+---
+
 ## 8b) Partial capture: leads who start the form and leave
 
 Every field is mandatory, which means people will abandon the form. When someone has typed

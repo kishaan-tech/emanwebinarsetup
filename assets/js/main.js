@@ -504,14 +504,76 @@
      ----------------------------------------------------------------------- */
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  /* Phone is mandatory on every form, but "mandatory" must not mean "must look
-     American". Visitors paste +44 7700 900123, (555) 010-1234, 0912-345-678 and
-     every other shape, so the only rule is a plausible count of digits: 7 is the
-     shortest real national subscriber number, 15 is the E.164 maximum. That
-     rejects a lazy "x" or "1234" without rejecting a genuine foreign number. */
-  function isUsablePhone(value) {
+  /* Phone is US-only: the forms offer a single country code (+1), so a number is
+     exactly ten digits, no more and no less.
+
+     Pasting is the case worth handling. Someone copying their number out of a
+     contact card brings "+1 (555) 010-1234" or "15550101234" with them, so a
+     leading country-code 1 on an eleven-digit string is dropped rather than
+     treated as the start of the number. Everything is then reduced to bare
+     digits and capped at ten.
+
+     Validation is the real NANP rule, not just a length check: neither the area
+     code nor the exchange may begin with 0 or 1. That is what rejects filler
+     like 1234567890 and 0000000000, which any length-only check accepts. */
+  function phoneDigits(value) {
     var digits = String(value || "").replace(/\D/g, "");
-    return digits.length >= 7 && digits.length <= 15;
+    if (digits.length === 11 && digits.charAt(0) === "1") { digits = digits.slice(1); }
+    return digits;
+  }
+
+  /* Trimming to ten belongs HERE, in what the field accepts as you type, and
+     NOT inside the validator. Truncating during validation silently turned a
+     12-digit foreign number into a valid-looking US one by chopping the tail
+     off, so +44 7700 900123 passed as "4477009001". The validator must judge
+     everything the visitor actually entered. */
+  function phoneDigitsCapped(value) {
+    return phoneDigits(value).slice(0, 10);
+  }
+
+  var NANP_RE = /^[2-9]\d{2}[2-9]\d{6}$/;
+
+  function isUsablePhone(value) {
+    return NANP_RE.test(phoneDigits(value));
+  }
+
+  /* Keeps the field itself to ten digits as they type, so "max 10" is enforced
+     by the control and not only by the error message. maxlength alone is not
+     enough: it counts characters, so a pasted "(555) 010-1234" would be cut to
+     "(555) 010-" and read as four digits. */
+  function initPhoneField(input) {
+    if (!input) return;
+    input.addEventListener("input", function () {
+      var raw = input.value;
+      var caret = input.selectionStart;
+      // how many digits sat before the caret, so it can be put back in the same
+      // logical place once the non-digits are gone
+      var digitsBeforeCaret = String(raw.slice(0, caret)).replace(/\D/g, "").length;
+      var all = raw.replace(/\D/g, "");
+      if (all.length === 11 && all.charAt(0) === "1") {
+        digitsBeforeCaret = Math.max(0, digitsBeforeCaret - 1);
+      }
+      var clean = phoneDigitsCapped(raw);
+      if (clean === raw) return;             // already clean: never touch the caret
+      input.value = clean;
+      var pos = Math.min(digitsBeforeCaret, clean.length);
+      try { input.setSelectionRange(pos, pos); } catch (err) { /* older browsers */ }
+    });
+  }
+
+  /* One shape for every destination. However the visitor typed it, phone leaves
+     the browser as E.164 (+15550101234) built from the picker's value, so the
+     dashboard, Zapier and any SMS tool all receive the same thing. */
+  function applyPhoneFormat(data) {
+    if (typeof data.phone !== "string" || !data.phone.trim()) return data;
+    /* Only a number that actually validates gets rewritten. Partial captures
+       run through here too and may carry a half-typed number; stamping "+1" on
+       those would invent a phone number that was never entered. Leave anything
+       invalid exactly as the visitor typed it. */
+    if (!isUsablePhone(data.phone)) return data;
+    var cc = String(data.phone_country_code || "+1").trim() || "+1";
+    data.phone = cc + phoneDigits(data.phone);
+    return data;
   }
 
   /* -----------------------------------------------------------------------
@@ -580,6 +642,7 @@
     var submitBtn = $('button[type="submit"]', form);
     // Captured from the markup so rewording the button in HTML needs no JS edit.
     var submitLabel = getBtnLabel(submitBtn) || "Save my seat";
+    initPhoneField(phone);
     var partial = initPartialCapture(form, "registration");
 
     /* Dismissing the modal without submitting is the clearest abandon signal
@@ -640,6 +703,7 @@
       // anyway: the dashboard should always get the column, and a future edit
       // that relaxes the field must not silently start omitting it.
       if (typeof data.capital_10k !== "string") { data.capital_10k = ""; }
+      applyPhoneFormat(data);
 
       // Before the send, so neither the in-flight request nor the redirect that
       // follows it can trip the pagehide partial.
@@ -974,6 +1038,7 @@
       var attribution = currentAttribution(form);
       Object.keys(attribution).forEach(function (k) { data[k] = attribution[k]; });
 
+      applyPhoneFormat(data);
       var payload = buildPayload(eventName + "_partial", data);
       payload.isPartial = true;
       payload.partialId = state.partialId;
@@ -1394,6 +1459,7 @@
     var question = $("#in-question", form);
     var submitBtn = $('button[type="submit"]', form);
     var submitLabel = submitBtn ? submitBtn.textContent : "";
+    initPhoneField(phone);
     var partial = initPartialCapture(form, "intake");
 
     // prefill the name we already captured at registration
@@ -1439,6 +1505,7 @@
       var data = collectFormFields(form);
       var attribution = currentAttribution(form);
       Object.keys(attribution).forEach(function (key) { data[key] = attribution[key]; });
+      applyPhoneFormat(data);
 
       // Same reasoning as the registration form: lock before the send so the
       // redirect to the confirmation page cannot fire a partial.
