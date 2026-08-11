@@ -21,6 +21,7 @@ simply no-op rather than being stored or sent. See section 3.
 
 ```
 fboptin.html               PAID registration landing page (served at /fboptin)
+fboptin3.html              paid page, headline + subhead variant (served at /fboptin3)
 fboptin5.html              paid page, subhead copy variant (served at /fboptin5)
 fboptin6.html              paid page, subhead copy variant (served at /fboptin6)
 thankyou.html              "almost registered": videos + intake form
@@ -386,7 +387,7 @@ There are two independent entry points sharing one stylesheet, one `config.js` a
 
 | | Paid (Meta ads) | Organic (Instagram) |
 |---|---|---|
-| Landing page | `/fboptin` (+ copy variants `/fboptin5`, `/fboptin6`) | `/igoptin` |
+| Landing page | `/fboptin` (+ copy variants `/fboptin3`, `/fboptin5`, `/fboptin6`) | `/igoptin` |
 | Confirmation | `/confirmedp` or `/confirmednp` | `/confirmedig` |
 | Meta Pixel | yes | **no** |
 | `_fbp` / `_fbc` / `fbclid` fields | yes | **no** |
@@ -419,16 +420,17 @@ arrive with blank attribution.
 copy of `confirmednp.html`. Nothing syncs them automatically — a copy headline, a new video or
 a price change has to be made in both. Each file says so in a comment at the top.
 
-### `/fboptin5` and `/fboptin6` — the subhead copy variants
+### `/fboptin3`, `/fboptin5` and `/fboptin6` — the copy variants
 
-`fboptin5.html` and `fboptin6.html` are copies of `fboptin.html` that each differ in exactly one
-place, the hero subhead. The last clause is what is being tested:
+Three copies of `fboptin.html`. `/fboptin5` and `/fboptin6` change only the last clause of the
+hero subhead; `/fboptin3` changes the headline **and** the subhead.
 
-| | Subhead |
-|---|---|
-| `/fboptin` | All without directly competing against them, spending more than 20 hours per week, **or wasting capital on 'testing' and guessing what works** |
-| `/fboptin5` | All without directly competing against them or spending more than 20 hours per week, **all while building an exitable brand** |
-| `/fboptin6` | All without directly competing against them, spending more than 20 hours per week, **or dealing with a big team and logistics** |
+| | Headline | Subhead |
+|---|---|---|
+| `/fboptin` | Learn How to Supplement Your Salary With an Amazon Brand by Taking Advantage of Saturation to Find the 'Profit Pockets' that Big Brands Ignore | All without directly competing against them, spending more than 20 hours per week, **or wasting capital on 'testing' and guessing what works** |
+| `/fboptin3` | **How to Build an Amazon Brand on the Side That Gives You Your Time Back, by Finding the Profit Pockets Big Brands Ignore.** | All without **quitting your job**, spending more than 20 hours per week, or wasting capital on 'testing' and guessing what works |
+| `/fboptin5` | same as `/fboptin` | All without directly competing against them or spending more than 20 hours per week, **all while building an exitable brand** |
+| `/fboptin6` | same as `/fboptin` | All without directly competing against them, spending more than 20 hours per week, **or dealing with a big team and logistics** |
 
 `/fboptin5` also drops one comma and turns the second one into "or", because its replacement
 clause is not a list item like the other two — the sentence would not parse otherwise.
@@ -441,8 +443,8 @@ same yes/no `confirmedp` / `confirmednp` split. That is what makes them a fair A
 `page` (`/fboptin5`, `/fboptin6`) and `pageUrl` in every webhook envelope, so the dashboard can
 split on that. Point one ad set at each URL and compare.
 
-That makes four copies of the paid page in total: a headline or offer change now has to land in
-`fboptin.html`, `fboptin5.html`, `fboptin6.html` **and** `igoptin.html`.
+That makes five copies of the paid page in total: a shared change now has to land in
+`fboptin.html`, `fboptin3.html`, `fboptin5.html`, `fboptin6.html` **and** `igoptin.html`.
 
 ---
 

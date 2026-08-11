@@ -22,16 +22,18 @@ do not add redirects for them. Two attributes on `<html>` drive the difference �
 (main.js reads it into `IS_ORGANIC` and skips every Meta branch) and `data-confirm-page`
 (overrides the yes/no split, so organic always lands on `confirmedig.html`). The organic pages
 are **copies**, not includes: a copy or asset change has to be made in both. `fboptin5.html` and
-`fboptin6.html` are further copies of the paid page (subhead A/B/C), so a shared copy edit now
-has to land in FOUR files: `fboptin.html`, `fboptin5.html`, `fboptin6.html`, `igoptin.html`.
+`fboptin3.html`/`fboptin5.html`/`fboptin6.html` are further copies of the paid page, so a shared
+copy edit now has to land in FIVE files: `fboptin.html`, `fboptin3.html`, `fboptin5.html`,
+`fboptin6.html`, `igoptin.html`.
 
 ## File map
 - `fboptin.html` / `thankyou.html` — the two pages.
 - `igoptin.html` / `confirmedig.html` — the organic variants (copies of `fboptin.html` and
   `confirmednp.html` with the Meta Pixel block and the six Meta hidden inputs removed).
-- `fboptin5.html` / `fboptin6.html` — copies of `fboptin.html` differing ONLY in the hero
-  subhead's last clause (A/B/C test). Same Pixel, same attribution, same yes/no split. Told
-  apart in the dashboard by the `page` / `pageUrl` keys already in the envelope.
+- `fboptin3.html` / `fboptin5.html` / `fboptin6.html` — copies of `fboptin.html` differing only
+  in hero copy. `5` and `6` change the subhead's last clause; `3` changes the headline and the
+  subhead. Same Pixel, same attribution, same yes/no split. Told apart in the dashboard by the
+  `page` / `pageUrl` keys already in the envelope.
 - `assets/js/config.js` — the ONLY file a non-dev edits. All dates, numbers, links live here.
 - `assets/js/main.js` — mechanics: countdown, capacity "waitroom" meter, modal, form, calendar,
   scroll reveal, training timeline + confetti. Guards every block so page-specific code no-ops

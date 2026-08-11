@@ -220,6 +220,14 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   never touched, so it looked fine. Fixed with 34px of top padding on the form. Kept: the field
   labels, the qualifying question, and the "No spam" line under the button.
 
+- **2026-08-11 — New headline variant at `/fboptin3`.** Copy of `fboptin.html` changing the hero
+  headline ("How to Build an Amazon Brand on the Side That Gives You Your Time Back, by Finding
+  the Profit Pockets Big Brands Ignore.") and its subhead ("All without quitting your job, ...").
+  Unlike `/fboptin5` and `/fboptin6`, which move only the subhead's last clause, this one tests a
+  different headline angle: time back rather than saturation. Pixel, attribution and the yes/no
+  split untouched, so it stays comparable. `cleanUrls` serves the slug; no config or
+  `vercel.json` change. Renders at 375px with no horizontal scroll.
+
 ---
 
 ## In Progress
