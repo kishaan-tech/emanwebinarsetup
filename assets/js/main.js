@@ -247,6 +247,53 @@
   }
 
   /* -----------------------------------------------------------------------
+     REPLAY FUNNEL: the two embeds that come from config rather than markup.
+
+     Both refuse to render anything until their config value looks real. A
+     "[PLACEHOLDER: ...]" string would otherwise become a Wistia id that 404s or
+     an iframe pointed at nonsense, and a broken embed is much harder to spot
+     than an obviously-unset box.
+     ----------------------------------------------------------------------- */
+  function looksConfigured(value) {
+    var v = String(value || "").trim();
+    return v !== "" && v.indexOf("[PLACEHOLDER") !== 0;
+  }
+
+  function placeholderBox(label) {
+    return '<div class="embed-placeholder">' + escapeHTML(label) + "</div>";
+  }
+
+  function initReplayVideo() {
+    var host = $("[data-replay-video]");
+    if (!host) return;
+    var id = String(CFG.replayVideoId || "").trim();
+    if (!looksConfigured(id) || !/^[A-Za-z0-9]+$/.test(id)) {
+      host.innerHTML = placeholderBox("[PLACEHOLDER: set replayVideoId in config.js]");
+      return;
+    }
+    // Same embed shape the testimonial players use, at 16:9 for a full session.
+    host.innerHTML =
+      '<script src="https://fast.wistia.com/embed/' + id + '.js" async type="module"><\/script>' +
+      '<wistia-player media-id="' + id + '" aspect="1.7778"></wistia-player>';
+  }
+
+  function initBookingEmbed() {
+    var host = $("[data-booking-embed]");
+    if (!host) return;
+    var url = String(CFG.bookCallUrl || "").trim();
+    if (!looksConfigured(url) || url.indexOf("http") !== 0) {
+      host.innerHTML = placeholderBox("[PLACEHOLDER: set bookCallUrl in config.js]");
+      return;
+    }
+    var frame = document.createElement("iframe");
+    frame.src = url;
+    frame.title = "Choose a time for your call";
+    frame.loading = "lazy";
+    frame.setAttribute("frameborder", "0");
+    host.appendChild(frame);
+  }
+
+  /* -----------------------------------------------------------------------
      SOCIAL PROOF: fill every strip's avatars + stars from config.
      (Avatars are placeholder coloured circles; swap for real headshots later.)
      ----------------------------------------------------------------------- */
@@ -285,22 +332,28 @@
      Counts down to CFG.webinarISO; never goes negative; shows a live state
      at zero.
      ----------------------------------------------------------------------- */
+  /* Every [data-countdown] on the page. The attribute's VALUE names the config
+     key holding its deadline, so the replay pages can run "going offline in"
+     off replayDeadlineISO while the webinar pages keep counting to webinarISO.
+     An empty value (the original markup) still means webinarISO, so nothing
+     that existed before this needed touching. Targets are grouped by deadline
+     because a page can legitimately show two different ones. */
   function initCountdowns() {
     var targets = $all("[data-countdown]");
     if (!targets.length) return;
 
-    var end = Date.parse(CFG.webinarISO);
-    if (isNaN(end)) { return; } // bad config date — leave markup untouched
-
-    // Build the visual structure once per target.
+    var groups = [];
     targets.forEach(function (el) {
-      el.innerHTML =
-        unit("dd", "Days") + sep() +
-        unit("hh", "Hours") + sep() +
-        unit("mm", "Minutes") + sep() +
-        unit("ss", "Seconds");
-      el.setAttribute("aria-hidden", "true"); // ticking numbers are decorative for SR
+      var key = (el.getAttribute("data-countdown") || "").trim() || "webinarISO";
+      var end = Date.parse(CFG[key]);
+      if (isNaN(end)) return;          // bad or missing date: leave that one alone
+      var group = null;
+      for (var i = 0; i < groups.length; i++) { if (groups[i].end === end) { group = groups[i]; break; } }
+      if (!group) { group = { end: end, els: [] }; groups.push(group); }
+      group.els.push(el);
     });
+    if (!groups.length) return;
+    targets = groups[0].els;           // kept for the shared builders below
 
     function unit(cls, tag) {
       return '<div class="cd-unit"><div class="cd-box" data-u="' + cls + '">00</div>' +
@@ -308,36 +361,44 @@
     }
     function sep() { return '<div class="cd-sep">:</div>'; }
 
-    function tick() {
-      var now = Date.now();
-      var diff = end - now;
-
-      if (diff <= 0) {
-        targets.forEach(function (el) {
-          el.classList.add("is-live");
-          // PLACEHOLDER live-state message
-          el.innerHTML = '<div class="countdown-live-msg">[PLACEHOLDER: We are starting now]</div>';
-        });
-        clearInterval(timer);
-        return;
-      }
-
-      var s = Math.floor(diff / 1000);
-      var d = Math.floor(s / 86400); s -= d * 86400;
-      var h = Math.floor(s / 3600);  s -= h * 3600;
-      var m = Math.floor(s / 60);    s -= m * 60;
-
-      targets.forEach(function (el) {
-        set(el, "dd", d); set(el, "hh", h); set(el, "mm", m); set(el, "ss", s);
-      });
-    }
     function set(el, u, val) {
       var box = el.querySelector('[data-u="' + u + '"]');
       if (box) box.textContent = pad(val);
     }
 
-    tick();
-    var timer = setInterval(tick, 1000);
+    function tickGroup(group) {
+      var diff = group.end - Date.now();
+      if (diff <= 0) {
+        group.els.forEach(function (el) {
+          el.classList.add("is-live");
+          var over = el.getAttribute("data-countdown-over");
+          el.innerHTML = '<div class="countdown-live-msg">' +
+            escapeHTML(over || "[PLACEHOLDER: We are starting now]") + '</div>';
+        });
+        return true;                   // done, stop ticking this group
+      }
+      var s2 = Math.floor(diff / 1000);
+      var d = Math.floor(s2 / 86400); s2 -= d * 86400;
+      var h = Math.floor(s2 / 3600);  s2 -= h * 3600;
+      var m = Math.floor(s2 / 60);    s2 -= m * 60;
+      group.els.forEach(function (el) {
+        set(el, "dd", d); set(el, "hh", h); set(el, "mm", m); set(el, "ss", s2);
+      });
+      return false;
+    }
+
+    groups.forEach(function (group) {
+      group.els.forEach(function (el) {
+        el.innerHTML =
+          unit("dd", "Days") + sep() + unit("hh", "Hours") + sep() +
+          unit("mm", "Minutes") + sep() + unit("ss", "Seconds");
+        el.setAttribute("aria-hidden", "true");
+      });
+      if (tickGroup(group)) return;
+      var timer = setInterval(function () {
+        if (tickGroup(group)) clearInterval(timer);
+      }, 1000);
+    });
   }
 
   /* -----------------------------------------------------------------------
@@ -1810,6 +1871,8 @@
     initBonusGrid();
     initTimeline();
     initCalendar();
+    initReplayVideo();
+    initBookingEmbed();
     initProgress();
     initThankYouName();
     initThankYouLinks();

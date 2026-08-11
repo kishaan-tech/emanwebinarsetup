@@ -27,6 +27,9 @@ fboptin6.html              paid page, subhead copy variant (served at /fboptin6)
 thankyou.html              "almost registered": videos + intake form
 confirmedp.html            "spot confirmed" (phone follow-up variant)
 confirmednp.html           same page, no-phone variant
+replay-optin.html          post-webinar replay gate (served at /replay-optin)
+replay.html                the replay + proof + booking CTAs (served at /replay)
+book-call.html             booking calendar (served at /book-call)
 igoptin.html               ORGANIC (Instagram) landing page (served at /igoptin)
 confirmedig.html           organic "spot confirmed" (served at /confirmedig)
 api/register.js            the signed webhook relay (server-side, holds the secret)
@@ -377,6 +380,40 @@ dashboard and any SMS tool get one consistent format no matter how it was typed.
 (`fboptin`, `fboptin5`, `fboptin6`, `igoptin`, `thankyou`) and add a matching rule to
 `isUsablePhone()` in `main.js`. The E.164 assembly already uses the picker's value, so that part
 needs no change.
+
+---
+
+## 8c) The post-webinar replay funnel
+
+Three pages for people who attended (or missed) the live training and get sent a follow-up
+broadcast:
+
+| Page | Slug | What it does |
+|---|---|---|
+| `replay-optin.html` | `/replay-optin` | Urgency timer + one button through to the replay |
+| `replay.html` | `/replay` | The replay video, the proof stack, repeated "Book my call" |
+| `book-call.html` | `/book-call` | Heading plus the booking calendar, nothing competing with it |
+
+They reuse the site's stylesheet and components, so they inherit the type scale, the orange
+accent, the buttons and the reveal animation with no page-level styling.
+
+**Three config values run them**, all in `assets/js/config.js`:
+
+| Key | What it does |
+|---|---|
+| `replayDeadlineISO` | Drives the "Going offline in" countdown on the first two pages. Same timezone-offset rule as `webinarISO` — get the offset wrong and the timer is out by an hour. After it passes both pages swap the timer for a "replay is now offline" line instead of showing zeros. |
+| `replayVideoId` | The **Wistia media id** for the replay (the code from the embed URL), not a full URL. |
+| `bookCallUrl` | Your Calendly / SavvyCal / etc link. `book-call.html` embeds it in an iframe. |
+
+**Until those hold real values the pages show a loud dashed orange box** where the embed would
+be, rather than a silently broken player or an iframe pointed at nonsense. That is deliberate:
+an unset booking link should be impossible to miss.
+
+The "Book my call" buttons link to `/book-call`, **not** straight to the calendar URL, so the
+booking step stays on your own domain where the Pixel can see it.
+
+These carry the base Meta Pixel and PageView only. No conversion events fire here — those stay
+on `confirmedp.html` so the ad account keeps optimising toward registrations.
 
 ---
 

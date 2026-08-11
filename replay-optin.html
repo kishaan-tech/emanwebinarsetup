@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- REPLAY OPT-IN (/replay-optin). The gate people land on from the post-webinar
+     broadcast: urgency timer, the promise, one button through to the replay.
+
+     Structure mirrors the reference funnel section for section; everything
+     visual comes from assets/css/styles.css, so this page inherits the site's
+     type scale, orange accent, buttons and reveal animation with no page-level
+     styling of its own. Proof is built from OUR assets (the Wistia clips, the
+     Timmy case study, the result screenshots) rather than ported copy.
+
+     Base Meta Pixel + PageView only. No conversion events fire here; those stay
+     on confirmedp.html so the ad account keeps optimising toward registrations.
+     Keep in step with confirmednp.html if the shared shell changes. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1021776260566857');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1021776260566857&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
+  <title>Watch the replay &middot; The Brand Operator</title>
+  <meta name="robots" content="noindex" />
+
+  <!-- Placed before the stylesheet on purpose: it hides the page until
+       Humblytics calls window._hmblReveal(), so it must run before first paint.
+       The 2000ms setTimeout is the failsafe that reveals the page if the script
+       never loads (ad blocker, outage). See README section 8. -->
+  <!-- Start Humblytics Tracking Code -->
+  <script>
+    (function(){
+      document.documentElement.style.opacity='0';
+      window._hmblReveal=function(){ document.documentElement.style.opacity='1'; };
+      setTimeout(window._hmblReveal, 2000);
+    })();
+  </script>
+  <script async src="https://app.humblytics.com/hmbl.min.js?id=b8bcfd3"></script>
+  <!-- End Humblytics Tracking Code -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+
+  <!-- Wistia player runtime. Loaded ONCE for the whole page; the individual
+       videos each pull their own media module next to their markup below. -->
+  <script src="https://fast.wistia.com/player.js" async></script>
+</head>
+<body>
+
+  <main>
+
+    <!-- =================================================================== -->
+    <!-- URGENCY BAR: the replay expires                                     -->
+    <!-- data-countdown names the config key, so this counts to              -->
+    <!-- replayDeadlineISO while the webinar pages still count to webinarISO -->
+    <!-- =================================================================== -->
+    <section class="hero hero--top" aria-labelledby="offline-title">
+      <div class="container center">
+        <span class="pill pill--breathe reveal">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="pill-text">Replay goes offline soon</span>
+        </span>
+        <h2 id="offline-title" class="sr-only">Time remaining on the replay</h2>
+        <div class="countdown-label" aria-hidden="true">Going offline in</div>
+        <div class="countdown" data-countdown="replayDeadlineISO"
+             data-countdown-over="The replay is now offline."></div>
+
+        <h1 id="hero-title" class="reveal">
+          Access the <span class="hl">72-hour replay</span> of the live training
+        </h1>
+        <p class="subhead reveal">
+          <!-- PLACEHOLDER -->Missed it live, or want the parts that mattered again? Watch the
+          full session, then book a call to talk through your own product and numbers.
+        </p>
+
+        <div class="hero-scarcity">
+          <div class="scarcity-stack reveal">
+            <div class="card countdown-cta">
+              <div class="cta-cluster">
+                <a class="btn btn--block btn--fx" href="replay.html">
+                  <span class="btn-label"><!-- PLACEHOLDER -->Access the replay</span>
+                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                </a>
+                <p class="cta-microcopy">
+                  <!-- PLACEHOLDER -->Available until the timer runs out. No sign-up needed.
+                </p>
+                <div class="social-proof">
+                  <span class="avatars" data-avatars aria-hidden="true"></span>
+                  <span class="stars" data-stars aria-hidden="true"></span>
+                  <span class="proof-label">Trusted by
+                    <strong data-cfg="socialProofCount">50+</strong>
+                    <span data-cfg="socialProofLabel">operators</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <!-- PLACEHOLDER START: footer disclaimers -->
+      <p class="disclaimer">
+        This site is not part of, or endorsed by, Facebook, Instagram, or Meta Platforms, Inc.
+        FACEBOOK and INSTAGRAM are trademarks of Meta Platforms, Inc.
+      </p>
+      <p class="disclaimer">
+        Earnings and results disclaimer: this training is educational. We do not guarantee any income
+        or specific outcome. Any figures or student results mentioned are illustrative and are not
+        typical. Building an Amazon business takes work, time, and capital, and involves risk,
+        including the risk of loss. Your results depend on your own effort, decisions, and market
+        conditions.
+      </p>
+      <!-- PLACEHOLDER END -->
+      <p>
+        <small>&copy; <span data-cfg="year">2026</span> Eman LA / The Brand Operator. All rights reserved.</small>
+      </p>
+      <div class="footer-links">
+        <a href="#" data-cfg-href="privacyUrl"><!-- PLACEHOLDER -->Privacy Policy</a>
+        <a href="#" data-cfg-href="termsUrl"><!-- PLACEHOLDER -->Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/main.js"></script>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

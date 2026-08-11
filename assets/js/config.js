@@ -113,6 +113,26 @@ window.FUNNEL_CONFIG = {
   howToAttendVideoUrl: "[PLACEHOLDER: paste HOW TO ATTEND video URL]",
   whyAttendVideoUrl:   "[PLACEHOLDER: paste WHY YOU SHOULD ATTEND video URL]",
 
+  /* ---------------------------------------------------------------------------
+     4b) POST-WEBINAR REPLAY FUNNEL  (/replay-optin, /replay, /book-call)
+     ---------------------------------------------------------------------------
+     The three pages people get sent AFTER the webinar: a gate that promises the
+     replay, the replay itself, and the call booker.
+
+     replayDeadlineISO drives the "Going offline in" countdown on the first two.
+     Same format and same timezone rule as webinarISO: get the offset wrong and
+     the timer is out by an hour. Once it passes, both pages swap the timer for
+     the data-countdown-over message instead of showing zeros. */
+  replayDeadlineISO: "2026-08-16T19:00:00-04:00",
+
+  /* The replay video. A Wistia media id (the code in the embed URL), not a full
+     URL. While it holds the placeholder the player area shows a labelled box. */
+  replayVideoId: "[PLACEHOLDER: paste the Wistia media id for the replay]",
+
+  /* Where every "Book my call" button goes. Your Calendly / SavvyCal / etc link.
+     book-call.html embeds this same URL in an iframe. */
+  bookCallUrl: "[PLACEHOLDER: paste your Calendly or booking link]",
+
   /* Footer legal links. Replace "#" with your real policy pages when ready. */
   privacyUrl: "#",
   termsUrl:   "#",
@@ -209,6 +229,7 @@ window.FUNNEL_CONFIG = {
      [ ] webinarISO / webinarDateLabel / webinarTimeLabel / timezoneLabel
      [ ] seatsTotal / seatsTaken  (and decide on fakeUrgency — default OFF)
      [ ] webinarJoinUrl  (the Zoom link that shows up inside the calendar invite)
+     [ ] replayDeadlineISO / replayVideoId / bookCallUrl  (the replay funnel)
      [ ] reminderGroupUrl  (real WhatsApp/Telegram link)
      [ ] howToAttendVideoUrl / whyAttendVideoUrl  (thank-you page videos)
      [ ] privacyUrl / termsUrl

@@ -34,6 +34,9 @@ copy edit now has to land in FIVE files: `fboptin.html`, `fboptin3.html`, `fbopt
   in hero copy. `5` and `6` change the subhead's last clause; `3` changes the headline and the
   subhead. Same Pixel, same attribution, same yes/no split. Told apart in the dashboard by the
   `page` / `pageUrl` keys already in the envelope.
+- `replay-optin.html` / `replay.html` / `book-call.html` — the post-webinar replay funnel.
+  Driven by `replayDeadlineISO`, `replayVideoId` and `bookCallUrl` in config; both embeds refuse
+  to render while their value is still a `[PLACEHOLDER…]` and show a dashed box instead.
 - `assets/js/config.js` — the ONLY file a non-dev edits. All dates, numbers, links live here.
 - `assets/js/main.js` — mechanics: countdown, capacity "waitroom" meter, modal, form, calendar,
   scroll reveal, training timeline + confetti. Guards every block so page-specific code no-ops
@@ -163,6 +166,10 @@ memory `eman-la-brand-operator` for the full list.
 - **The country picker shows flag + dial code only** (`🇺🇸 +1`), built by `flagFor()` from the ISO
   code via regional indicators. The country name lives in `title=`. Windows Chrome has no flag
   glyphs and renders the letters `US`/`GB` instead, which is legible next to the dial code.
+
+- **`data-countdown`'s VALUE names a config key** (`data-countdown="replayDeadlineISO"`). Empty
+  means `webinarISO`, so the original markup still works untouched. Targets are grouped by
+  deadline, so one page can run two different timers — `/replay` does.
 
 ## Verifying changes
 There is no test suite or build. After edits: `node --check assets/js/main.js` (and `config.js`),

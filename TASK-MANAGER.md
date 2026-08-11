@@ -228,6 +228,19 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   split untouched, so it stays comparable. `cleanUrls` serves the slug; no config or
   `vercel.json` change. Renders at 375px with no horizontal scroll.
 
+- **2026-08-11 — Post-webinar replay funnel: `/replay-optin`, `/replay`, `/book-call`.** Rebuilt
+  from a reference funnel's structure with this site's branding. Section order, CTA cadence,
+  countdown and disclaimer stack mirror the reference; everything visual comes from
+  `styles.css`, and the proof stack is OUR assets (Timmy case study, Wistia clips, the eight
+  result screenshots) rather than ported copy — the reference is a different company and its
+  testimonials are real claims about its own students. `initCountdowns()` was generalised so
+  `data-countdown` takes a config key, letting the replay pages count to `replayDeadlineISO`
+  while the webinar pages keep counting to `webinarISO`; verified no regression on `/fboptin`.
+  New `initReplayVideo()` / `initBookingEmbed()` fill the two embeds from config and refuse to
+  render a placeholder value.
+  **Still needed before sending traffic:** `replayVideoId`, `bookCallUrl`, and a real
+  `replayDeadlineISO`. All three currently show a dashed placeholder box or a stub date.
+
 ---
 
 ## In Progress

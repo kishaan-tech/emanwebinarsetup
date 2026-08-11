@@ -646,6 +646,31 @@ wistia-player[media-id='tbb1zs8rhv']:not(:defined) {
 .footer-links a { color: var(--ink-soft); font-size: 13px; }
 
 /* ----------------------------------------------------------------------------
+   REPLAY FUNNEL EMBEDS
+   ---------------------------------------------------------------------------- */
+/* The booking calendar. Tall enough that Calendly-style widgets do not scroll
+   inside themselves on a phone, which is the usual reason a booking page feels
+   broken. min() keeps it from eating the whole screen on a short window. */
+.booking-embed {
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--card-border); background: var(--card);
+  box-shadow: var(--shadow);
+  height: min(1050px, 148vh);
+}
+.booking-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+@media (min-width: 720px) { .booking-embed { height: 760px; } }
+
+/* Shown in place of an embed whose config value is still a placeholder. Loud
+   on purpose: an unset booking link should be impossible to miss in review. */
+.embed-placeholder {
+  display: grid; place-items: center; text-align: center;
+  min-height: 220px; height: 100%; padding: var(--sp-3);
+  color: var(--accent-strong); font-weight: 700; font-size: 15px; line-height: 1.5;
+  background: var(--accent-wash);
+  border: 2px dashed var(--accent); border-radius: var(--radius);
+}
+
+/* ----------------------------------------------------------------------------
    MODAL (native <dialog>)
    ---------------------------------------------------------------------------- */
 dialog.modal {
