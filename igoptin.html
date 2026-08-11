@@ -577,16 +577,15 @@
   <!-- ===================================================================== -->
   <!-- REGISTRATION MODAL                                                    -->
   <!-- ===================================================================== -->
-  <dialog class="modal" id="register-modal" aria-labelledby="modal-title">
+  <!-- aria-label, not aria-labelledby: the visible "Save your seat" heading and
+       its subhead were removed, so the dialog would otherwise have no
+       accessible name at all and screen readers would announce it as just
+       "dialog". This carries the name the heading used to provide. -->
+  <dialog class="modal" id="register-modal" aria-label="Save your seat">
     <div class="modal-inner">
       <button class="modal-close" type="button" aria-label="Close registration form">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
-
-      <!-- PLACEHOLDER START: modal copy -->
-      <h2 id="modal-title">Save your seat</h2>
-      <p class="modal-sub">Enter your details and we will send the join link to your inbox.</p>
-      <!-- PLACEHOLDER END -->
 
       <form novalidate>
         <!-- Two columns. Names are short enough to share a row even at 375px,

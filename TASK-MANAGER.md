@@ -211,6 +211,15 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   built by `flagFor()` from the ISO code. Name preserved in `title=`, list still sorted by name.
   Picker narrowed 104px -> 88px, giving the number input the space back.
 
+- **2026-08-10 — Removed the modal's "Save your seat" heading and its subhead** from all four
+  opt-in forms. The dialog switched from `aria-labelledby="modal-title"` to
+  `aria-label="Save your seat"`, or it would have had no accessible name left and screen readers
+  would announce it as bare "dialog". Removing the heading also let the first row ride up under
+  the floating close button: measured, the button (x 311-347, y 22-58) overlapped the Last name
+  label box (x 193-343, y 46-67), so a tap at that label's right edge closed the form. The glyphs
+  never touched, so it looked fine. Fixed with 34px of top padding on the form. Kept: the field
+  labels, the qualifying question, and the "No spam" line under the button.
+
 ---
 
 ## In Progress
