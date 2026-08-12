@@ -601,11 +601,13 @@ wistia-player[media-id='ejjhtlaboh']:not(:defined) {
 wistia-player[media-id='r185w1sed0']:not(:defined) { background-image: url('https://fast.wistia.com/embed/medias/r185w1sed0/swatch'); }
 wistia-player[media-id='ejjhtlaboh']:not(:defined) { background-image: url('https://fast.wistia.com/embed/medias/ejjhtlaboh/swatch'); }
 
-/* The main confirmation video. Unlike the 9:16 testimonials above, this one
-   sits inside .video-embed, which already reserves a 16:9 box, so its
-   undefined state fills that box instead of reserving its own with
-   padding-top. Same blurred swatch, same purpose: no layout jump on boot. */
-wistia-player[media-id='tbb1zs8rhv']:not(:defined) {
+/* The main confirmation videos: tbb1zs8rhv on the registration confirmations,
+   nb4irg23tf on /confirmation. Unlike the 9:16 testimonials above, these sit
+   inside .video-embed, which already reserves a 16:9 box, so their undefined
+   state fills that box instead of reserving its own with padding-top. Same
+   blurred swatch, same purpose: no layout jump on boot. */
+wistia-player[media-id='tbb1zs8rhv']:not(:defined),
+wistia-player[media-id='nb4irg23tf']:not(:defined) {
   display: block;
   width: 100%;
   height: 100%;
@@ -613,8 +615,9 @@ wistia-player[media-id='tbb1zs8rhv']:not(:defined) {
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
-  background-image: url('https://fast.wistia.com/embed/medias/tbb1zs8rhv/swatch');
 }
+wistia-player[media-id='tbb1zs8rhv']:not(:defined) { background-image: url('https://fast.wistia.com/embed/medias/tbb1zs8rhv/swatch'); }
+wistia-player[media-id='nb4irg23tf']:not(:defined) { background-image: url('https://fast.wistia.com/embed/medias/nb4irg23tf/swatch'); }
 
 /* consequence split */
 .split { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
