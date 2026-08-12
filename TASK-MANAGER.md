@@ -241,6 +241,14 @@ Canonical hand-off doc. See `README.md` for how to edit copy/config/form.
   **Still needed before sending traffic:** `replayVideoId`, `bookCallUrl`, and a real
   `replayDeadlineISO`. All three currently show a dashed placeholder box or a stub date.
 
+- **2026-08-11 — Confirmation steps reordered.** "Add the event to your calendar" is now step 1
+  and "Check your email to confirm your invite" step 2, on all three confirmation pages. The
+  numbers in `.prep-icon` are hardcoded in the markup, so they were swapped with the blocks
+  rather than left to drift out of sync with the visual order. The email step's heading also
+  picked up the client's wording ("...to confirm your invite", was "Check your email inbox").
+  Calendar buttons, the Zoom-carrying `.ics`, and the Gmail/Outlook/Apple Mail links all verified
+  still working after the move.
+
 ---
 
 ## In Progress
