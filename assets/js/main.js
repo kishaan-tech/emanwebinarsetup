@@ -285,12 +285,28 @@
       host.innerHTML = placeholderBox("[PLACEHOLDER: set bookCallUrl in config.js]");
       return;
     }
-    var frame = document.createElement("iframe");
-    frame.src = url;
-    frame.title = "Choose a time for your call";
-    frame.loading = "lazy";
-    frame.setAttribute("frameborder", "0");
-    host.appendChild(frame);
+    // iClosed's inline widget: an empty div carrying the event URL, plus their
+    // loader, which scans for .iclosed-widget and injects the calendar iframe.
+    // The div is created BEFORE the loader is appended so there is always
+    // something for it to find, whichever order the two resolve in.
+    var widget = document.createElement("div");
+    widget.className = "iclosed-widget";
+    widget.setAttribute("data-url", url);
+    widget.title = "Choose a time for your call";
+    widget.style.width = "100%";
+    widget.style.height = "100%";
+    host.appendChild(widget);
+
+    // Loaded once. Re-adding the tag on a second call would mount a second
+    // calendar rather than refreshing the first.
+    var SRC = "https://app.iclosed.io/assets/widget.js";
+    if (!document.querySelector('script[src="' + SRC + '"]')) {
+      var loader = document.createElement("script");
+      loader.type = "text/javascript";
+      loader.src = SRC;
+      loader.async = true;
+      document.body.appendChild(loader);
+    }
   }
 
   /* -----------------------------------------------------------------------

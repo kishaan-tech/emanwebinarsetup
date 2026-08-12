@@ -129,9 +129,9 @@ window.FUNNEL_CONFIG = {
      URL. While it holds the placeholder the player area shows a labelled box. */
   replayVideoId: "[PLACEHOLDER: paste the Wistia media id for the replay]",
 
-  /* Where every "Book my call" button goes. Your Calendly / SavvyCal / etc link.
-     book-call.html embeds this same URL in an iframe. */
-  bookCallUrl: "[PLACEHOLDER: paste your Calendly or booking link]",
+  /* Where every "Book my call" button goes. The iClosed event link.
+     book-call.html mounts this same URL as an inline iClosed widget. */
+  bookCallUrl: "https://app.iclosed.io/e/eman/brand-operator-live-training-application-call",
 
   /* Footer legal links. Replace "#" with your real policy pages when ready. */
   privacyUrl: "#",
