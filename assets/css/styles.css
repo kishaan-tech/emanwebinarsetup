@@ -691,6 +691,39 @@ wistia-player[media-id='nb4irg23tf']:not(:defined) { background-image: url('http
 }
 
 /* ---------------------------------------------------------------------------
+   ONE-SCREEN DESKTOP (data-page-fit on <html>, /book-call only)
+
+   The page stops scrolling and the calendar absorbs whatever height is left
+   under the hero. Nothing is lost by not scrolling: iClosed's widget scrolls
+   inside itself, so a short window shrinks the calendar rather than hiding it.
+
+   Gated on min-height as well as min-width ON PURPOSE. overflow:hidden with a
+   viewport too short to hold the hero would clip the calendar with no way to
+   reach it, so below 700px tall the page simply scrolls the way it did before.
+   Mobile is untouched for the same reason: a phone cannot spare the height.
+   --------------------------------------------------------------------------- */
+@media (min-width: 720px) and (min-height: 700px) {
+  [data-page-fit],
+  [data-page-fit] body { height: 100vh; height: 100dvh; overflow: hidden; }
+  [data-page-fit] body { display: flex; flex-direction: column; }
+
+  /* min-height:0 at every level, or a flex item refuses to shrink below the
+     intrinsic height of its content and the overflow comes straight back. */
+  [data-page-fit] main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  [data-page-fit] .booking-section { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: var(--sp-3); }
+  [data-page-fit] .booking-section > .container { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+  /* Overrides the fixed 760px above: the calendar is now whatever is left. */
+  [data-page-fit] .booking-embed { flex: 1 1 auto; height: auto; min-height: 0; }
+
+  /* The hero has to give the calendar room, so it runs tighter here than the
+     shared .hero--top rhythm. */
+  [data-page-fit] .hero--top { padding-top: var(--sp-2); padding-bottom: 0; }
+  [data-page-fit] .hero h1 { margin-bottom: var(--sp-2); }
+  [data-page-fit] .site-footer { flex: 0 0 auto; padding-block: var(--sp-2); }
+}
+
+/* ---------------------------------------------------------------------------
    REPLAY TEASER (/replay-optin)
 
    A locked stand-in for the replay, NOT the replay. Nothing here loads the

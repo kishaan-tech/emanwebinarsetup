@@ -12,7 +12,10 @@
      Base Meta Pixel + PageView only. No conversion events fire here; those stay
      on confirmedp.html so the ad account keeps optimising toward registrations.
      Keep in step with confirmednp.html if the shared shell changes. -->
-<html lang="en">
+<!-- data-page-fit turns off page scrolling on desktop and lets the calendar
+     absorb the leftover height. See ONE-SCREEN DESKTOP in styles.css; it is a
+     no-op on phones and on desktop windows under 700px tall. -->
+<html lang="en" data-page-fit>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -89,7 +92,7 @@
          their loader are both written by initBookingEmbed() from CFG.bookCallUrl,
          so the calendar link lives in config like every other editable value and
          is never hardcoded into the markup. -->
-    <section aria-labelledby="calendar-title" style="padding-top:0">
+    <section class="booking-section" aria-labelledby="calendar-title" style="padding-top:0">
       <div class="container">
         <h2 id="calendar-title" class="sr-only">Choose a time</h2>
         <div class="booking-embed booking-embed--bare reveal" data-booking-embed></div>
