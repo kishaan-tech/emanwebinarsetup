@@ -333,6 +333,24 @@ section { padding-block: var(--section-y); }
 .hero h1 { margin-bottom: var(--sp-3); }
 .hero .subhead { font-size: clamp(17px, 2.4vw, 20px); color: var(--ink-soft); max-width: var(--measure); margin-inline: auto; }
 
+/* /replay-optin stacks five things before the fold (pill, countdown label,
+   countdown, headline, subhead) where the opt-in pages stack three, and at the
+   shared --sp-2 rhythm that reads as one crowded block. These rules only widen
+   the gaps; nothing here changes size, order or alignment. */
+.hero--replay { padding-top: var(--sp-4); }
+.hero--replay .pill { margin-bottom: var(--sp-4); }
+.hero--replay .countdown-label { margin-bottom: var(--sp-3); }
+.hero--replay .countdown { margin-bottom: var(--sp-5); }
+.hero--replay h1 { margin-bottom: var(--sp-3); }
+.hero--replay .subhead { margin-bottom: var(--sp-5); }
+@media (max-width: 619px) {
+  /* Same rhythm, one step down, so the teaser still starts near the fold. */
+  .hero--replay { padding-top: var(--sp-3); }
+  .hero--replay .pill { margin-bottom: var(--sp-3); }
+  .hero--replay .countdown { margin-bottom: var(--sp-4); }
+  .hero--replay .subhead { margin-bottom: var(--sp-4); }
+}
+
 .hero-grid {
   display: grid; gap: var(--sp-3); margin-top: var(--sp-5);
   grid-template-columns: 1fr;
@@ -670,6 +688,67 @@ wistia-player[media-id='nb4irg23tf']:not(:defined) { background-image: url('http
 .booking-embed--bare {
   border: 0; background: none; box-shadow: none;
   border-radius: 0; overflow: visible;
+}
+
+/* ---------------------------------------------------------------------------
+   REPLAY TEASER (/replay-optin)
+
+   A locked stand-in for the replay, NOT the replay. Nothing here loads the
+   Wistia player, because the whole page exists to collect details before the
+   video is reachable; an embedded player would hand it over for free. What the
+   visitor sees is the video's own poster frame, blurred hard enough that it
+   reads as "there is something here" without reading as "watch it now".
+   --------------------------------------------------------------------------- */
+.replay-teaser {
+  position: relative; isolation: isolate;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid var(--card-border); box-shadow: var(--shadow);
+  background: var(--ink);
+  display: grid; place-items: center;
+  padding: var(--sp-3);
+}
+/* The poster sits in its own layer so the blur never touches the button or the
+   label stacked on top of it. Scaled up because blur() samples past the edges
+   and would otherwise show a soft transparent border. */
+.replay-teaser__poster {
+  position: absolute; inset: 0; z-index: -2;
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+  /* Fallback when replayVideoId is still a placeholder: an accent wash rather
+     than a blank black box, so an unconfigured page still looks deliberate. */
+  background-image: linear-gradient(140deg, var(--accent) 0%, var(--ink) 70%);
+  filter: blur(18px) saturate(1.1);
+  transform: scale(1.12);
+}
+/* Darkens the poster so white text and the orange button both clear AA against
+   whatever frame the video happens to open on. */
+.replay-teaser__veil {
+  position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(20,20,15,0.45) 0%, rgba(20,20,15,0.72) 100%);
+}
+.replay-teaser__body { text-align: center; display: grid; justify-items: center; gap: var(--sp-2); max-width: 34ch; }
+.replay-teaser__play {
+  width: 64px; height: 64px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.35);
+  backdrop-filter: blur(2px);
+}
+.replay-teaser__play svg { width: 26px; height: 26px; fill: #fff; margin-left: 3px; }
+.replay-teaser__label { color: #fff; font-weight: 700; font-size: clamp(16px, 2.6vw, 20px); line-height: 1.25; }
+.replay-teaser__note { color: rgba(255,255,255,0.78); font-size: 13px; margin: 0; }
+.replay-teaser .btn { width: 100%; max-width: 320px; }
+
+/* The play badge is decorative and the button underneath is the real control,
+   so the pulse is pure motion with no information in it. */
+@media (prefers-reduced-motion: no-preference) {
+  .replay-teaser__play { animation: softpulse 2.2s ease-in-out infinite; }
+}
+@media (max-width: 419px) {
+  /* 16:9 leaves too little height for a play badge, a line of copy, a button
+     and a note at 375px, so the badge goes and the box grows taller. */
+  .replay-teaser { aspect-ratio: 4 / 3; padding: var(--sp-2); }
+  .replay-teaser__play { display: none; }
 }
 
 /* Shown in place of an embed whose config value is still a placeholder. Loud
