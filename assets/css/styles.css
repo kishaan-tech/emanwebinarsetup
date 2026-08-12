@@ -663,6 +663,15 @@ wistia-player[media-id='nb4irg23tf']:not(:defined) { background-image: url('http
 .booking-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
 @media (min-width: 720px) { .booking-embed { height: 760px; } }
 
+/* Bare variant: the calendar sits straight on the page background. iClosed's
+   widget draws its own card, so the frame above double-framed it. Sizing is
+   kept, only the chrome goes. overflow returns to visible on purpose, so the
+   widget's own dropdowns (timezone, month) are not clipped at the edge. */
+.booking-embed--bare {
+  border: 0; background: none; box-shadow: none;
+  border-radius: 0; overflow: visible;
+}
+
 /* Shown in place of an embed whose config value is still a placeholder. Loud
    on purpose: an unset booking link should be impossible to miss in review. */
 .embed-placeholder {
