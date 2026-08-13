@@ -263,9 +263,56 @@
     return '<div class="embed-placeholder">' + escapeHTML(label) + "</div>";
   }
 
+  function offlineBox(label) {
+    return '<div class="embed-offline">' + escapeHTML(label) + "</div>";
+  }
+
+  function offlineMessage() {
+    return String(CFG.replayOfflineMessage || "").trim() || "The replay is now offline.";
+  }
+
+  /* -----------------------------------------------------------------------
+     REPLAY EXPIRY
+
+     replayDeadlineISO is a real gate, not just what the countdown counts to:
+     past it the player is not rendered and the opt-in teaser stops opening the
+     form. Worth being straight about the limit — this is client-side, so it
+     stops the honest majority, not someone reading the page source. Pulling the
+     media in Wistia is what makes it actually unreachable.
+     ----------------------------------------------------------------------- */
+  function replayDeadlineMs() {
+    var iso = String(CFG.replayDeadlineISO || "").trim();
+    if (!looksConfigured(iso)) return NaN;
+    return Date.parse(iso);
+  }
+
+  function replayHasExpired() {
+    var end = replayDeadlineMs();
+    return isFinite(end) && Date.now() >= end;
+  }
+
+  /* Runs fn the moment the deadline passes, so a tab left open past it is taken
+     down in place rather than staying playable until the next reload.
+     setTimeout's delay is a signed 32-bit int: anything past ~24.8 days
+     overflows and fires IMMEDIATELY, which would blank a live replay, so a
+     deadline further out than that is left to the next page load. */
+  function whenReplayExpires(fn) {
+    var end = replayDeadlineMs();
+    if (!isFinite(end)) return;
+    var ms = end - Date.now();
+    if (ms <= 0) { fn(); return; }
+    if (ms > 2147483647) return;
+    setTimeout(fn, ms);
+  }
+
   function initReplayVideo() {
     var host = $("[data-replay-video]");
     if (!host) return;
+
+    function takeDown() { host.innerHTML = offlineBox(offlineMessage()); }
+
+    if (replayHasExpired()) { takeDown(); return; }
+
     var id = String(CFG.replayVideoId || "").trim();
     if (!looksConfigured(id) || !/^[A-Za-z0-9]+$/.test(id)) {
       host.innerHTML = placeholderBox("[PLACEHOLDER: set replayVideoId in config.js]");
@@ -275,6 +322,8 @@
     host.innerHTML =
       '<script src="https://fast.wistia.com/embed/' + id + '.js" async type="module"><\/script>' +
       '<wistia-player media-id="' + id + '" aspect="1.7778"></wistia-player>';
+
+    whenReplayExpires(takeDown);
   }
 
   /* The locked poster on /replay-optin. Paints the replay's own Wistia swatch
@@ -284,12 +333,30 @@
      While replayVideoId is a placeholder the CSS gradient stays, which is why
      this only ever ADDS a background-image and never clears one. */
   function initReplayTeaser() {
-    var poster = $("[data-replay-poster]");
-    if (!poster) return;
+    var teaser = $("[data-replay-teaser]");
+    if (!teaser) return;
+
+    /* Past the deadline there is nothing to unlock, so the button goes rather
+       than opening a form that would collect a lead and then hand them a dead
+       page. The poster and veil stay: the box still reads as a video, just a
+       closed one. */
+    function takeDown() {
+      var body = $(".replay-teaser__body", teaser);
+      if (!body) return;
+      body.innerHTML = '<p class="replay-teaser__label"></p>';
+      $(".replay-teaser__label", body).textContent = offlineMessage();
+    }
+
+    if (replayHasExpired()) { takeDown(); return; }
+
+    var poster = $("[data-replay-poster]", teaser);
     var id = String(CFG.replayVideoId || "").trim();
-    if (!looksConfigured(id) || !/^[A-Za-z0-9]+$/.test(id)) return;
-    poster.style.backgroundImage =
-      "url('https://fast.wistia.com/embed/medias/" + id + "/swatch')";
+    if (poster && looksConfigured(id) && /^[A-Za-z0-9]+$/.test(id)) {
+      poster.style.backgroundImage =
+        "url('https://fast.wistia.com/embed/medias/" + id + "/swatch')";
+    }
+
+    whenReplayExpires(takeDown);
   }
 
   function initBookingEmbed() {

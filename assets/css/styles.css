@@ -784,6 +784,18 @@ wistia-player[media-id='nb4irg23tf']:not(:defined) { background-image: url('http
   .replay-teaser__play { display: none; }
 }
 
+/* Shown where the replay player was once replayDeadlineISO has passed. The
+   deliberate opposite of .embed-placeholder below: that one is loud because it
+   means someone forgot to configure the page, this one is a finished state a
+   visitor is meant to see, so it stays calm and on-brand. */
+.embed-offline {
+  display: grid; place-items: center; text-align: center;
+  min-height: 220px; height: 100%; padding: var(--sp-3);
+  color: var(--ink-soft); font-weight: 700; font-size: 16px; line-height: 1.5;
+  background: var(--card);
+  border: 1px solid var(--card-border); border-radius: var(--radius);
+}
+
 /* Shown in place of an embed whose config value is still a placeholder. Loud
    on purpose: an unset booking link should be impossible to miss in review. */
 .embed-placeholder {

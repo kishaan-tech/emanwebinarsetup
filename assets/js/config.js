@@ -122,8 +122,19 @@ window.FUNNEL_CONFIG = {
      replayDeadlineISO drives the "Going offline in" countdown on the first two.
      Same format and same timezone rule as webinarISO: get the offset wrong and
      the timer is out by an hour. Once it passes, both pages swap the timer for
-     the data-countdown-over message instead of showing zeros. */
-  replayDeadlineISO: "2026-08-16T19:00:00-04:00",
+     the data-countdown-over message instead of showing zeros.
+
+     It also GATES the replay, not just the countdown: past this moment /replay
+     renders replayOfflineMessage where the player was, and the /replay-optin
+     teaser stops opening the form. A page already open when it passes is taken
+     down in place, so leaving the tab open is not a way to keep watching.
+
+     -07:00 is Pacific in August (PDT). Use -08:00 only from November, or the
+     deadline lands an hour off the intended wall-clock time. */
+  replayDeadlineISO: "2026-08-16T23:59:00-07:00",
+
+  /* Shown where the player was once replayDeadlineISO has passed. */
+  replayOfflineMessage: "The replay is now offline.",
 
   /* The replay video. A Wistia media id (the code in the embed URL), not a full
      URL. While it holds the placeholder the player area shows a labelled box. */
