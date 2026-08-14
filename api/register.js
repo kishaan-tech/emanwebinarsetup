@@ -27,6 +27,8 @@
      FUNNEL_SIGNING_SECRET_PREV  whsec_<base64>   during rotation only
      DASHBOARD_URL               https://...      required destination
      ZAPIER_HOOK_URL             https://a,https://b   optional, one or more
+                                 REGISTRATIONS ONLY: skipped for replay opt-ins
+     ZAPIER_REPLAY_HOOK_URL      https://a,https://b   optional, replay opt-ins only
      ALLOWED_ORIGINS             https://a,https://b   only for a cross-origin relay
    ============================================================================ */
 "use strict";
@@ -226,16 +228,38 @@ module.exports = async function handler(req, res) {
   if (process.env.DASHBOARD_URL) {
     dests.push({ name: "dashboard", url: process.env.DASHBOARD_URL, required: true });
   }
-  /* ZAPIER_HOOK_URL may hold several catch hooks, comma separated, so a second
-     Zap can be wired up without a code change. Every one stays best effort: a
+  /* --- which Zapier hooks apply to THIS submission ---
+
+     The replay opt-in form carries optin_type="replay". Its leads must not
+     reach the webinar registration Zaps: those drive registration follow-up
+     (reminders, "your seat is confirmed", the ad account's own reporting), and
+     someone opting in to a replay never registered for anything.
+
+     So ZAPIER_HOOK_URL is registrations-only and ZAPIER_REPLAY_HOOK_URL takes
+     the replay traffic. The dashboard is unaffected and still receives both, so
+     no lead is lost either way; optin_type is what tells them apart there.
+
+     Read off optin_type rather than the page or event name on purpose: the
+     field is set in the markup of the form itself, so a new replay-style page
+     opts in by copying the field, and a page that forgets it is treated as a
+     registration, which is the safe direction to be wrong in (a lead reaches a
+     Zap it should not, rather than vanishing). */
+  const isReplayOptin =
+    String(payload.optin_type || "").trim().toLowerCase() === "replay";
+
+  /* Both lists may hold several catch hooks, comma separated, so another Zap
+     can be wired up without a code change. Every one stays best effort: a
      required Zapier destination would turn any Zapier hiccup into a 502, a
      browser retry, and a duplicate row on the dashboard. Names are numbered
      once there is more than one so a single failing hook is still identifiable
      in the response and the ops log. */
-  const zapierUrls = envList("ZAPIER_HOOK_URL");
+  const zapierUrls = isReplayOptin
+    ? envList("ZAPIER_REPLAY_HOOK_URL")
+    : envList("ZAPIER_HOOK_URL");
+  const zapierLabel = isReplayOptin ? "zapierReplay" : "zapier";
   zapierUrls.forEach(function (url, i) {
     dests.push({
-      name: zapierUrls.length > 1 ? "zapier" + (i + 1) : "zapier",
+      name: zapierUrls.length > 1 ? zapierLabel + (i + 1) : zapierLabel,
       url: url,
       required: false
     });
