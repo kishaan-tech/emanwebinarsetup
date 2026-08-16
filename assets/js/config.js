@@ -144,6 +144,10 @@ window.FUNNEL_CONFIG = {
      book-call.html mounts this same URL as an inline iClosed widget. */
   bookCallUrl: "https://app.iclosed.io/e/eman/brand-operator-live-training-application-call",
 
+  /* The exclusive WhatsApp group, step 1 on all three confirmation pages. The
+     button stays inert (href="#") until this holds a real invite link. */
+  whatsappGroupUrl: "https://chat.whatsapp.com/HWsybJdMTJhCwOcZmJ0X0V?s=cl&p=i&ilr=2",
+
   /* Footer legal links. Replace "#" with your real policy pages when ready. */
   privacyUrl: "#",
   termsUrl:   "#",
