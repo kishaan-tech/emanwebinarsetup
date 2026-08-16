@@ -93,24 +93,22 @@
       <div class="container">
         <h2 id="calendar-title" class="sr-only">Choose a time</h2>
         <div class="booking-embed booking-embed--bare reveal" data-booking-embed></div>
+
+        <!-- The policy links sit HERE, directly under the calendar, rather than
+             in a <footer> below it. This page has no footer at all: the Meta and
+             earnings disclaimers and the copyright line were removed by request
+             so nothing competes with picking a time, which left a bordered
+             footer band holding two links and nothing else. Every other page in
+             the funnel still carries the full site-footer, so do not read this
+             as the shared pattern or propagate it when the footer changes. -->
+        <nav class="footer-links booking-legal" aria-label="Legal">
+          <a href="#" data-cfg-href="privacyUrl"><!-- PLACEHOLDER -->Privacy Policy</a>
+          <a href="#" data-cfg-href="termsUrl"><!-- PLACEHOLDER -->Terms</a>
+        </nav>
       </div>
     </section>
 
   </main>
-
-  <!-- Footer is links-only HERE ONLY, by request: the Meta and earnings
-       disclaimers and the copyright line were removed from this page so nothing
-       competes with picking a time. Every other page in the funnel still carries
-       the full block, so do not treat this as the shared footer and do not
-       propagate the trim when the footer changes elsewhere. -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-links">
-        <a href="#" data-cfg-href="privacyUrl"><!-- PLACEHOLDER -->Privacy Policy</a>
-        <a href="#" data-cfg-href="termsUrl"><!-- PLACEHOLDER -->Terms</a>
-      </div>
-    </div>
-  </footer>
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/main.js"></script>

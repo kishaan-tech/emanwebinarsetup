@@ -695,6 +695,11 @@ wistia-player[media-id='st3vvcu3q9']:not(:defined) { background-image: url('http
   border-radius: 0; overflow: visible;
 }
 
+/* The policy links on /book-call, sitting under the calendar instead of in a
+   footer. .footer-links already handles the row itself; this only buys the
+   separation the removed footer's border and padding used to provide. */
+.booking-legal { margin-top: var(--sp-3); padding-bottom: var(--sp-4); }
+
 /* /book-call deliberately has NO one-screen / overflow:hidden treatment.
    It was tried and reverted: iClosed's flow does not end at the time picker,
    it continues into its booking questions, and pinning the page to the
