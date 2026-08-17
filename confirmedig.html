@@ -135,15 +135,19 @@
     <!-- =================================================================== -->
     <section aria-labelledby="steps-title">
       <div class="container">
-        <div class="card reveal">
+        <!-- PLACEHOLDER: NEEDS YOUR COPY — heading for the steps -->
+        <h2 id="steps-title" class="prep-title reveal">Three things to do right now</h2>
 
-          <!-- PLACEHOLDER: NEEDS YOUR COPY — heading for the steps -->
-          <h2 id="steps-title" class="prep-title">Three things to do right now</h2>
+        <!-- PLACEHOLDER START: NEEDS YOUR COPY — the three steps.
 
-          <!-- PLACEHOLDER START: NEEDS YOUR COPY — the three steps -->
-          <ol class="prep-steps">
+             Each step is its own card. They used to share one card with the
+             heading and the event details, which made three separate actions
+             read as a single wall of text with two hairlines in it. Separate
+             cards give each step its own edge, so "how far through am I" is
+             answerable at a glance. -->
+        <ol class="prep-steps prep-steps--cards">
 
-            <li class="prep-step">
+            <li class="prep-step card reveal">
               <span class="prep-icon" aria-hidden="true">1</span>
               <div class="prep-copy">
                 <h3>Join the WhatsApp group</h3>
@@ -161,7 +165,7 @@
               </div>
             </li>
 
-            <li class="prep-step">
+            <li class="prep-step card reveal">
               <span class="prep-icon" aria-hidden="true">2</span>
               <div class="prep-copy">
                 <h3>Add the event to your calendar</h3>
@@ -174,7 +178,7 @@
               </div>
             </li>
 
-            <li class="prep-step">
+            <li class="prep-step card reveal">
               <span class="prep-icon" aria-hidden="true">3</span>
               <div class="prep-copy">
                 <h3>Check your email to confirm your invite</h3>
@@ -224,9 +228,9 @@
           </ol>
           <!-- PLACEHOLDER END -->
 
-          <!-- Event details continue in the SAME card, separated only by a
-               hairline, so the block reads as one thing rather than two. -->
-          <div class="event-strip">
+        <!-- Event details get their own card under the steps, so the section
+             reads as: the three things to do, then when the thing is. -->
+        <div class="event-strip event-strip--card card reveal">
             <div class="ty-details">
               <div class="ty-detail-row">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
@@ -241,8 +245,6 @@
                 <span data-cfg="eventLocation">Online</span>
               </div>
             </div>
-          </div>
-
         </div>
       </div>
     </section>
