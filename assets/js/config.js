@@ -131,7 +131,7 @@ window.FUNNEL_CONFIG = {
 
      -07:00 is Pacific in August (PDT). Use -08:00 only from November, or the
      deadline lands an hour off the intended wall-clock time. */
-  replayDeadlineISO: "2026-08-16T23:59:00-07:00",
+  replayDeadlineISO: "2026-08-25T23:59:00-07:00",
 
   /* Shown where the player was once replayDeadlineISO has passed. */
   replayOfflineMessage: "The replay is now offline.",
