@@ -39,6 +39,11 @@ window.FUNNEL_CONFIG = {
      a run needs wording of its own, e.g. "September Bootcamp". */
   webinarTagLabel:   "",
 
+  /* The same webinar phrased as the action, shipped as webinar_optin_tag,
+     e.g. "August 13th webinar opt in". Also derived from webinarISO, so leave
+     this EMPTY unless a run needs its own wording. */
+  webinarOptinTagLabel: "",
+
   /* ---------------------------------------------------------------------------
      2) LIVE ROOM CAPACITY METER
      ---------------------------------------------------------------------------

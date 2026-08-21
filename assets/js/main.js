@@ -88,15 +88,32 @@
     }
   }
 
-  function webinarTag() {
-    var explicit = String(CFG.webinarTagLabel || "").trim();
-    if (looksConfigured(explicit)) return explicit;
+  /* "August 13th" — the shared half of both tags below, so they can never
+     disagree about which day the webinar is on. Empty string if webinarISO is
+     unset or malformed, which makes both tags empty rather than half-formed. */
+  function webinarDateWords() {
     var m = /^(\d{4})-(\d{2})-(\d{2})T/.exec(String(CFG.webinarISO || "").trim());
     if (!m) return "";
     var month = MONTH_NAMES[Number(m[2]) - 1];
     var day = Number(m[3]);
     if (!month || !(day >= 1 && day <= 31)) return "";
-    return month + " " + ordinalDay(day) + " Webinar";
+    return month + " " + ordinalDay(day);
+  }
+
+  // webinar_date -> "August 13th Webinar"
+  function webinarTag() {
+    var explicit = String(CFG.webinarTagLabel || "").trim();
+    if (looksConfigured(explicit)) return explicit;
+    var words = webinarDateWords();
+    return words ? words + " Webinar" : "";
+  }
+
+  // webinar_optin_tag -> "August 13th webinar opt in"
+  function webinarOptinTag() {
+    var explicit = String(CFG.webinarOptinTagLabel || "").trim();
+    if (looksConfigured(explicit)) return explicit;
+    var words = webinarDateWords();
+    return words ? words + " webinar opt in" : "";
   }
 
   /* -----------------------------------------------------------------------
@@ -2011,6 +2028,7 @@
   function boot() {
     // Derived, so it must exist before fillConfigText() writes it into inputs.
     CFG.webinarTag = webinarTag();
+    CFG.webinarOptinTag = webinarOptinTag();
     fillConfigText();
     initAttribution();   // before the forms exist in a submitted state
     flushWebhookQueue(); // re-send anything a dropped connection lost last time

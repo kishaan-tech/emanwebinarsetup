@@ -259,6 +259,10 @@
                      here by data-cfg-value. Sent as webinar_date for GHL /
                      ActiveCampaign tagging. -->
                 <input type="hidden" name="webinar_date" data-cfg-value="webinarTag" />
+                <!-- Same date phrased as the action, e.g. "August 13th webinar
+                     opt in". Its own field so the CRM can carry a "what they
+                     did" tag separately from a "which webinar" tag. -->
+                <input type="hidden" name="webinar_optin_tag" data-cfg-value="webinarOptinTag" />
                 <span class="hint" id="in-phone-hint">For text reminders only. We will not share your number.</span>
                 <span class="error-msg" id="in-phone-error" role="alert">Please enter a valid phone number for the country you picked.</span>
               </div>

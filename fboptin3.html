@@ -718,6 +718,10 @@
              data-cfg-value, so it re-tags itself when the webinar date moves.
              Sent as webinar_date for GHL / ActiveCampaign tagging. -->
         <input type="hidden" name="webinar_date" data-cfg-value="webinarTag" />
+        <!-- Same date, phrased as the action, e.g. "August 13th webinar opt in".
+             Kept as its own field so the CRM can carry a "what they did" tag
+             separately from a "which webinar" tag. -->
+        <input type="hidden" name="webinar_optin_tag" data-cfg-value="webinarOptinTag" />
 
         <!-- Bot trap. Positioned off-screen rather than display:none, because
              bots skip hidden inputs but happily fill visible-to-the-DOM ones.
