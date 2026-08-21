@@ -30,6 +30,15 @@ window.FUNNEL_CONFIG = {
   webinarTimeLabel:  "7:00 PM",           // shown wherever {WEBINAR_TIME} appears
   timezoneLabel:     "ET / 4:00 PM PT",                // short tz shown next to the time, e.g. PT / ET / GMT
 
+  /* Which webinar a lead signed up for, shipped with every submission as
+     webinar_date so GHL and ActiveCampaign can tag on it.
+
+     Normally leave this EMPTY: main.js derives "August 13th Webinar" from
+     webinarISO above, so moving the webinar re-tags every form automatically
+     and the tag can never disagree with the date on the page. Set it only when
+     a run needs wording of its own, e.g. "September Bootcamp". */
+  webinarTagLabel:   "",
+
   /* ---------------------------------------------------------------------------
      2) LIVE ROOM CAPACITY METER
      ---------------------------------------------------------------------------

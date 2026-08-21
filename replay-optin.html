@@ -239,6 +239,12 @@
              from a registration in the dashboard without reading pageUrl. -->
         <input type="hidden" name="optin_type" value="replay" />
 
+        <!-- Which webinar this lead signed up for, e.g. "August 13th Webinar".
+             Derived in main.js from webinarISO and written here by
+             data-cfg-value, so it re-tags itself when the webinar date moves.
+             Sent as webinar_date for GHL / ActiveCampaign tagging. -->
+        <input type="hidden" name="webinar_date" data-cfg-value="webinarTag" />
+
         <!-- Bot trap. Positioned off-screen rather than display:none, because
              bots skip hidden inputs but happily fill visible-to-the-DOM ones.
              A real visitor can never reach it (tabindex -1, aria-hidden), so any

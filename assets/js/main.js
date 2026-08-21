@@ -46,6 +46,57 @@
       var key = el.getAttribute("data-cfg-href");
       if (CFG[key]) { el.setAttribute("href", CFG[key]); }
     });
+    /* Set value on any input carrying data-cfg-value="key". This is how a
+       config value rides along in a form submission (the webinar tag below),
+       since collectFormFields() reads live input values. */
+    $all("[data-cfg-value]").forEach(function (el) {
+      var key = el.getAttribute("data-cfg-value");
+      if (CFG[key] !== undefined && CFG[key] !== null && CFG[key] !== "") {
+        el.value = CFG[key];
+      }
+    });
+  }
+
+  /* -----------------------------------------------------------------------
+     WEBINAR TAG  ("August 13th Webinar")
+
+     Ships with every submission as webinar_date, so GHL and ActiveCampaign can
+     tag a lead with the specific webinar they signed up for. Derived from
+     webinarISO rather than typed out, so moving the webinar re-tags every page
+     from the one value nobody can forget to update. CFG.webinarTagLabel
+     overrides it when a run needs wording of its own.
+
+     The date is read STRAIGHT OUT OF THE ISO STRING and never through Date().
+     webinarISO carries the event's own offset ("2026-08-13T19:00:00-04:00" is
+     7pm Eastern); parsing that and formatting in the visitor's timezone would
+     tag someone in Tokyo with the 14th while someone in Chicago gets the 13th,
+     splitting one webinar across two tags. The literal Y-M-D in the string is
+     the webinar's wall-clock date, which is the thing being named.
+     ----------------------------------------------------------------------- */
+  var MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"];
+
+  function ordinalDay(n) {
+    // 11th/12th/13th are the exception the %10 rule gets wrong.
+    var teens = n % 100;
+    if (teens >= 11 && teens <= 13) return n + "th";
+    switch (n % 10) {
+      case 1:  return n + "st";
+      case 2:  return n + "nd";
+      case 3:  return n + "rd";
+      default: return n + "th";
+    }
+  }
+
+  function webinarTag() {
+    var explicit = String(CFG.webinarTagLabel || "").trim();
+    if (looksConfigured(explicit)) return explicit;
+    var m = /^(\d{4})-(\d{2})-(\d{2})T/.exec(String(CFG.webinarISO || "").trim());
+    if (!m) return "";
+    var month = MONTH_NAMES[Number(m[2]) - 1];
+    var day = Number(m[3]);
+    if (!month || !(day >= 1 && day <= 31)) return "";
+    return month + " " + ordinalDay(day) + " Webinar";
   }
 
   /* -----------------------------------------------------------------------
@@ -1958,6 +2009,8 @@
      BOOT
      ----------------------------------------------------------------------- */
   function boot() {
+    // Derived, so it must exist before fillConfigText() writes it into inputs.
+    CFG.webinarTag = webinarTag();
     fillConfigText();
     initAttribution();   // before the forms exist in a submitted state
     flushWebhookQueue(); // re-send anything a dropped connection lost last time

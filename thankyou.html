@@ -254,6 +254,11 @@
                 <!-- Which country was picked. Dial codes are not unique (+1 is the US,
                      Canada and ~22 more), so the ISO code is what the dashboard needs. -->
                 <input type="hidden" name="phone_country_iso" value="US" />
+                <!-- Which webinar this lead signed up for, e.g. "August 13th
+                     Webinar". Derived in main.js from webinarISO and written
+                     here by data-cfg-value. Sent as webinar_date for GHL /
+                     ActiveCampaign tagging. -->
+                <input type="hidden" name="webinar_date" data-cfg-value="webinarTag" />
                 <span class="hint" id="in-phone-hint">For text reminders only. We will not share your number.</span>
                 <span class="error-msg" id="in-phone-error" role="alert">Please enter a valid phone number for the country you picked.</span>
               </div>
