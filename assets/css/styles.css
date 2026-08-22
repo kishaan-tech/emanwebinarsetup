@@ -1496,7 +1496,19 @@ dialog.modal {
 }
 /* Bumped alongside the line above so the pair still reads as one block; at
    14.5px it looked like a footnote once the headline grew. */
-.contact-notice__timer { margin: 0; font-size: clamp(15px, 2.2vw, 17px); line-height: 1.5; color: var(--ink-soft); }
+.contact-notice__timer { margin: 0; font-size: clamp(14px, 1.9vw, 16px); line-height: 1.5; color: var(--ink-soft); font-weight: 400; }
+
+/* Centred variant. The icon stops being a left-hand column and sits above the
+   text, because a centred block hanging off a left-aligned icon reads as a
+   mistake rather than a choice. */
+.contact-notice--center {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+}
+.contact-notice--center .contact-notice__body { justify-items: center; }
+.contact-notice--center .contact-notice__copy,
+.contact-notice--center .contact-notice__timer { max-width: 46ch; }
 .contact-notice__clock {
   font-weight: 700; color: var(--accent-strong);
   font-variant-numeric: tabular-nums;
@@ -1601,11 +1613,16 @@ dialog.modal {
    already separates it from the last step. */
 .event-strip--card {
   margin-top: var(--sp-3);
-  padding-top: 0;
   border-top: 0;
   max-width: 680px;
   margin-inline: auto;
+  /* MUST match .prep-steps--cards .prep-step, not .card's own sp-4/sp-5. The
+     step cards override that padding to be tighter, so inheriting .card here
+     inset this card's contents 8px further than the cards stacked above it and
+     nothing lined up down the left edge. */
+  padding: var(--sp-3);
 }
+@media (min-width: 720px) { .event-strip--card { padding: var(--sp-4); } }
 /* Content-sized rows that wrap as a group, NOT three forced columns.
    repeat(3, 1fr) was fine while this sat inside the full-width steps card, but
    the strip is its own 680px card now, so each column got about 180px — too
@@ -1615,7 +1632,7 @@ dialog.modal {
 .event-strip .ty-details {
   display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--sp-2) var(--sp-4);
-  justify-content: center;
+  justify-content: flex-start;
 }
 /* Flex items default to min-width:auto, which lets a long value push past the
    card edge instead of wrapping inside it. */
