@@ -1502,14 +1502,6 @@ dialog.modal {
   font-variant-numeric: tabular-nums;
 }
 
-/* Two numbered step boxes, then the event strip beneath them. */
-@media (min-width: 720px) {  }
-
-.event-strip .ty-details { display: grid; gap: var(--sp-2); }
-@media (min-width: 720px) {
-  .event-strip .ty-details { grid-template-columns: repeat(3, 1fr); align-items: center; }
-}
-
 /* Breakout videos: one per row by default so each plays large. */
 .video-stack { display: grid; gap: var(--sp-3); grid-template-columns: 1fr; }
 @media (min-width: 720px) {
@@ -1614,9 +1606,26 @@ dialog.modal {
   max-width: 680px;
   margin-inline: auto;
 }
-.event-strip .ty-details { display: grid; gap: var(--sp-2); }
-@media (min-width: 720px) {
-  .event-strip .ty-details { grid-template-columns: repeat(3, 1fr); align-items: center; }
+/* Content-sized rows that wrap as a group, NOT three forced columns.
+   repeat(3, 1fr) was fine while this sat inside the full-width steps card, but
+   the strip is its own 680px card now, so each column got about 180px — too
+   narrow for "TUESDAY, August 25, 2026" beside a 20px icon, and the date broke
+   mid-line. Flex sizes each row to its own text and drops a whole row to the
+   next line when width runs out, which holds for any date or timezone string. */
+.event-strip .ty-details {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  justify-content: center;
+}
+/* Flex items default to min-width:auto, which lets a long value push past the
+   card edge instead of wrapping inside it. */
+.event-strip .ty-detail-row,
+.event-strip .ty-detail-row span { min-width: 0; }
+@media (max-width: 559px) {
+  /* One per line and left-aligned, so the icons form a column to read down. */
+  .event-strip .ty-details {
+    flex-direction: column; align-items: flex-start; justify-content: flex-start;
+  }
 }
 
 /* ---- mail provider links (confirmation page, step 1) --------------------
