@@ -144,9 +144,16 @@ window.FUNNEL_CONFIG = {
      teaser stops opening the form. A page already open when it passes is taken
      down in place, so leaving the tab open is not a way to keep watching.
 
-     -07:00 is Pacific in August (PDT). Use -08:00 only from November, or the
-     deadline lands an hour off the intended wall-clock time. */
-  replayDeadlineISO: "2026-08-25T23:59:00-07:00",
+     KEEP THIS 72 HOURS AFTER webinarISO. The /replay-optin headline promises a
+     "72-hour" replay, and the two are separate values, so moving the webinar
+     without moving this one silently breaks the promise. It already did once:
+     when the webinar moved to 25 Aug this still read 25 Aug 23:59 PT, which
+     would have killed the replay about three hours after the session ended.
+
+     -04:00 is Eastern in August (EDT), matching webinarISO. Use -05:00 only
+     from November, or the deadline lands an hour off the intended wall clock.
+     8:00 PM Eastern on the 28th is exactly 72 hours after 8:00 PM on the 25th. */
+  replayDeadlineISO: "2026-08-28T20:00:00-04:00",
 
   /* Shown where the player was once replayDeadlineISO has passed. */
   replayOfflineMessage: "The replay is now offline.",
