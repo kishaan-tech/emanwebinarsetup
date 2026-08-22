@@ -21,14 +21,15 @@ window.FUNNEL_CONFIG = {
                          ET = -04:00 (summer) / -05:00 (winter)
      The three "Label" fields below are what humans SEE in the copy. Keep them
      in sync with webinarISO by hand (they are display-only text). */
-  /* 6:00 PM Eastern = 3:00 PM Pacific. NOTE the offset is -04:00, not -05:00:
-     August is daylight saving, so Eastern is EDT. Writing the literal "EST"
-     offset here would push the countdown and the calendar invite an hour late. */
-  webinarISO:        "2026-08-13T19:00:00-04:00",
-  webinarDateLabel:  "August 13, 2026",  // shown wherever {WEBINAR_DATE} appears
-  webinarDayLabel:   "THURSDAY",         // day of the week in the "LIVE ON ___" heading (keep it matching webinarISO)
-  webinarTimeLabel:  "7:00 PM",           // shown wherever {WEBINAR_TIME} appears
-  timezoneLabel:     "ET / 4:00 PM PT",                // short tz shown next to the time, e.g. PT / ET / GMT
+  /* 8:00 PM Eastern = 5:00 PM Pacific. NOTE the offset is -04:00, not -05:00:
+     August is daylight saving, so Eastern is EDT even though people say "EST".
+     Writing the literal EST offset here would push the countdown and the
+     calendar invite an hour late. */
+  webinarISO:        "2026-08-25T20:00:00-04:00",
+  webinarDateLabel:  "August 25, 2026",  // shown wherever {WEBINAR_DATE} appears
+  webinarDayLabel:   "TUESDAY",          // day of the week in the "LIVE ON ___" heading (keep it matching webinarISO)
+  webinarTimeLabel:  "8:00 PM",           // shown wherever {WEBINAR_TIME} appears
+  timezoneLabel:     "ET / 5:00 PM PT",                // short tz shown next to the time, e.g. PT / ET / GMT
 
   /* Which webinar a lead signed up for, shipped with every submission as
      webinar_date so GHL and ActiveCampaign can tag on it.
