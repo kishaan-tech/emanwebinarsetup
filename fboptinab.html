@@ -313,16 +313,17 @@
     <section aria-labelledby="bonus-title">
       <div class="container">
         <div class="section-head reveal">
-          <h2 id="bonus-title">Four things you get for showing up live</h2>
+          <h2 id="bonus-title">Four Things You Get For Showing Up Live</h2>
         </div>
 
         <!-- PLACEHOLDER START: bonuses -->
         <!-- No `reveal` class on these cards on purpose: this grid has its own
              observer (initBonusGrid, keyed off [data-bonus-grid] + .is-in). Two
-             observers on the same elements would fight. -->
+             observers on the same elements would fight.
+             --i is the stagger index, so it has to run 0..3 in DOM order. -->
         <div class="bonus-grid bonus-grid--4" data-bonus-grid>
 
-          <!-- 1. flag + warning: the original red-flag icon, restored -->
+          <!-- 1. flag + warning -->
           <div class="card bonus" style="--i:0">
             <div class="icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -336,24 +337,8 @@
             <p>What Eman checks before wiring money to a factory he's never met. Certifications, sample protocol, payment terms, and the signals that tell you a supplier is going to cost you.</p>
           </div>
 
-          <!-- 2. chat/question. Carries the orange fill and the MOST VALUED badge. -->
-          <div class="card bonus bonus--featured" style="--i:1">
-            <span class="tag">Most valued</span>
-            <div class="icon-wrap" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>
-                <path d="M9.2 9.6a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 3.9"/>
-                <path d="M12 17.2h.01"/>
-              </svg>
-            </div>
-            <h3>Live Q&amp;A with Eman</h3>
-            <p>When the training's done, Eman opens the floor and answers your questions live. Bring your situation, your category, and your numbers, and get his read on your next move.</p>
-          </div>
-
-          <!-- 3. price tag with a downward arrow: price per unit coming down.
-               Same line-art language as the others (24x24 box, fill none,
-               stroke-width 2, round caps and joins). -->
-          <div class="card bonus" style="--i:2">
+          <!-- 2. price tag with a downward arrow: price per unit coming down -->
+          <div class="card bonus" style="--i:1">
             <div class="icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12.6 2.6A2 2 0 0 0 11.2 2H4.4A2.4 2.4 0 0 0 2 4.4v6.8a2 2 0 0 0 .6 1.4l8.5 8.5a2.3 2.3 0 0 0 3.3 0l6.4-6.4a2.3 2.3 0 0 0 0-3.3z"/>
@@ -365,8 +350,8 @@
             <p>The scripts Eman uses to bring the price per unit down. On Amazon your margin is the business, and a few dollars off each unit saves thousands over a single order.</p>
           </div>
 
-          <!-- 4. chart + magnifier -->
-          <div class="card bonus" style="--i:3">
+          <!-- 3. chart + magnifier -->
+          <div class="card bonus" style="--i:2">
             <div class="icon-wrap" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 20h18"/>
@@ -376,7 +361,21 @@
               </svg>
             </div>
             <h3>The Demand Validation Checklist</h3>
-            <p>How to confirm real demand exists in a market before you spend a dollar. The data that tells you whether buyers are actually there, so you validate with numbers instead of a guess.</p>
+            <p>How to confirm real demand exists in a pocket within a saturated market before you deploy a dollar of capital. The data that tells you whether buyers are actually there, so you validate with numbers instead of a guess.</p>
+          </div>
+
+          <!-- 4. chat/question. Carries the orange fill and the MOST VALUED badge -->
+          <div class="card bonus bonus--featured" style="--i:3">
+            <span class="tag">Most valued</span>
+            <div class="icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>
+                <path d="M9.2 9.6a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.3-2.7 3.9"/>
+                <path d="M12 17.2h.01"/>
+              </svg>
+            </div>
+            <h3>Live Q&amp;A with Eman</h3>
+            <p>When the training's done, Eman opens the floor for a private LIVE Q&amp;A session and answers your questions live so you can get clarity.</p>
           </div>
 
         </div>
