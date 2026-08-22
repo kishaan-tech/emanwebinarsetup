@@ -927,7 +927,12 @@
      CONFIRMATION SPLIT
 
      The capital question (name="capital_10k" on the registration form) decides
-     which confirmation page a submission lands on:
+     which confirmation page a submission lands on.
+
+     The question asks about $15,000 as of 2026-08-22; the key kept its original
+     name because it is also the dashboard column and the Zapier mapping, and
+     renaming it in the markup alone would silently break both. It identifies
+     the question, not the amount.
 
        "yes" -> confirmedp.html   the pixelled TYP. Base pixel PLUS the Lead /
                                   SubmitApplication / CompleteRegistration
