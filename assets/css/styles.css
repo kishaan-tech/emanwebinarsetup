@@ -1475,7 +1475,10 @@ dialog.modal {
 
 /* "You'll get a call from ..." */
 .contact-notice {
-  display: grid; grid-template-columns: auto 1fr; gap: var(--sp-2);
+  /* Single column since the phone icon was removed. It was `auto 1fr` for the
+     icon-then-text pair; left as-is the body would have landed in the `auto`
+     column and shrink-wrapped instead of filling the box. */
+  display: grid; grid-template-columns: 1fr; gap: var(--sp-2);
   align-items: start;
   margin-top: var(--sp-3);
   padding: var(--sp-3);
@@ -1483,7 +1486,6 @@ dialog.modal {
   border-radius: var(--radius);
   background: var(--accent-wash-soft);
 }
-.contact-notice__icon { width: 26px; height: 26px; color: var(--accent-strong); flex: none; }
 .contact-notice__body { display: grid; gap: 4px; }
 /* Bold and in full-strength ink: this is the line that has to land, so it is
    sized to match h2 exactly (clamp 24/4.4vw/34) rather than sitting under it.
@@ -1502,7 +1504,6 @@ dialog.modal {
    text, because a centred block hanging off a left-aligned icon reads as a
    mistake rather than a choice. */
 .contact-notice--center {
-  grid-template-columns: 1fr;
   justify-items: center;
   text-align: center;
 }
