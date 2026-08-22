@@ -23,19 +23,21 @@ do not add redirects for them. Two attributes on `<html>` drive the difference �
 (overrides the yes/no split, so organic always lands on `confirmedig.html`). The organic pages
 are **copies**, not includes: a copy or asset change has to be made in both.
 `fboptin3.html`/`fboptin5.html`/`fboptin6.html`/`fboptinaa.html`/`fboptinab.html`/
-`fboptinba.html` are further copies of the paid page, so a shared copy edit now has to land in
-EIGHT files: `fboptin.html`, `fboptin3.html`, `fboptin5.html`, `fboptin6.html`,
-`fboptinaa.html`, `fboptinab.html`, `fboptinba.html`, `igoptin.html`.
+`fboptinba.html`/`fboptinda.html` are further copies of the paid page, so a shared copy edit now
+has to land in NINE files: `fboptin.html`, `fboptin3.html`, `fboptin5.html`, `fboptin6.html`,
+`fboptinaa.html`, `fboptinab.html`, `fboptinba.html`, `fboptinda.html`, `igoptin.html`.
 
 ## File map
 - `fboptin.html` / `thankyou.html` — the two pages.
 - `igoptin.html` / `confirmedig.html` — the organic variants (copies of `fboptin.html` and
   `confirmednp.html` with the Meta Pixel block and the six Meta hidden inputs removed).
 - `fboptin3.html` / `fboptin5.html` / `fboptin6.html` / `fboptinaa.html` / `fboptinab.html` /
-  `fboptinba.html` —
+  `fboptinba.html` / `fboptinda.html` —
   copies of `fboptin.html` differing only in hero copy. `aa` and `ab` share one headline (the
   "brands they actually own" angle) and differ only in subhead, isolating that as the variable;
-  `ba` is a second headline in that set (scaling without headcount). `5` and `6` change the subhead's last clause; `3` changes the headline and the
+  `ba` is a second headline in that set (scaling without headcount) and `da` a fourth
+  (commission earners, compounding instead of resetting to zero) — the letters read
+  headline-then-subhead. `da` is the only variant naming a narrower audience. `5` and `6` change the subhead's last clause; `3` changes the headline and the
   subhead. Same Pixel, same attribution, same yes/no split. Told apart in the dashboard by the
   `page` / `pageUrl` keys already in the envelope.
 - `replay-optin.html` / `replay.html` / `book-call.html` — the post-webinar replay funnel.
