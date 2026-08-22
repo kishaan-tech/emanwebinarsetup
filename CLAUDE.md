@@ -21,17 +21,19 @@ config, same relay, but **no Pixel and no Meta fields**. Both slugs come free fr
 do not add redirects for them. Two attributes on `<html>` drive the difference — `data-organic`
 (main.js reads it into `IS_ORGANIC` and skips every Meta branch) and `data-confirm-page`
 (overrides the yes/no split, so organic always lands on `confirmedig.html`). The organic pages
-are **copies**, not includes: a copy or asset change has to be made in both. `fboptin5.html` and
-`fboptin3.html`/`fboptin5.html`/`fboptin6.html` are further copies of the paid page, so a shared
-copy edit now has to land in FIVE files: `fboptin.html`, `fboptin3.html`, `fboptin5.html`,
-`fboptin6.html`, `igoptin.html`.
+are **copies**, not includes: a copy or asset change has to be made in both.
+`fboptin3.html`/`fboptin5.html`/`fboptin6.html`/`fboptinaa.html`/`fboptinab.html` are further
+copies of the paid page, so a shared copy edit now has to land in SEVEN files: `fboptin.html`,
+`fboptin3.html`, `fboptin5.html`, `fboptin6.html`, `fboptinaa.html`, `fboptinab.html`,
+`igoptin.html`.
 
 ## File map
 - `fboptin.html` / `thankyou.html` — the two pages.
 - `igoptin.html` / `confirmedig.html` — the organic variants (copies of `fboptin.html` and
   `confirmednp.html` with the Meta Pixel block and the six Meta hidden inputs removed).
-- `fboptin3.html` / `fboptin5.html` / `fboptin6.html` — copies of `fboptin.html` differing only
-  in hero copy. `5` and `6` change the subhead's last clause; `3` changes the headline and the
+- `fboptin3.html` / `fboptin5.html` / `fboptin6.html` / `fboptinaa.html` / `fboptinab.html` —
+  copies of `fboptin.html` differing only in hero copy. `aa` and `ab` share one headline (the
+  "brands they actually own" angle) and differ only in subhead, isolating that as the variable. `5` and `6` change the subhead's last clause; `3` changes the headline and the
   subhead. Same Pixel, same attribution, same yes/no split. Told apart in the dashboard by the
   `page` / `pageUrl` keys already in the envelope.
 - `replay-optin.html` / `replay.html` / `book-call.html` — the post-webinar replay funnel.
