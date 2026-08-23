@@ -136,12 +136,6 @@ memory `eman-la-brand-operator` for the full list.
   the two-column grid is shorter (0.132 at 1280x720, i.e. barely). Timing the reveal is the
   negative bottom `rootMargin`'s job; it is height-independent, `threshold` is not.
 
-- **The capital question asks $15,000 but its field is named `capital_10k`** (threshold raised
-  2026-08-22). The name is the dashboard column, the Zapier mapping, the `sessionStorage` key
-  `tbo_capital_10k` and the `confirmedp`/`confirmednp` split in `main.js`, so renaming it in the
-  markup alone would silently drop the answer downstream. Treat it as an identifier for the
-  question, not for the amount; changing it means changing the dashboard and the Zaps in the same
-  pass.
 - **Every visible form field is REQUIRED** (2026-08-09), on all four opt-in pages and the
   `thankyou.html` intake form. Both forms carry `novalidate`, so the browser enforces nothing and
   `initForm()` / the intake handler in `main.js` are the ONLY gate: adding a `required` attribute

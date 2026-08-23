@@ -712,15 +712,9 @@
              because unchecked cannot be told apart from unanswered, and a select
              costs an extra tap on mobile. REQUIRED as of 2026-08-09: an answer
              is now mandatory, so "" reaches the dashboard only if someone posts
-             to the relay directly, never from this form.
-
-             The THRESHOLD moved to $15,000 on 2026-08-22 but the field is still
-             named capital_10k on purpose. That key is the dashboard column, the
-             Zapier mapping and the confirmedp/confirmednp split in main.js, so
-             renaming it here alone would silently drop the answer downstream.
-             Read the name as "the capital question", not as the amount. -->
+             to the relay directly, never from this form. -->
         <fieldset class="field choice-field" aria-describedby="reg-capital-error">
-          <legend>To help us tailor this training better to your situation, do you have at least $15,000 USD in accessible capital set aside to deploy into launching your first product?</legend>
+          <legend>To help us tailor this training better to your situation, do you have at least $10,000 USD in accessible capital set aside to deploy into launching your first product?</legend>
           <div class="choice-row">
             <label class="choice">
               <input type="radio" name="capital_10k" value="yes" required />
