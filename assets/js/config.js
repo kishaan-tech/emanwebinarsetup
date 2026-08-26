@@ -160,7 +160,7 @@ window.FUNNEL_CONFIG = {
 
   /* The replay video. A Wistia media id (the code in the embed URL), not a full
      URL. While it holds the placeholder the player area shows a labelled box. */
-  replayVideoId: "st3vvcu3q9",
+  replayVideoId: "vu4aaivfx4",
 
   /* Where every "Book my call" button goes. The iClosed event link.
      book-call.html mounts this same URL as an inline iClosed widget. */
