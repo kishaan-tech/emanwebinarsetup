@@ -66,20 +66,14 @@
   <main>
 
     <!-- =================================================================== -->
-    <!-- URGENCY BAR: the replay expires                                     -->
-    <!-- data-countdown names the config key, so this counts to              -->
-    <!-- replayDeadlineISO while the webinar pages still count to webinarISO -->
+    <!-- HERO. No countdown: the replay is evergreen (replayDeadlineISO empty). -->
     <!-- =================================================================== -->
-    <section class="hero hero--top" aria-labelledby="offline-title">
+    <section class="hero hero--top" aria-labelledby="hero-title">
       <div class="container center">
         <span class="pill pill--breathe reveal">
           <span class="dot" aria-hidden="true"></span>
-          <span class="pill-text">Replay goes offline soon</span>
+          <span class="pill-text">Training replay</span>
         </span>
-        <h2 id="offline-title" class="sr-only">Time remaining on the replay</h2>
-        <div class="countdown-label" aria-hidden="true">Going offline in</div>
-        <div class="countdown" data-countdown="replayDeadlineISO"
-             data-countdown-over="The replay is now offline."></div>
 
         <h1 id="hero-title" class="reveal">
           The full training replay, plus what to do <span class="hl">next</span>
@@ -201,9 +195,6 @@
             <!-- PLACEHOLDER -->Bring the product you are considering, or none at all. The call is
             to work out whether this is the right move for your capital and your time.
           </p>
-          <div class="countdown-label" aria-hidden="true">Replay offline in</div>
-          <div class="countdown" data-countdown="replayDeadlineISO"
-               data-countdown-over="The replay is now offline."></div>
           <div class="cta-cluster" style="margin-top:var(--sp-3)">
             <a class="btn btn--on-accent btn--fx" href="book-call.html">
               <span class="btn-label"><!-- PLACEHOLDER -->Book my call</span>

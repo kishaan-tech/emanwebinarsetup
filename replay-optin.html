@@ -70,32 +70,22 @@
   <main>
 
     <!-- =================================================================== -->
-    <!-- HERO: urgency, the promise, and the locked replay                   -->
-    <!-- data-countdown names the config key, so this counts to              -->
-    <!-- replayDeadlineISO while the webinar pages still count to webinarISO -->
+    <!-- HERO: the promise and the locked replay                             -->
+    <!-- No countdown: the replay is evergreen (replayDeadlineISO is empty).  -->
     <!-- =================================================================== -->
     <section class="hero hero--top hero--replay" aria-labelledby="hero-title">
       <div class="container center">
         <span class="pill pill--breathe reveal">
           <span class="dot" aria-hidden="true"></span>
-          <!-- The date comes from config like every other editable value, so the
-               pill re-dates itself when webinarDateLabel changes. -->
-          <span class="pill-text"><!-- PLACEHOLDER -->For those who missed the live training on
-            <span data-cfg="webinarDateLabel">August 25, 2026</span></span>
+          <span class="pill-text"><!-- PLACEHOLDER -->For those who missed the live training</span>
         </span>
 
-        <h2 id="offline-title" class="sr-only">Time remaining on the replay</h2>
-        <div class="countdown-label" aria-hidden="true">Going offline in</div>
-        <div class="countdown" data-countdown="replayDeadlineISO"
-             data-countdown-over="The replay is now offline."></div>
-
         <h1 id="hero-title" class="reveal">
-          <!-- PLACEHOLDER -->Access the limited time <span class="hl">72-hour</span>
-          live training replay
+          <!-- PLACEHOLDER -->Watch the full <span class="hl">live training</span> replay
         </h1>
         <p class="subhead reveal">
           <!-- PLACEHOLDER -->You missed the live training, but you still have a chance. Watch the
-          full replay below. It is only up for a limited time.
+          full replay below.
         </p>
 
         <!-- The locked replay. .replay-teaser is a poster and a button, never a

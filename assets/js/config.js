@@ -134,26 +134,19 @@ window.FUNNEL_CONFIG = {
      The three pages people get sent AFTER the webinar: a gate that promises the
      replay, the replay itself, and the call booker.
 
-     replayDeadlineISO drives the "Going offline in" countdown on the first two.
-     Same format and same timezone rule as webinarISO: get the offset wrong and
-     the timer is out by an hour. Once it passes, both pages swap the timer for
-     the data-countdown-over message instead of showing zeros.
+     replayDeadlineISO is the replay's expiry. EMPTY means EVERGREEN: the replay
+     never goes offline, and the countdowns are removed from both pages to match.
 
-     It also GATES the replay, not just the countdown: past this moment /replay
-     renders replayOfflineMessage where the player was, and the /replay-optin
-     teaser stops opening the form. A page already open when it passes is taken
-     down in place, so leaving the tab open is not a way to keep watching.
+     To put a deadline back, set a full ISO timestamp with the offset, e.g.
+     "2026-11-14T20:00:00-05:00", and the gate re-arms on its own: past that
+     moment /replay renders replayOfflineMessage where the player was and the
+     /replay-optin teaser stops opening the form, taking an already-open tab
+     down in place. You would also need to restore the countdown markup and the
+     time-limited copy on both pages, which this change removed.
 
-     KEEP THIS 72 HOURS AFTER webinarISO. The /replay-optin headline promises a
-     "72-hour" replay, and the two are separate values, so moving the webinar
-     without moving this one silently breaks the promise. It already did once:
-     when the webinar moved to 25 Aug this still read 25 Aug 23:59 PT, which
-     would have killed the replay about three hours after the session ended.
-
-     -04:00 is Eastern in August (EDT), matching webinarISO. Use -05:00 only
-     from November, or the deadline lands an hour off the intended wall clock.
-     8:00 PM Eastern on the 28th is exactly 72 hours after 8:00 PM on the 25th. */
-  replayDeadlineISO: "2026-08-28T20:00:00-04:00",
+     Same timezone rule as webinarISO if you do: -04:00 is Eastern in summer,
+     -05:00 from November. Get it wrong and the deadline lands an hour out. */
+  replayDeadlineISO: "",
 
   /* Shown where the player was once replayDeadlineISO has passed. */
   replayOfflineMessage: "The replay is now offline.",

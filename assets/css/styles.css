@@ -333,21 +333,18 @@ section { padding-block: var(--section-y); }
 .hero h1 { margin-bottom: var(--sp-3); }
 .hero .subhead { font-size: clamp(17px, 2.4vw, 20px); color: var(--ink-soft); max-width: var(--measure); margin-inline: auto; }
 
-/* /replay-optin stacks five things before the fold (pill, countdown label,
-   countdown, headline, subhead) where the opt-in pages stack three, and at the
-   shared --sp-2 rhythm that reads as one crowded block. These rules only widen
-   the gaps; nothing here changes size, order or alignment. */
+/* /replay-optin's hero at a wider rhythm than the shared --sp-2, which read as
+   one crowded block. The countdown rules that used to live here went with the
+   countdown when the replay became evergreen; only pill, h1 and subhead stack
+   above the teaser now. Gaps only, nothing here changes size or order. */
 .hero--replay { padding-top: var(--sp-4); }
 .hero--replay .pill { margin-bottom: var(--sp-4); }
-.hero--replay .countdown-label { margin-bottom: var(--sp-3); }
-.hero--replay .countdown { margin-bottom: var(--sp-5); }
 .hero--replay h1 { margin-bottom: var(--sp-3); }
 .hero--replay .subhead { margin-bottom: var(--sp-5); }
 @media (max-width: 619px) {
   /* Same rhythm, one step down, so the teaser still starts near the fold. */
   .hero--replay { padding-top: var(--sp-3); }
   .hero--replay .pill { margin-bottom: var(--sp-3); }
-  .hero--replay .countdown { margin-bottom: var(--sp-4); }
   .hero--replay .subhead { margin-bottom: var(--sp-4); }
 }
 
