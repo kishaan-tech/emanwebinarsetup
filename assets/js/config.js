@@ -27,7 +27,7 @@ window.FUNNEL_CONFIG = {
      calendar invite an hour late. */
   webinarISO:        "2026-08-25T20:00:00-04:00",
   webinarDateLabel:  "August 25, 2026",  // shown wherever {WEBINAR_DATE} appears
-  webinarDayLabel:   "TUESDAY",          // day of the week in the "LIVE ON ___" heading (keep it matching webinarISO)
+  webinarDayLabel:   "THURSDAY",          // day of the week in the "LIVE ON ___" heading (keep it matching webinarISO)
   webinarTimeLabel:  "8:00 PM",           // shown wherever {WEBINAR_TIME} appears
   timezoneLabel:     "ET / 5:00 PM PT",                // short tz shown next to the time, e.g. PT / ET / GMT
 
