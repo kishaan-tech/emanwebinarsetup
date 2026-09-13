@@ -29,11 +29,14 @@ of them: `fboptin.html`, `fboptin3.html`, `fboptin5.html`, `fboptin6.html`, `fbo
 `fboptin-b3v1.html` … `fboptin-b3v14.html`.
 
 **Do not hand-edit the clones.** Edit `fboptin.html`, then run
-`python3 tools/sync-clones.py`, which copies its body into all 19 byte-identical clones (the 14
-`b3v` ones and the 5 lettered ones) while leaving each file's own header comment alone.
-`--check` reports drift without writing and exits non-zero, so it works as a pre-push check.
-`fboptin3/5/6` and `igoptin` are NOT in that set: 3/5/6 still hold their own hero copy and
-igoptin differs structurally (no Pixel, 14 attribution fields), so those four stay manual.
+`python3 tools/sync-clones.py`, which copies its body into all 22 byte-identical clones while
+leaving each file's own header comment alone. `--check` reports drift without writing and exits
+non-zero, so it works as a pre-push check.
+
+The universal headline (2026-09-13) erased the hero copy that made `fboptin3/5/6` variants, so
+they are in the synced set now too. **`igoptin.html` is the only paid-page copy that stays
+manual**, because it differs structurally rather than in copy: no Pixel and 14 attribution
+fields instead of 20. Any shared edit has to be applied to it by hand.
 
 ## File map
 - `fboptin.html` / `thankyou.html` — the two pages.
