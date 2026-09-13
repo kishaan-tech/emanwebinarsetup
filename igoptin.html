@@ -698,26 +698,6 @@
           <span class="error-msg" id="reg-phone-error" role="alert">Please enter a valid phone number for the country you picked.</span>
         </div>
 
-        <!-- Qualifying question. Two radios styled as a segmented control: one
-             tap, both options visible, no native picker. A checkbox was avoided
-             because unchecked cannot be told apart from unanswered, and a select
-             costs an extra tap on mobile. REQUIRED as of 2026-08-09: an answer
-             is now mandatory, so "" reaches the dashboard only if someone posts
-             to the relay directly, never from this form. -->
-        <fieldset class="field choice-field" aria-describedby="reg-capital-error">
-          <legend>To help us tailor this training better to your situation, do you have at least $10,000 USD in accessible capital set aside to deploy into launching your first product?</legend>
-          <div class="choice-row">
-            <label class="choice">
-              <input type="radio" name="capital_10k" value="yes" required />
-              <span>Yes</span>
-            </label>
-            <label class="choice">
-              <input type="radio" name="capital_10k" value="no" required />
-              <span>No</span>
-            </label>
-          </div>
-          <span class="error-msg" id="reg-capital-error" role="alert">Please choose Yes or No.</span>
-        </fieldset>
 
         <!-- ATTRIBUTION (hidden, never shown to the visitor).
              Populated by initAttribution() in assets/js/main.js:

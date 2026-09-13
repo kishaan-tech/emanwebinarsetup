@@ -56,7 +56,12 @@
       font-size: 16px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      /* dvh, not vh: on mobile Safari/Chrome the toolbars are excluded from dvh
+         but not from vh, and vh here made the action bar sit just under the
+         fold — the exact thing this layout exists to prevent. */
       min-height: 100vh;
+      min-height: 100dvh;
+      display: flex; flex-direction: column;
     }
 
     /* ---------------------------------------------------------------------
@@ -89,7 +94,15 @@
       color: var(--ink-faint);
     }
 
-    .wrap { max-width: 620px; margin: 0 auto; padding: var(--sp-4) var(--sp-3) var(--sp-5); }
+    .wrap {
+      max-width: 620px; width: 100%; margin: 0 auto;
+      padding: var(--sp-4) var(--sp-3) var(--sp-3);
+      /* min-height:0 at every level of the chain, or a flex child refuses to
+         shrink below its content and the overflow returns. */
+      flex: 1 1 auto; min-height: 0;
+      display: flex; flex-direction: column;
+    }
+    #survey { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
     .masthead { margin-bottom: var(--sp-4); }
     .masthead h1 { margin: 0 0 var(--sp-1); font-size: clamp(20px, 4.4vw, 26px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
@@ -100,7 +113,14 @@
        a class so assistive tech skips the inactive ones outright.
        --------------------------------------------------------------------- */
     .step[hidden] { display: none; }
-    .step { animation: rise 240ms ease both; }
+    .step {
+      animation: rise 240ms ease both;
+      flex: 1 1 auto; min-height: 0;
+      /* Only engages when a step genuinely cannot fit (small screen, large
+         text). Everything else stays on one screen. */
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
     .step__q {
@@ -195,7 +215,18 @@
     .choice-error { margin-top: 10px; }
 
     /* --- actions --------------------------------------------------------- */
-    .actions { margin-top: var(--sp-4); display: flex; align-items: center; gap: var(--sp-2); }
+    .actions {
+      flex: 0 0 auto;
+      position: sticky; bottom: 0;
+      margin-top: var(--sp-3);
+      padding-top: var(--sp-3);
+      /* Opaque, so an overscrolling step passes behind rather than through it. */
+      background: var(--bg);
+      border-top: 1px solid transparent;
+      display: flex; align-items: center; gap: var(--sp-2);
+    }
+    /* The hairline only appears once there is something scrolled behind it. */
+    .is-scrollable .actions { border-top-color: var(--line); }
     .btn {
       appearance: none; border: 0; cursor: pointer;
       background: var(--accent); color: #150A00;
@@ -236,11 +267,46 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
 
-    @media (max-width: 480px) {
-      .progress { padding: var(--sp-2) var(--sp-2) 12px; }
-      .wrap { padding: var(--sp-3) var(--sp-2) var(--sp-5); }
-      .actions { gap: var(--sp-1); }
-      .btn { padding: 14px 20px; }
+    /* ---------------------------------------------------------------------
+       MOBILE FIT
+
+       Target: question, every option and the button all on one screen at
+       375x667, so nobody scrolls to answer. The savings come from the masthead
+       (which only earns its space on the first screen), a tighter rhythm, and
+       slightly denser cards. Tap targets stay at 48px and inputs stay at 16px,
+       both of which are floors: below 48px the cards get hard to hit, and below
+       16px iOS zooms the page on focus.
+       --------------------------------------------------------------------- */
+    @media (max-width: 560px) {
+      .progress { padding: 12px var(--sp-2) 10px; }
+      .wrap { padding: var(--sp-2) var(--sp-2) var(--sp-2); }
+      .masthead { margin-bottom: var(--sp-3); }
+      .masthead h1 { font-size: 19px; }
+      .masthead p { font-size: 13px; }
+      /* Past the first screen the question carries the context on its own. */
+      body.is-advanced .masthead { display: none; }
+
+      .step__q { font-size: 18px; }
+      .step__q + .options, .step__q + .fields,
+      legend + .options { margin-top: var(--sp-2); }
+      .step__help { margin-bottom: var(--sp-2); font-size: 13px; }
+
+      .options { gap: 8px; }
+      .option__face { padding: 11px 13px; gap: 10px; font-size: 14.5px; min-height: 48px; }
+      .fields { gap: 12px; }
+      .field textarea { min-height: 104px; }
+
+      .actions { gap: var(--sp-1); margin-top: var(--sp-2); padding-top: var(--sp-2); padding-bottom: 4px; }
+      .btn { padding: 13px 20px; min-height: 48px; }
+    }
+
+    /* Very short screens (landscape phones, 3rd-gen SE): drop the masthead
+       outright and tighten again, rather than let the button slip below. */
+    @media (max-height: 640px) {
+      .masthead { display: none; }
+      .progress { padding: 10px var(--sp-2) 8px; }
+      .options { gap: 7px; }
+      .option__face { padding: 10px 13px; min-height: 48px; }
     }
   </style>
 </head>
@@ -566,6 +632,21 @@
       var last = at === order.length - 1;
       nextBtn.textContent = last ? "Submit" : "Next →";
       backBtn.hidden = at === 0;
+
+      /* Mobile reclaims the masthead's height past the first screen, where the
+         question already carries the context. Kept here so visibility, the bar
+         and the chrome can never disagree about which step is showing. */
+      document.body.classList.toggle("is-advanced", at > 0);
+
+      /* Only draws the hairline above the action bar when the step actually
+         scrolls, so a step that fits shows no divider at all. Measured after
+         paint, since the step was display:none a moment ago and would report a
+         zero height. */
+      requestAnimationFrame(function () {
+        var el = $("#step-" + current);
+        var scrolls = !!el && el.scrollHeight > el.clientHeight + 1;
+        document.body.classList.toggle("is-scrollable", scrolls);
+      });
     }
 
     function focusStep() {
