@@ -783,6 +783,33 @@ wistia-player[media-id='vu4aaivfx4']:not(:defined) { background-image: url('http
   .replay-teaser__play { display: none; }
 }
 
+/* ---------------------------------------------------------------------------
+   SURVEY EMBED (the confirmation pages' "Your Next Steps" card)
+
+   brand-operator-survey.html in an iframe. It is a multi-step form, so its own
+   height changes as the visitor moves through it, and a same-origin iframe
+   cannot resize itself from the inside without a postMessage handshake on both
+   ends. Rather than add that, the frame is given a fixed height tall enough for
+   the LONGEST step (the five-option experience question) and the survey scrolls
+   internally on anything shorter. min() stops it eating a whole short laptop
+   window.
+   --------------------------------------------------------------------------- */
+.survey-embed {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  /* Matches the survey's own #0D0D0D, so the frame does not flash white while
+     it loads. */
+  background: #0D0D0D;
+  height: min(680px, 86vh);
+}
+.survey-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+@media (max-width: 559px) {
+  /* Taller on a phone: the survey is single-column there, so the same content
+     runs longer and a 680px frame would scroll for every step. */
+  .survey-embed { height: min(760px, 88vh); }
+}
+
 /* Shown where the replay player was once replayDeadlineISO has passed. The
    deliberate opposite of .embed-placeholder below: that one is loud because it
    means someone forgot to configure the page, this one is a finished state a

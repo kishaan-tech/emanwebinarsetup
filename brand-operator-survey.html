@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<!-- POST-REGISTRATION SURVEY (/brand-operator-survey).
+
+     A segmentation intake shown to registrants after they opt in. Deliberately
+     SELF-CONTAINED: all CSS and JS are inline and it loads neither
+     assets/css/styles.css nor assets/js/main.js, so it shares nothing with the
+     rest of the funnel and is NOT part of tools/sync-clones.py. Dark, on Inter,
+     where the funnel is light on Instrument Sans; that is intentional.
+
+     ONE request goes out on submit, to the Zapier catch hook. Zapier is what
+     forwards the Lead to Meta's Conversions API, via its Facebook Conversions
+     app, so the CAPI ACCESS TOKEN LIVES IN THE ZAP AND NEVER IN THIS FILE. That
+     matters: the token grants write access to the pixel, and anything in here is
+     readable in view-source. Same reason api/register.js holds DASHBOARD_URL and
+     ZAPIER_HOOK_URL as env vars rather than config.js holding them.
+
+     It does still read three things the funnel left behind in same-origin
+     storage - the Meta event id, and the _fbp/_fbc cookies - because without the
+     event id Meta counts this Lead AND the Pixel's Lead as two conversions. See
+     readFunnelAttribution() below. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tell us about you &middot; The Brand Operator</title>
+  <meta name="robots" content="noindex" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:        #0D0D0D;
+      --ink:       #FFFFFF;
+      --ink-soft:  rgba(255,255,255,0.62);
+      --ink-faint: rgba(255,255,255,0.38);
+      --accent:    #FF6B00;
+      /* Selected-card tint. Low alpha so the orange reads as a wash over the
+         near-black rather than as a second colour. */
+      --accent-wash:   rgba(255,107,0,0.10);
+      --accent-wash-2: rgba(255,107,0,0.16);
+      --card:       #151515;
+      --card-hover: #1C1C1C;
+      --line:       rgba(255,255,255,0.12);
+      --radius:     14px;
+      --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px; --sp-5: 40px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ---------------------------------------------------------------------
+       PROGRESS BAR
+       Pinned so it stays visible while a long step scrolls. aria-valuenow is
+       updated in JS; the visual fill and the announced value come from the
+       same render() call so they can never disagree.
+       --------------------------------------------------------------------- */
+    .progress {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--bg);
+      padding: var(--sp-3) var(--sp-3) var(--sp-2);
+      border-bottom: 1px solid var(--line);
+    }
+    .progress__track {
+      height: 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      overflow: hidden;
+    }
+    .progress__fill {
+      height: 100%; width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 260ms ease;
+    }
+    .progress__label {
+      margin-top: var(--sp-1);
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    .wrap { max-width: 620px; margin: 0 auto; padding: var(--sp-4) var(--sp-3) var(--sp-5); }
+
+    .masthead { margin-bottom: var(--sp-4); }
+    .masthead h1 { margin: 0 0 var(--sp-1); font-size: clamp(20px, 4.4vw, 26px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+    .masthead p  { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+    /* ---------------------------------------------------------------------
+       STEPS. Only one is in the document flow at a time. `hidden` rather than
+       a class so assistive tech skips the inactive ones outright.
+       --------------------------------------------------------------------- */
+    .step[hidden] { display: none; }
+    .step { animation: rise 240ms ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .step__q {
+      margin: 0 0 var(--sp-1);
+      font-size: clamp(19px, 3.8vw, 23px); line-height: 1.3;
+      font-weight: 600; letter-spacing: -0.01em;
+    }
+    .step__help { margin: 0 0 var(--sp-3); color: var(--ink-soft); font-size: 14px; }
+    .step__q + .options, .step__q + .fields { margin-top: var(--sp-3); }
+
+    /* fieldset carries the radio group so the legend names it for screen
+       readers; the visual question text IS the legend. */
+    fieldset { border: 0; margin: 0; padding: 0; }
+    legend { padding: 0; }
+
+    /* --- text inputs ---------------------------------------------------- */
+    .fields { display: grid; gap: var(--sp-2); }
+    .field label {
+      display: block; margin-bottom: 6px;
+      font-size: 13px; font-weight: 600; color: var(--ink-soft);
+    }
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 13px 14px;
+      /* 16px minimum or iOS Safari zooms the page on focus. */
+      font: inherit; font-size: 16px;
+      min-height: 48px;
+    }
+    .field textarea { min-height: 132px; resize: vertical; line-height: 1.5; }
+    .field input::placeholder, .field textarea::placeholder { color: var(--ink-faint); }
+    .field input:focus-visible, .field textarea:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent;
+    }
+    .field.has-error input, .field.has-error textarea { border-color: #FF4D4D; }
+
+    .error {
+      display: none;
+      margin-top: 6px; font-size: 13px; font-weight: 500; color: #FF8080;
+    }
+    .has-error .error { display: block; }
+
+    /* --- answer cards ---------------------------------------------------
+       The radio itself is visually hidden but still focusable and still the
+       thing being checked, so keyboard arrow-keys, the checked state and the
+       screen-reader announcement all come from the browser rather than from
+       JS pretending to be a radio group. Styling hangs off :checked.
+       --------------------------------------------------------------------- */
+    .options { display: grid; gap: 10px; }
+    .option { position: relative; display: block; }
+    .option input {
+      position: absolute; width: 1px; height: 1px;
+      margin: 0; padding: 0; border: 0;
+      opacity: 0; pointer-events: none;
+    }
+    .option__face {
+      display: flex; align-items: center; gap: 12px;
+      min-height: 48px;
+      padding: 13px 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3px solid transparent;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 15px; line-height: 1.4;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .option__face:hover { background: var(--card-hover); }
+    .option input:checked + .option__face {
+      background: var(--accent-wash);
+      border-color: var(--accent-wash-2);
+      border-left-color: var(--accent);
+    }
+    /* Focus ring lives on the face, since the input it belongs to is invisible. */
+    .option input:focus-visible + .option__face { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .option__dot {
+      flex: none;
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.30);
+      position: relative;
+    }
+    .option input:checked + .option__face .option__dot { border-color: var(--accent); }
+    .option input:checked + .option__face .option__dot::after {
+      content: ""; position: absolute; inset: 3px;
+      border-radius: 50%; background: var(--accent);
+    }
+
+    .choice-error { margin-top: 10px; }
+
+    /* --- actions --------------------------------------------------------- */
+    .actions { margin-top: var(--sp-4); display: flex; align-items: center; gap: var(--sp-2); }
+    .btn {
+      appearance: none; border: 0; cursor: pointer;
+      background: var(--accent); color: #150A00;
+      font: inherit; font-weight: 700; font-size: 16px;
+      padding: 14px 26px; min-height: 50px;
+      border-radius: 999px;
+      transition: filter 140ms ease, transform 140ms ease;
+    }
+    .btn:hover { filter: brightness(1.07); }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .btn[disabled] { opacity: 0.6; cursor: default; transform: none; filter: none; }
+    .btn--back {
+      background: none; color: var(--ink-soft);
+      font-weight: 600; padding: 14px 6px; min-height: 50px;
+    }
+    .btn--back:hover { color: var(--ink); }
+
+    /* --- confirmation ---------------------------------------------------- */
+    .done { text-align: center; padding: var(--sp-5) 0; }
+    .done__mark {
+      width: 62px; height: 62px; margin: 0 auto var(--sp-3);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--accent-wash); border: 1px solid var(--accent-wash-2);
+    }
+    .done__mark svg { width: 28px; height: 28px; stroke: var(--accent); }
+    .done h2 { margin: 0 0 var(--sp-1); font-size: clamp(22px, 5vw, 28px); font-weight: 700; letter-spacing: -0.01em; }
+    .done p  { margin: 0; color: var(--ink-soft); }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0;
+      margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* Project rule: reduced motion is respected in CSS as well as JS. */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    @media (max-width: 480px) {
+      .progress { padding: var(--sp-2) var(--sp-2) 12px; }
+      .wrap { padding: var(--sp-3) var(--sp-2) var(--sp-5); }
+      .actions { gap: var(--sp-1); }
+      .btn { padding: 14px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Progress. data-* free on purpose: render() owns every value here. -->
+  <div class="progress">
+    <div class="progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Survey progress" id="bar">
+      <div class="progress__fill" id="fill"></div>
+    </div>
+    <div class="progress__label" id="steplabel" aria-live="polite"></div>
+  </div>
+
+  <main class="wrap">
+    <div class="masthead">
+      <h1>The Brand Operator &mdash; Tell Us About You</h1>
+      <p>Answer 5 quick questions so we know what to focus on for you.</p>
+    </div>
+
+    <!-- novalidate: the JS below is the ONLY gate, so the browser never puts up
+         a competing bubble. Same convention as initForm() in assets/js/main.js. -->
+    <form id="survey" novalidate>
+
+      <!-- ============================ STEP 1 ============================ -->
+      <section class="step" id="step-1" data-step="1" hidden>
+        <h2 class="step__q" id="q1" tabindex="-1">First, let&rsquo;s confirm who you are.</h2>
+        <div class="fields">
+          <div class="field" id="f-first">
+            <label for="first_name">First name</label>
+            <input id="first_name" name="first_name" type="text" autocomplete="given-name" aria-describedby="e-first" />
+            <span class="error" id="e-first" role="alert">Please enter your first name.</span>
+          </div>
+          <div class="field" id="f-last">
+            <label for="last_name">Last name</label>
+            <input id="last_name" name="last_name" type="text" autocomplete="family-name" aria-describedby="e-last" />
+            <span class="error" id="e-last" role="alert">Please enter your last name.</span>
+          </div>
+          <div class="field" id="f-email">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="e-email" />
+            <span class="error" id="e-email" role="alert">Please enter a valid email address.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ STEP 2 ============================ -->
+      <section class="step" id="step-2" data-step="2" hidden>
+        <fieldset>
+          <legend class="step__q" id="q2" tabindex="-1">Which one sounds most like you?</legend>
+          <div class="options" data-group="experience">
+            <label class="option"><input type="radio" name="experience" value="I've never built or sold a product before" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I&rsquo;ve never built or sold a product before</span></span></label>
+            <label class="option"><input type="radio" name="experience" value="I've thought about starting a brand but never pulled the trigger" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I&rsquo;ve thought about starting a brand but never pulled the trigger</span></span></label>
+            <label class="option"><input type="radio" name="experience" value="I tried building something once - it didn't get off the ground" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I tried building something once &mdash; it didn&rsquo;t get off the ground</span></span></label>
+            <label class="option"><input type="radio" name="experience" value="I have a product or brand already and want to grow it" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I have a product or brand already and want to grow it</span></span></label>
+            <label class="option"><input type="radio" name="experience" value="I have capital set aside and I'm looking for the right vehicle to build with" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I have capital set aside and I&rsquo;m looking for the right vehicle to build with</span></span></label>
+          </div>
+          <span class="error choice-error" id="e-experience" role="alert">Please choose the one that fits best.</span>
+        </fieldset>
+      </section>
+
+      <!-- ============================ STEP 3 ============================ -->
+      <section class="step" id="step-3" data-step="3" hidden>
+        <fieldset>
+          <legend class="step__q" id="q3" tabindex="-1">What&rsquo;s the biggest thing standing in your way right now?</legend>
+          <div class="options" data-group="pain_point">
+            <label class="option"><input type="radio" name="pain_point" value="I don't know what kind of brand to build or what to sell" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I don&rsquo;t know what kind of brand to build or what to sell</span></span></label>
+            <label class="option"><input type="radio" name="pain_point" value="I'm not sure how much it actually costs to get started" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I&rsquo;m not sure how much it actually costs to get started</span></span></label>
+            <label class="option"><input type="radio" name="pain_point" value="I've invested in this before and didn't see results" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I&rsquo;ve invested in this before and didn&rsquo;t see results</span></span></label>
+            <label class="option"><input type="radio" name="pain_point" value="Nothing major - I just need a clear path to follow" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>Nothing major &mdash; I just need a clear path to follow</span></span></label>
+          </div>
+          <span class="error choice-error" id="e-pain_point" role="alert">Please choose the one that fits best.</span>
+        </fieldset>
+      </section>
+
+      <!-- ============================ STEP 4 ============================ -->
+      <section class="step" id="step-4" data-step="4" hidden>
+        <fieldset>
+          <legend class="step__q" id="q4" tabindex="-1">What would a win look like for you?</legend>
+          <div class="options" data-group="goal">
+            <label class="option"><input type="radio" name="goal" value="A brand generating $2,000-$5,000/month in profit" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>A brand generating $2,000&ndash;$5,000/month in profit</span></span></label>
+            <label class="option"><input type="radio" name="goal" value="A brand generating $5,000-$10,000/month in profit" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>A brand generating $5,000&ndash;$10,000/month in profit</span></span></label>
+            <label class="option"><input type="radio" name="goal" value="A brand generating $10,000+/month in profit" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>A brand generating $10,000+/month in profit</span></span></label>
+            <label class="option"><input type="radio" name="goal" value="An asset I can eventually sell" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>An asset I can eventually sell</span></span></label>
+          </div>
+          <span class="error choice-error" id="e-goal" role="alert">Please choose the one that fits best.</span>
+        </fieldset>
+      </section>
+
+      <!-- ============================ STEP 5 ============================ -->
+      <section class="step" id="step-5" data-step="5" hidden>
+        <fieldset>
+          <legend class="step__q" id="q5" tabindex="-1">What could you comfortably put toward building your brand?</legend>
+          <p class="step__help">Think total &mdash; product samples, inventory, launch ads, and any education.</p>
+          <div class="options" data-group="budget">
+            <label class="option"><input type="radio" name="budget" value="Under $5,000" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>Under $5,000</span></span></label>
+            <label class="option"><input type="radio" name="budget" value="$5,000 to $10,000" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>$5,000 to $10,000</span></span></label>
+            <label class="option"><input type="radio" name="budget" value="$10,000 to $20,000" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>$10,000 to $20,000</span></span></label>
+            <label class="option"><input type="radio" name="budget" value="$20,000+" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>$20,000+</span></span></label>
+          </div>
+          <span class="error choice-error" id="e-budget" role="alert">Please choose the one that fits best.</span>
+        </fieldset>
+      </section>
+
+      <!-- ============================ STEP 6 ============================ -->
+      <section class="step" id="step-6" data-step="6" hidden>
+        <h2 class="step__q" id="q6" tabindex="-1">What&rsquo;s the ONE thing you&rsquo;d like Eman to cover LIVE on the webinar?</h2>
+        <div class="field" id="f-open">
+          <label class="sr-only" for="open_answer">Your answer</label>
+          <textarea id="open_answer" name="open_answer" placeholder="Type your answer here..." aria-describedby="e-open"></textarea>
+          <span class="error" id="e-open" role="alert">Please tell us the one thing you want covered.</span>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="btn" type="submit" id="next">Next &rarr;</button>
+        <button class="btn btn--back" type="button" id="back" hidden>Back</button>
+      </div>
+    </form>
+
+    <!-- Confirmation. Replaces the form once the send settles. -->
+    <div class="done" id="done" hidden>
+      <div class="done__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2 tabindex="-1" id="done-title">You&rsquo;re all set. See you on the webinar.</h2>
+      <p>Check your inbox for the link.</p>
+    </div>
+  </main>
+
+  <script>
+  /* ==========================================================================
+     CONFIGURE ME  --  the only value you need to change in this file.
+     ========================================================================== */
+
+  // Your Zapier "Catch Hook" URL. The Zap is what forwards the Lead to Meta's
+  // Conversions API (Facebook Conversions -> Send Lead Event), which is why no
+  // pixel id and no access token appear anywhere in this file.
+  const ZAPIER_WEBHOOK_URL = "ZAPIER_WEBHOOK_URL";
+
+  // How long to wait for the webhook before showing the success screen anyway.
+  // The visitor is never held up by marketing plumbing.
+  const SEND_TIMEOUT_MS = 5000;
+
+  /* ========================================================================== */
+
+  (function () {
+    "use strict";
+
+    var $  = function (s, r) { return (r || document).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+    var form   = $("#survey");
+    var nextBtn = $("#next");
+    var backBtn = $("#back");
+    var fill    = $("#fill");
+    var bar     = $("#bar");
+    var label   = $("#steplabel");
+    var done    = $("#done");
+
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+
+    /* ----------------------------------------------------------------------
+       STEP MODEL
+
+       `order` is the list of steps actually in play. Step 1 is spliced out
+       entirely when the URL prefilled it, so the progress bar reads "1 of 5"
+       rather than starting at "2 of 6" and looking like something broke.
+       ---------------------------------------------------------------------- */
+    var steps = $$(".step").map(function (el) { return Number(el.getAttribute("data-step")); });
+    var order = steps.slice();
+    var at = 0;                       // index into `order`
+
+    /* ----------------------------------------------------------------------
+       PREFILL
+
+       Values arrive as ?first_name=&last_name=&email=. Step 1 is skipped only
+       when all three are present AND the email parses: a malformed address has
+       to be corrected by hand rather than submitted silently, since it is the
+       one field the whole follow-up depends on.
+       ---------------------------------------------------------------------- */
+    var prefilled = false;
+    (function prefill() {
+      var q;
+      try { q = new URLSearchParams(location.search); } catch (err) { return; }
+      var map = { first_name: "#first_name", last_name: "#last_name", email: "#email" };
+      var filled = 0;
+      Object.keys(map).forEach(function (key) {
+        var v = (q.get(key) || "").trim();
+        if (!v) return;
+        var input = $(map[key]);
+        if (input) { input.value = v; filled += 1; }
+      });
+      if (filled === 3 && EMAIL_RE.test($("#email").value.trim())) {
+        order = order.filter(function (n) { return n !== 1; });
+        prefilled = true;
+      }
+    })();
+
+    /* ----------------------------------------------------------------------
+       FUNNEL ATTRIBUTION
+
+       Same-origin leftovers from the opt-in pages. The event id is the one that
+       matters: assets/js/main.js mints meta_lead_event_id per visit and mirrors
+       it to localStorage so the Pixel and a server-side CAPI call can send the
+       SAME id and Meta deduplicates them. Pass it to the Zap or this Lead and
+       the Pixel's Lead are counted as two separate conversions.
+
+       _fbp/_fbc are read live from the cookie first, because the Pixel may have
+       refreshed them since the stored record was written; the sessionStorage
+       record is the fallback for a visitor who arrived before the pixel loaded.
+       Everything here is best effort -- private mode throws on storage access
+       and the survey must still submit.
+       ---------------------------------------------------------------------- */
+    function cookie(name) {
+      try {
+        var hit = ("; " + document.cookie).split("; " + name + "=");
+        return hit.length === 2 ? decodeURIComponent(hit.pop().split(";").shift()) : "";
+      } catch (err) { return ""; }
+    }
+    function readFunnelAttribution() {
+      var out = { event_id: "", fbp: "", fbc: "", utm_source: "", utm_medium: "", utm_campaign: "" };
+      try { out.event_id = localStorage.getItem("meta_lead_event_id") || ""; } catch (err) {}
+      out.fbp = cookie("_fbp");
+      out.fbc = cookie("_fbc");
+      var rec = {};
+      try { rec = JSON.parse(sessionStorage.getItem("tbo_attribution") || "{}") || {}; } catch (err) { rec = {}; }
+      ["utm_source", "utm_medium", "utm_campaign"].forEach(function (k) {
+        if (rec[k]) out[k] = rec[k];
+      });
+      if (!out.fbp && rec._fbp) out.fbp = rec._fbp;
+      if (!out.fbc && rec._fbc) out.fbc = rec._fbc;
+      if (!out.event_id && rec.meta_lead_event_id) out.event_id = rec.meta_lead_event_id;
+      return out;
+    }
+
+    /* ----------------------------------------------------------------------
+       SHA-256, for Meta's customer-information parameters.
+
+       Meta requires PII hashed, and normalises first: trim, lowercase. Hashing
+       needs no secret, so it happens here rather than in the Zap. Plain values
+       go along too, because whether Zapier's Facebook Conversions app expects
+       raw or hashed input is undocumented -- sending both means the Zap maps
+       whichever it wants and nothing has to change here.
+
+       crypto.subtle is unavailable on insecure origins (plain http, or file://
+       in some browsers), so every hash degrades to "" rather than throwing.
+       ---------------------------------------------------------------------- */
+    function sha256(value) {
+      var v = String(value || "").trim().toLowerCase();
+      if (!v) return Promise.resolve("");
+      if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
+        return Promise.resolve("");
+      }
+      return window.crypto.subtle
+        .digest("SHA-256", new TextEncoder().encode(v))
+        .then(function (buf) {
+          return Array.prototype.map
+            .call(new Uint8Array(buf), function (b) { return ("00" + b.toString(16)).slice(-2); })
+            .join("");
+        })
+        .catch(function () { return ""; });
+    }
+
+    /* ----------------------------------------------------------------------
+       VALIDATION. Per step, so Next never advances past an empty answer.
+       ---------------------------------------------------------------------- */
+    function setError(fieldEl, on) {
+      if (!fieldEl) return;
+      fieldEl.classList.toggle("has-error", !!on);
+    }
+    function markChoice(group, on) {
+      var err = $("#e-" + group);
+      if (err) err.parentNode.classList.toggle("has-error", !!on);
+    }
+
+    function validate(stepNo) {
+      if (stepNo === 1) {
+        var f = $("#first_name"), l = $("#last_name"), e = $("#email");
+        var okF = f.value.trim().length > 0;
+        var okL = l.value.trim().length > 0;
+        var okE = EMAIL_RE.test(e.value.trim());
+        setError($("#f-first"), !okF); setError($("#f-last"), !okL); setError($("#f-email"), !okE);
+        if (!okF) { f.focus(); return false; }
+        if (!okL) { l.focus(); return false; }
+        if (!okE) { e.focus(); return false; }
+        return true;
+      }
+      if (stepNo === 6) {
+        var t = $("#open_answer");
+        var okT = t.value.trim().length > 0;
+        setError($("#f-open"), !okT);
+        if (!okT) { t.focus(); return false; }
+        return true;
+      }
+      // every other step is a single radio group
+      var groupEl = $(".options", $("#step-" + stepNo));
+      var group = groupEl.getAttribute("data-group");
+      var picked = $$('input[name="' + group + '"]', groupEl).filter(function (r) { return r.checked; });
+      markChoice(group, picked.length === 0);
+      if (!picked.length) {
+        var first = $('input[name="' + group + '"]', groupEl);
+        if (first) first.focus();
+        return false;
+      }
+      return true;
+    }
+
+    /* ----------------------------------------------------------------------
+       RENDER. One place owns visibility, the bar, the announced label and the
+       button text, so they cannot drift out of sync.
+       ---------------------------------------------------------------------- */
+    function render() {
+      var current = order[at];
+      $$(".step").forEach(function (el) {
+        el.hidden = Number(el.getAttribute("data-step")) !== current;
+      });
+
+      var pct = Math.round(((at + 1) / order.length) * 100);
+      fill.style.width = pct + "%";
+      bar.setAttribute("aria-valuenow", String(pct));
+      label.textContent = "Step " + (at + 1) + " of " + order.length;
+
+      var last = at === order.length - 1;
+      nextBtn.textContent = last ? "Submit" : "Next →";
+      backBtn.hidden = at === 0;
+    }
+
+    function focusStep() {
+      var current = order[at];
+      var head = $("#q" + current);
+      if (head && typeof head.focus === "function") head.focus();
+    }
+
+    function go(delta) {
+      at = Math.max(0, Math.min(order.length - 1, at + delta));
+      render();
+      focusStep();
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+    }
+
+    /* ----------------------------------------------------------------------
+       SUBMIT
+
+       allSettled, not all: `all` rejects on the first failure, which would skip
+       any sibling request and strand the visitor on a spinner. The 5s race means
+       a slow or dead webhook still ends on the success screen.
+       ---------------------------------------------------------------------- */
+    function collect() {
+      var fd = new FormData(form);
+      var get = function (k) { return String(fd.get(k) || "").trim(); };
+      return {
+        first_name: get("first_name"),
+        last_name:  get("last_name"),
+        email:      get("email"),
+        experience: get("experience"),
+        pain_point: get("pain_point"),
+        goal:       get("goal"),
+        budget:     get("budget"),
+        open_answer: get("open_answer")
+      };
+    }
+
+    function buildPayload() {
+      var base = collect();
+      var attr = readFunnelAttribution();
+      return Promise.all([
+        sha256(base.email), sha256(base.first_name), sha256(base.last_name)
+      ]).then(function (h) {
+        return {
+          first_name: base.first_name,
+          last_name:  base.last_name,
+          email:      base.email,
+          // Meta's customer-information parameters, pre-normalised and hashed.
+          email_sha256:      h[0],
+          first_name_sha256: h[1],
+          last_name_sha256:  h[2],
+          experience:  base.experience,
+          pain_point:  base.pain_point,
+          goal:        base.goal,
+          budget:      base.budget,
+          open_answer: base.open_answer,
+          submitted_at: new Date().toISOString(),
+          // dedupe + match quality, see readFunnelAttribution()
+          event_id: attr.event_id,
+          fbp: attr.fbp,
+          fbc: attr.fbc,
+          utm_source: attr.utm_source,
+          utm_medium: attr.utm_medium,
+          utm_campaign: attr.utm_campaign,
+          prefilled: prefilled,
+          page: location.pathname,
+          page_url: location.href,
+          user_agent: navigator.userAgent || ""
+          // client_ip_address is deliberately absent: a browser cannot read its
+          // own public IP. Fill it in the Zap from the request if you need it.
+        };
+      });
+    }
+
+    function sendTo(url, payload) {
+      if (!url || url === "ZAPIER_WEBHOOK_URL") {
+        console.warn("[survey] ZAPIER_WEBHOOK_URL is still the placeholder - nothing was sent.");
+        return Promise.reject(new Error("placeholder"));
+      }
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        // Survives the page being left mid-flight.
+        keepalive: true,
+        mode: "cors"
+      });
+    }
+
+    function finish() {
+      form.hidden = true;
+      done.hidden = false;
+      var h = $("#done-title");
+      if (h && typeof h.focus === "function") h.focus();
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) { window.scrollTo(0, 0); }
+    }
+
+    var submitting = false;
+    function submit() {
+      if (submitting) return;
+      submitting = true;
+      nextBtn.disabled = true;
+      nextBtn.textContent = "Sending...";
+
+      buildPayload().then(function (payload) {
+        // One destination today. The array is the seam for adding another
+        // without restructuring anything around it.
+        var sends = [sendTo(ZAPIER_WEBHOOK_URL, payload)];
+        var settled = Promise.allSettled(sends);
+        var timeout = new Promise(function (res) { setTimeout(res, SEND_TIMEOUT_MS); });
+        return Promise.race([settled, timeout]);
+      }).catch(function () {
+        /* never block the visitor on a send failure */
+      }).then(finish);
+    }
+
+    /* ----------------------------------------------------------------------
+       WIRING
+       ---------------------------------------------------------------------- */
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!validate(order[at])) return;
+      if (at === order.length - 1) { submit(); return; }
+      go(1);
+    });
+
+    backBtn.addEventListener("click", function () { go(-1); });
+
+    // Picking an answer clears its error immediately rather than waiting for
+    // another Next press.
+    $$(".options").forEach(function (groupEl) {
+      groupEl.addEventListener("change", function () {
+        markChoice(groupEl.getAttribute("data-group"), false);
+      });
+    });
+    $$("#first_name, #last_name, #email, #open_answer").forEach(function (input) {
+      input.addEventListener("input", function () {
+        var field = input.closest(".field");
+        if (field) field.classList.remove("has-error");
+      });
+    });
+
+    render();
+    if (prefilled) focusStep();
+  })();
+  </script>
+</body>
+</html>

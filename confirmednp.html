@@ -139,6 +139,47 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- NEXT STEPS: the segmentation survey                                 -->
+    <!--                                                                      -->
+    <!-- brand-operator-survey.html in an iframe rather than a Typeform. It   -->
+    <!-- is same-origin, so it needs no third-party embed script and nothing  -->
+    <!-- here can be blocked by an ad blocker.                                -->
+    <!--                                                                      -->
+    <!-- NOT prefilled on purpose. The survey accepts                          -->
+    <!-- ?first_name=&last_name=&email= and would skip its first step, but     -->
+    <!-- putting an email in the src would write PII into the DOM of a page    -->
+    <!-- anyone can view-source, and this funnel's rule is that PII never goes -->
+    <!-- in a URL (see main.js). Registration only stores the first name, so   -->
+    <!-- there is no complete set to pass anyway; the visitor confirms the     -->
+    <!-- three fields inside the iframe instead.                               -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="next-steps-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 id="next-steps-title">Your Next Steps</h2>
+        </div>
+
+        <div class="card reveal">
+          <h3 class="prep-title" style="text-align:left; margin-bottom:var(--sp-1)">
+            #1: Tell Eman Where You&rsquo;re At
+          </h3>
+          <p class="ink-soft" style="margin-bottom:var(--sp-3)">
+            1 minute. It shapes what gets covered live this week.
+          </p>
+
+          <!-- loading="lazy" keeps it off the critical path; the survey is
+               below the fold on every viewport. title is what a screen reader
+               announces in place of the frame's contents. -->
+          <div class="survey-embed">
+            <iframe src="brand-operator-survey.html"
+                    title="Tell Eman where you are: a one minute survey"
+                    loading="lazy" frameborder="0"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- TWO STEPS + EVENT DETAILS                                           -->
     <!-- =================================================================== -->
     <section aria-labelledby="steps-title">
