@@ -105,6 +105,25 @@ p  { margin: 0 0 var(--sp-2); }
 a { color: var(--accent-strong); text-underline-offset: 2px; }
 
 /* accent highlight behind key words in headlines */
+/* An <em> inside a highlight is the hero's coined term ('Profit Pockets'):
+   Instrument Serif italic, which is the designed companion to Instrument Sans,
+   so the accent reads as calligraphic without becoming a script face.
+
+   Scoped to .hl em rather than to em generally, so ordinary emphasis anywhere
+   else keeps the body font. Georgia is the fallback because it is the widest
+   installed serif with a real italic; a generic serif alone would drop to
+   Times, which is noticeably narrower and would reflow the headline while the
+   webfont loads. */
+.hl em {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  /* Instrument Serif sits on a smaller x-height than Instrument Sans at the
+     same px, so this brings it back level with the words either side. */
+  font-size: 1.08em;
+  letter-spacing: 0.01em;
+}
+
 .hl {
   background: var(--accent-wash);
   color: var(--accent-strong);
