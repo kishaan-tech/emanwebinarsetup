@@ -23,10 +23,17 @@ do not add redirects for them. Two attributes on `<html>` drive the difference �
 (overrides the yes/no split, so organic always lands on `confirmedig.html`). The organic pages
 are **copies**, not includes: a copy or asset change has to be made in both.
 `fboptin3.html`/`fboptin5.html`/`fboptin6.html`/`fboptinaa.html`/`fboptinab.html`/
-`fboptinba.html`/`fboptinca.html`/`fboptinda.html` are further copies of the paid page, so a
-shared copy edit now has to land in TEN files: `fboptin.html`, `fboptin3.html`,
-`fboptin5.html`, `fboptin6.html`, `fboptinaa.html`, `fboptinab.html`, `fboptinba.html`,
-`fboptinca.html`, `fboptinda.html`, `igoptin.html`.
+There are now **24 copies of the paid opt-in page**, so a shared copy edit has to land in all
+of them: `fboptin.html`, `fboptin3.html`, `fboptin5.html`, `fboptin6.html`, `fboptinaa.html`,
+`fboptinab.html`, `fboptinba.html`, `fboptinca.html`, `fboptinda.html`, `igoptin.html`, and
+`fboptin-b3v1.html` … `fboptin-b3v14.html`.
+
+**Do not hand-edit the clones.** Edit `fboptin.html`, then run
+`python3 tools/sync-clones.py`, which copies its body into all 19 byte-identical clones (the 14
+`b3v` ones and the 5 lettered ones) while leaving each file's own header comment alone.
+`--check` reports drift without writing and exits non-zero, so it works as a pre-push check.
+`fboptin3/5/6` and `igoptin` are NOT in that set: 3/5/6 still hold their own hero copy and
+igoptin differs structurally (no Pixel, 14 attribution fields), so those four stay manual.
 
 ## File map
 - `fboptin.html` / `thankyou.html` — the two pages.
