@@ -25,6 +25,39 @@
   <title>Tell us about you &middot; The Brand Operator</title>
   <meta name="robots" content="noindex" />
 
+  <!-- Meta Pixel Code
+
+       GUARDED ON window.self === window.top, unlike every other page in the
+       funnel. This page is also embedded in an iframe on the confirmation
+       pages, and an unguarded copy would fire a second PageView on every one of
+       those views: one from the parent, one from the frame. So the pixel runs
+       only when the survey is the top document, i.e. someone opened
+       /brand-operator-survey directly. Inside the frame the parent's pixel has
+       already counted the view.
+
+       Base code only. The Lead for this survey is raised server-side by the Zap
+       behind it, sharing meta_lead_event_id with the Pixel so Meta deduplicates;
+       firing a browser Lead here as well would double-count it. -->
+  <script>
+  if (window.self === window.top) {
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1021776260566857');
+  fbq('track', 'PageView');
+  }
+  </script>
+  <!-- No <noscript> fallback, also unlike the other pages: it cannot be
+       conditioned on being top-frame, so it would reintroduce the double count
+       for JS-off visitors, and this page is entirely JS-driven, so a JS-off
+       visitor cannot complete it and is not a session worth counting. -->
+  <!-- End Meta Pixel Code -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
