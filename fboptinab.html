@@ -791,6 +791,21 @@
     </div>
   </dialog>
 
+
+  <!-- =================================================================== -->
+  <!-- STICKY MOBILE CTA                                                   -->
+  <!-- Phones only, and only once the hero's own button has scrolled away; -->
+  <!-- initStickyCta() in main.js owns that toggle. aria-hidden starts     -->
+  <!-- true and JS flips it, so a screen reader is not offered a button it  -->
+  <!-- cannot see. It opens the same dialog every other CTA does.          -->
+  <!-- =================================================================== -->
+  <div class="sticky-cta" data-sticky-cta aria-hidden="true">
+    <button class="btn btn--block btn--fx" type="button" data-open-register>
+      <span class="btn-label"><!-- PLACEHOLDER: CTA -->Save my seat</span>
+      <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+    </button>
+  </div>
+
   <script src="assets/js/countries.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/main.js"></script>

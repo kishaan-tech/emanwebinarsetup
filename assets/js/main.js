@@ -427,6 +427,46 @@
     whenReplayExpires(takeDown);
   }
 
+  /* -----------------------------------------------------------------------
+     STICKY MOBILE CTA
+
+     Reveals [data-sticky-cta] once the hero's own register button has left the
+     viewport, and hides it again on the way back up, so the two are never on
+     screen together.
+
+     threshold is 0 and stays 0. IntersectionObserver's threshold is a share of
+     the OBSERVED ELEMENT'S area, not of the screen, which is the trap that left
+     the testimonials invisible on every phone earlier in this project. A button
+     is small enough that it would not matter here, but 0 is the honest value for
+     "any part of it is showing".
+
+     No observer (old browser) means the bar is shown unconditionally: a
+     duplicate button is a far smaller problem than no CTA at all.
+     ----------------------------------------------------------------------- */
+  function initStickyCta() {
+    var bar = $("[data-sticky-cta]");
+    if (!bar) return;                       // not an opt-in page
+
+    function show(on) {
+      bar.classList.toggle("is-visible", !!on);
+      bar.setAttribute("aria-hidden", on ? "false" : "true");
+      // Only pad the page while the bar is really there, so a page that never
+      // reveals it keeps its own spacing.
+      document.body.classList.toggle("has-sticky-cta", !!on);
+    }
+    show(false);
+
+    var heroBtn = $(".hero [data-open-register]");
+    if (!heroBtn || typeof window.IntersectionObserver !== "function") {
+      show(true);
+      return;
+    }
+
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { show(!entry.isIntersecting); });
+    }, { threshold: 0 }).observe(heroBtn);
+  }
+
   function initBookingEmbed() {
     var host = $("[data-booking-embed]");
     if (!host) return;
@@ -714,11 +754,21 @@
     }
     function close() {
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
-      else dialog.removeAttribute("open");
+      else { dialog.removeAttribute("open"); markOpen(false); }
       if (lastFocused && lastFocused.focus) lastFocused.focus();
     }
 
-    openers.forEach(function (btn) { btn.addEventListener("click", open); });
+    /* body.modal-open is what pulls the sticky mobile CTA out of the way. The
+       dialog renders in the top layer, so a fixed bar is not covered by its
+       backdrop, only dimmed behind it, which looks like a bug. */
+    function markOpen(on) {
+      try { document.body.classList.toggle("modal-open", !!on); } catch (err) {}
+    }
+    openers.forEach(function (btn) {
+      btn.addEventListener("click", function (e) { open(e); markOpen(true); });
+    });
+    dialog.addEventListener("close", function () { markOpen(false); });
+    dialog.addEventListener("cancel", function () { markOpen(false); });
     if (closeBtn) closeBtn.addEventListener("click", close);
 
     // click outside the inner card closes it
@@ -2048,6 +2098,7 @@
     initReplayVideo();
     initReplayTeaser();
     initBookingEmbed();
+    initStickyCta();
     initProgress();
     initThankYouName();
     initThankYouLinks();
