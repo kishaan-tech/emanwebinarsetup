@@ -1674,6 +1674,14 @@ body.modal-open .sticky-cta { transform: translateY(110%); visibility: hidden; }
 .prep-copy h3 { font-size: 17px; line-height: 1.35; margin: 0 0 6px; }
 .prep-copy p { color: var(--ink-soft); font-size: 15px; line-height: 1.65; margin: 0 0 var(--sp-2); }
 .prep-copy .cal-buttons { margin-top: var(--sp-2); }
+/* The "click the button above..." line under each step's buttons. .prep-copy p
+   carries margin-bottom only, so this paragraph was sitting flush against the
+   button row and the two read as one congested block. Adjacent-sibling so it
+   only applies where a paragraph actually follows buttons, rather than adding
+   top margin to every paragraph in a step. Covers both button containers: the
+   calendar and WhatsApp steps use .cal-buttons, the inbox step .mail-apps. */
+.prep-copy .cal-buttons + p,
+.prep-copy .mail-apps + p { margin-top: var(--sp-3); }
 @media (max-width: 559px) {
   .prep-step { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: var(--sp-2); }
 }
