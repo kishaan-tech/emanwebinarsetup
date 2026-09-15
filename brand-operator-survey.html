@@ -478,6 +478,10 @@
   // pixel id and no access token appear anywhere in this file.
   const ZAPIER_WEBHOOK_URL = "https://hooks.zapier.com/hooks/catch/2607728/4dt7cno/";
 
+  // Same-origin funnel relay. Holds the dashboard webhook secret so this public
+  // page never embeds it. Posts event=survey; the relay skips registration Zaps.
+  const OPSHUB_RELAY_URL = "/api/register";
+
   // How long to wait for the webhook before showing the success screen anyway.
   // The visitor is never held up by marketing plumbing.
   const SEND_TIMEOUT_MS = 5000;
@@ -723,6 +727,9 @@
         sha256(base.email), sha256(base.first_name), sha256(base.last_name)
       ]).then(function (h) {
         return {
+          event: "survey",
+          optin_type: "survey",
+          form_name: "brand-operator-survey",
           first_name: base.first_name,
           last_name:  base.last_name,
           email:      base.email,
@@ -786,7 +793,10 @@
       buildPayload().then(function (payload) {
         // One destination today. The array is the seam for adding another
         // without restructuring anything around it.
-        var sends = [sendTo(ZAPIER_WEBHOOK_URL, payload)];
+        var sends = [
+          sendTo(ZAPIER_WEBHOOK_URL, payload),
+          sendTo(OPSHUB_RELAY_URL, payload)
+        ];
         var settled = Promise.allSettled(sends);
         var timeout = new Promise(function (res) { setTimeout(res, SEND_TIMEOUT_MS); });
         return Promise.race([settled, timeout]);

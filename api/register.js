@@ -15,6 +15,7 @@
      4. overwrites the server-authoritative fields, including the real client IP
      5. signs the exact bytes it is about to send
      6. fans out to the dashboard (required) and Zapier (best effort)
+        Survey posts skip registration Zaps (same idea as replay opt-ins).
      7. returns 200 only if the required destination accepted
 
    Deploy: Vercel, framework preset "Other", no build command, output dir ".".
@@ -246,16 +247,24 @@ module.exports = async function handler(req, res) {
      Zap it should not, rather than vanishing). */
   const isReplayOptin =
     String(payload.optin_type || "").trim().toLowerCase() === "replay";
+  const isSurvey =
+    String(payload.optin_type || "").trim().toLowerCase() === "survey"
+    || String(payload.event || "").trim().toLowerCase() === "survey";
 
   /* Both lists may hold several catch hooks, comma separated, so another Zap
      can be wired up without a code change. Every one stays best effort: a
      required Zapier destination would turn any Zapier hiccup into a 502, a
      browser retry, and a duplicate row on the dashboard. Names are numbered
      once there is more than one so a single failing hook is still identifiable
-     in the response and the ops log. */
+     in the response and the ops log.
+
+     Confirmation-page surveys keep their own Zapier Catch Hook in the page
+     (Meta CAPI). They must not hit registration Zaps. */
   const zapierUrls = isReplayOptin
     ? envList("ZAPIER_REPLAY_HOOK_URL")
-    : envList("ZAPIER_HOOK_URL");
+    : isSurvey
+      ? []
+      : envList("ZAPIER_HOOK_URL");
   const zapierLabel = isReplayOptin ? "zapierReplay" : "zapier";
   zapierUrls.forEach(function (url, i) {
     dests.push({
