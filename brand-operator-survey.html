@@ -511,6 +511,18 @@
        0000000000. Same rule as isUsablePhone() on the opt-in forms. */
     var NANP_RE = /^[2-9]\d{2}[2-9]\d{6}$/;
     function phoneDigits(v) { return String(v || "").replace(/\D/g, ""); }
+    /* E.164 -> the 10-digit national number this field expects. rememberLead()
+       stores the phone as +12125550123, and stripping non-digits leaves ELEVEN
+       digits with the country code still on the front, which fails NANP_RE and
+       would leave the prefill showing an invalid number and never skipping
+       step 1. Only a leading 1 on an 11-digit string is dropped, so a genuine
+       10-digit entry starting with 1 is untouched (and NANP_RE rejects that
+       anyway, since an area code cannot start with 1). */
+    function phoneNational(v) {
+      var d = phoneDigits(v);
+      if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1);
+      return d;
+    }
 
     /* ----------------------------------------------------------------------
        STEP MODEL
@@ -532,25 +544,59 @@
        one field the whole follow-up depends on.
        ---------------------------------------------------------------------- */
     var prefilled = false;
+    var prefillSource = "none";
     (function prefill() {
-      var q;
-      try { q = new URLSearchParams(location.search); } catch (err) { return; }
       var map = { first_name: "#first_name", last_name: "#last_name", email: "#email", phone: "#phone" };
-      var filled = 0;
+
+      /* Two sources, lowest precedence first.
+
+         1. sessionStorage "tbo_lead", written by rememberLead() in main.js when
+            the visitor registered. This is the normal path: the survey is
+            embedded on the confirmation page, and a same-origin iframe shares
+            the tab's sessionStorage with the page around it, so the four fields
+            they just typed are already here. Nothing goes through a URL, so no
+            email or phone lands in the DOM.
+
+         2. URL parameters, which OVERRIDE the stored values because they are an
+            explicit instruction from whoever built the link.
+
+         The phone arrives as E.164 (+12125550123) and is stripped back to bare
+         digits, because the input is a 10-digit US field and NANP_RE is applied
+         to digits. Leaving the +1 in would fail the visitor's own prefill. */
+      var stored = {};
+      try { stored = JSON.parse(sessionStorage.getItem("tbo_lead") || "{}") || {}; }
+      catch (err) { stored = {}; }
+
+      var q = null;
+      try { q = new URLSearchParams(location.search); } catch (err) { q = null; }
+
+      var fromStore = 0, fromUrl = 0;
       Object.keys(map).forEach(function (key) {
-        var v = (q.get(key) || "").trim();
-        if (!v) return;
         var input = $(map[key]);
-        if (input) { input.value = v; filled += 1; }
+        if (!input) return;
+        var v = String(stored[key] || "").trim();
+        if (v) { fromStore += 1; }
+        var u = q ? String(q.get(key) || "").trim() : "";
+        if (u) { v = u; fromUrl += 1; }
+        if (!v) return;
+        input.value = (key === "phone") ? phoneNational(v) : v;
       });
-      /* FOUR now that phone joined the step. A URL carrying only the original
-         three fills them and still shows step 1 for the phone, which beats
-         skipping past a required field left empty. */
+
+      var filled = ["first_name", "last_name", "email", "phone"].filter(function (k) {
+        var input = $(map[k]);
+        return input && input.value.trim() !== "";
+      }).length;
+
+      /* All FOUR, and both the email and the phone have to actually validate.
+         Skipping past a required field that is empty or malformed would be
+         worse than showing the step. */
       if (filled === 4 && EMAIL_RE.test($("#email").value.trim())
           && NANP_RE.test(phoneDigits($("#phone").value))) {
         order = order.filter(function (n) { return n !== 1; });
         prefilled = true;
       }
+      prefillSource = fromUrl ? (fromStore ? "url+session" : "url")
+                    : (fromStore ? "session" : "none");
     })();
 
     /* ----------------------------------------------------------------------
@@ -767,6 +813,10 @@
           utm_medium: attr.utm_medium,
           utm_campaign: attr.utm_campaign,
           prefilled: prefilled,
+          // "session" on the normal path, "url" for a hand-built link, "none"
+          // if the visitor typed everything. Makes a broken handoff visible in
+          // the data rather than only as a drop in completions.
+          prefill_source: prefillSource,
           page: location.pathname,
           page_url: location.href,
           user_agent: navigator.userAgent || ""

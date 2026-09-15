@@ -1019,6 +1019,40 @@
       : CONFIRM_PAGE_PLAIN;
   }
 
+  /* -----------------------------------------------------------------------
+     LEAD HANDOFF to the survey iframe
+
+     The post-registration survey asks for the same four identity fields the
+     visitor has just typed. Rather than make them retype, registration parks
+     them here and brand-operator-survey.html reads them back to prefill and
+     skip its first step.
+
+     sessionStorage, NOT localStorage and NOT a query string, for three reasons:
+       - a query string would put an email and phone into a URL and into the
+         iframe src in the DOM, which this funnel's rules forbid;
+       - sessionStorage is scoped to this tab and cleared when it closes, so the
+         PII does not outlive the visit the way localStorage would;
+       - a SAME-ORIGIN iframe shares the tab's sessionStorage with the page
+         around it, which is exactly the handoff needed, with no postMessage.
+
+     Degradation worth knowing: opening the confirmation page in a NEW tab
+     leaves this unreadable and the survey simply shows its first step.
+     ----------------------------------------------------------------------- */
+  var LEAD_STORAGE_KEY = "tbo_lead";
+
+  function rememberLead(data) {
+    try {
+      sessionStorage.setItem(LEAD_STORAGE_KEY, JSON.stringify({
+        first_name: data.firstName || data.firstname || "",
+        last_name:  data.lastName  || data.lastname  || "",
+        email:      data.email || "",
+        // Already E.164 here: applyPhoneFormat() ran before the send. The
+        // survey strips it back to digits for its own input.
+        phone:      data.phone || ""
+      }));
+    } catch (err) { /* private mode: the survey just asks for them again */ }
+  }
+
   function rememberCapitalAnswer(answer) {
     try { sessionStorage.setItem(CAPITAL_STORAGE_KEY, String(answer || "")); }
     catch (err) { /* private mode: intake falls back to the plain page */ }
@@ -1103,6 +1137,9 @@
         try {
           sessionStorage.setItem(CFG.firstNameStorageKey || "tbo_first_name", data.firstName);
         } catch (err) { /* private mode: proceed without personalization */ }
+        // The four identity fields, for the survey embedded on the confirmation
+        // page. See rememberLead() above.
+        rememberLead(data);
         // Carried forward so thankyou.html's intake form can route to the same
         // confirmation page without asking the capital question a second time.
         rememberCapitalAnswer(data.capital_10k);
@@ -1768,6 +1805,7 @@
         try {
           sessionStorage.setItem(CFG.firstNameStorageKey || "tbo_first_name", data.firstName);
         } catch (err) { /* private mode: proceed without personalization */ }
+        rememberLead(data);
         // This form does not ask the capital question, so the answer comes from
         // registration. Should it ever gain a capital_10k field, that live
         // answer wins over the remembered one.
