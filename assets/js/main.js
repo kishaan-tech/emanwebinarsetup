@@ -1952,6 +1952,11 @@
      ----------------------------------------------------------------------- */
   var THANKYOU_LINKS = [
     { hook: "data-reminder-link", key: "reminderGroupUrl" },
+    /* The confirmation pages' Join Group button. Wired here rather than on
+       data-cfg-href because initThankYouLinks() skips any value that does not
+       start with http, so an unset placeholder leaves the button inert instead
+       of being written into the href. Gets target/rel for free too. */
+    { hook: "data-whatsapp-link", key: "whatsappGroupUrl" },
     { hook: "data-how-video",     key: "howToAttendVideoUrl" },
     { hook: "data-why-video",     key: "whyAttendVideoUrl" }
   ];

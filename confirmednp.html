@@ -156,12 +156,12 @@
     <section aria-labelledby="next-steps-title">
       <div class="container">
         <div class="section-head reveal">
-          <h2 id="next-steps-title">Your Next Steps</h2>
+          <h2 id="next-steps-title">BEFORE YOU GO ANY FURTHER</h2>
         </div>
 
         <div class="card reveal">
           <h3 class="prep-title" style="text-align:left; margin-bottom:var(--sp-1)">
-            #1: Tell Eman Where You&rsquo;re At
+            Tell Eman Where You&rsquo;re At
           </h3>
           <p class="ink-soft" style="margin-bottom:var(--sp-3)">
             1 minute. It shapes what gets covered live this week.
@@ -185,7 +185,7 @@
     <section aria-labelledby="steps-title">
       <div class="container">
         <!-- PLACEHOLDER: NEEDS YOUR COPY — heading for the steps -->
-        <h2 id="steps-title" class="prep-title reveal">Two things to do right now</h2>
+        <h2 id="steps-title" class="prep-title reveal">Your Next Steps</h2>
 
         <!-- PLACEHOLDER START: NEEDS YOUR COPY — the two steps.
 
@@ -199,20 +199,44 @@
             <li class="prep-step card reveal">
               <span class="prep-icon" aria-hidden="true">1</span>
               <div class="prep-copy">
-                <h3>Add the event to your calendar</h3>
-                <p>So it is booked like a meeting rather than something you catch if the day
-                allows.</p>
+                <h3>Join our WhatsApp group below</h3>
+                <p>Click the button below to join our exclusive WhatsApp group to get access to
+                exclusive updates and resources. If you don't have it, make sure to download it.</p>
                 <div class="cal-buttons">
-                  <a class="btn btn--fx" data-gcal href="#" rel="noopener"><span class="btn-label">Add to Google Calendar</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
-                  <a class="btn btn--ghost" data-ics href="#">Add to Apple Calendar</a>
+                  <!-- data-whatsapp-link, NOT data-cfg-href: initThankYouLinks()
+                       skips any value that is not an http URL, so while
+                       whatsappGroupUrl holds its placeholder this button stays
+                       inert rather than pointing at the placeholder string. It
+                       also sets target/rel once a real link lands. -->
+                  <a class="btn btn--fx" data-whatsapp-link href="#"><span class="btn-label">Join Group</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
                 </div>
+                <p class="ink-soft">Click the button above to join. Don't have WhatsApp?
+                <a href="https://www.whatsapp.com/download" target="_blank" rel="noopener noreferrer">Download it</a>.
+                It will be essential to ensure you're prepared for this Masterclass.</p>
               </div>
             </li>
 
             <li class="prep-step card reveal">
               <span class="prep-icon" aria-hidden="true">2</span>
               <div class="prep-copy">
-                <h3>Check your email to confirm your invite</h3>
+                <h3>Add event to your calendar</h3>
+                <p>Add the event to your calendar to ensure you can show up on time before the
+                seats are filled and avoid missing out.</p>
+                <div class="cal-buttons">
+                  <!-- Google only now. The Apple/.ics anchor was removed; initCalendar()
+                       guards on neither hook being present, so the Google link keeps
+                       working and the .ics builder simply finds nothing to bind. -->
+                  <a class="btn btn--fx" data-gcal href="#" rel="noopener"><span class="btn-label">Add to Google Calendar</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></a>
+                </div>
+                <p class="ink-soft">Click the button above to add the event to your Google
+                Calendar.</p>
+              </div>
+            </li>
+
+            <li class="prep-step card reveal">
+              <span class="prep-icon" aria-hidden="true">3</span>
+              <div class="prep-copy">
+                <h3>IMPORTANT: Check Your Inbox</h3>
                 <p>Look out for the email titled "[Action Needed] Confirm your seat &amp; claim
                 your ticket for the masterclass" and open it to claim your ticket. If it is not in
                 your inbox, check promotions and spam.</p>
@@ -254,6 +278,8 @@
                     <span class="mail-app__name">Apple Mail</span>
                   </a>
                 </div>
+                <p class="ink-soft">Click one of the buttons above to open your inbox (you must
+                check it to confirm your seat and receive your ticket).</p>
               </div>
             </li>
 
@@ -288,7 +314,9 @@
       <div class="container">
         <div class="section-head reveal">
           <!-- PLACEHOLDER: NEEDS YOUR COPY -->
-          <h2 id="breakout-title">A few of your questions and concerns answered</h2>
+          <h2 id="breakout-title">A Few of Your Questions and Concerns Answered</h2>
+          <p class="ink-soft">Make sure to thoroughly take a look through all the videos below in
+          order to get the clarity you&rsquo;re looking for before the event</p>
         </div>
 
         <!-- 8 breakout videos, one per row so each plays large. These use

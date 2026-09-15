@@ -160,6 +160,13 @@ window.FUNNEL_CONFIG = {
      book-call.html mounts this same URL as an inline iClosed widget. */
   bookCallUrl: "https://app.iclosed.io/e/eman/brand-operator-live-training-application-call",
 
+  /* The exclusive WhatsApp group, step 1 on the three confirmation pages.
+     Wired through THANKYOU_LINKS in main.js, not data-cfg-href, because that
+     helper only checks truthiness and would write this placeholder string
+     straight into the href. While it is unset the Join Group button stays
+     inert rather than shipping a broken link. */
+  whatsappGroupUrl: "[PLACEHOLDER: paste the WhatsApp group invite link]",
+
   /* Footer legal links. Replace "#" with your real policy pages when ready. */
   privacyUrl: "#",
   termsUrl:   "#",
