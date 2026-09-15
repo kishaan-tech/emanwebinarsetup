@@ -738,6 +738,31 @@
              separately from a "which webinar" tag. -->
         <input type="hidden" name="webinar_optin_tag" data-cfg-value="webinarOptinTag" />
 
+        <!-- Qualifying question. Two radios styled as a segmented control: one
+             tap, both options visible, no native picker. A checkbox was avoided
+             because unchecked cannot be told apart from unanswered, and a select
+             costs an extra tap on mobile. REQUIRED as of 2026-08-09.
+
+             Asked here too, even though data-confirm-page above means the answer
+             does NOT choose a destination on this page: organic has one
+             confirmation page and no Pixel to optimise. It is collected so the
+             dashboard holds the same qualifying field for organic and paid
+             leads. -->
+        <fieldset class="field choice-field" aria-describedby="reg-capital-error">
+          <legend>To help us tailor this training better to your situation, do you have at least $10,000 USD in accessible capital set aside to deploy into launching your first product?</legend>
+          <div class="choice-row">
+            <label class="choice">
+              <input type="radio" name="capital_10k" value="yes" required />
+              <span>Yes</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="capital_10k" value="no" required />
+              <span>No</span>
+            </label>
+          </div>
+          <span class="error-msg" id="reg-capital-error" role="alert">Please choose Yes or No.</span>
+        </fieldset>
+
         <!-- Bot trap. Positioned off-screen rather than display:none, because
              bots skip hidden inputs but happily fill visible-to-the-DOM ones.
              A real visitor can never reach it (tabindex -1, aria-hidden), so any

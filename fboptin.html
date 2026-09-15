@@ -1,12 +1,15 @@
 <!DOCTYPE html>
-<!-- data-confirm-page sends every submission to confirmednp.html. The
-     qualifying question that used to split confirmedp/confirmednp was removed on
-     2026-09-13, and without it confirmationPageFor() would land everyone here
-     anyway via its empty-answer fallthrough; stating it explicitly means the
-     routing does not silently change if that question ever comes back.
-     NOTE confirmednp fires the base Pixel and PageView ONLY, no Lead /
-     SubmitApplication / CompleteRegistration. See the commit message. -->
-<html lang="en" data-confirm-page="confirmednp.html">
+<!-- NO data-confirm-page here, on purpose. Without the override,
+     confirmationPageFor() in main.js runs the CONFIRMATION SPLIT: the capital
+     question sends "yes" to confirmedp.html, which fires Lead /
+     SubmitApplication / CompleteRegistration, and everything else — "no" and
+     unanswered alike — to confirmednp.html, which carries the base Pixel only.
+
+     It was pinned to confirmednp between 2026-09-13 and 2026-09-15 while the
+     question was out of the form. Putting an override back would defeat the
+     split again, so do not add one unless every registrant really should land
+     on the same page. -->
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -763,6 +766,31 @@
              Kept as its own field so the CRM can carry a "what they did" tag
              separately from a "which webinar" tag. -->
         <input type="hidden" name="webinar_optin_tag" data-cfg-value="webinarOptinTag" />
+
+        <!-- Qualifying question. Two radios styled as a segmented control: one
+             tap, both options visible, no native picker. A checkbox was avoided
+             because unchecked cannot be told apart from unanswered, and a select
+             costs an extra tap on mobile. REQUIRED as of 2026-08-09: an answer
+             is now mandatory, so "" reaches the dashboard only if someone posts
+             to the relay directly, never from this form.
+
+             Removed on 2026-09-13 and restored on 2026-09-15, because it is what
+             decides between confirmedp and confirmednp. See CONFIRMATION SPLIT
+             in main.js. -->
+        <fieldset class="field choice-field" aria-describedby="reg-capital-error">
+          <legend>To help us tailor this training better to your situation, do you have at least $10,000 USD in accessible capital set aside to deploy into launching your first product?</legend>
+          <div class="choice-row">
+            <label class="choice">
+              <input type="radio" name="capital_10k" value="yes" required />
+              <span>Yes</span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="capital_10k" value="no" required />
+              <span>No</span>
+            </label>
+          </div>
+          <span class="error-msg" id="reg-capital-error" role="alert">Please choose Yes or No.</span>
+        </fieldset>
 
         <!-- Bot trap. Positioned off-screen rather than display:none, because
              bots skip hidden inputs but happily fill visible-to-the-DOM ones.

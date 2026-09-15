@@ -22,20 +22,44 @@
   /></noscript>
   <!-- End Meta Pixel Code -->
 
-  <!-- Lead / SubmitApplication / CompleteRegistration USED TO FIRE HERE and were
-       removed on 2026-09-14: every page now carries the base Pixel and PageView
-       only. Two things made them pointless first. The qualifying question that
-       chose between this page and confirmednp was removed, so every submission
-       routes to confirmednp and nothing reaches this page from the funnel at
-       all; and the Lead is raised server-side now, by the Zap behind
-       brand-operator-survey.html, which also lets it share meta_lead_event_id
-       with the Pixel so Meta deduplicates rather than double-counting.
+  <!-- Meta standard events. THIS PAGE ONLY (confirmedp = the pixelled TYP).
+       confirmednp deliberately has the base pixel but none of these.
 
-       This page is therefore identical to confirmednp.html in tracking terms
-       and is currently unreachable. It is kept rather than deleted because
-       main.js still names it in CONFIRM_PAGE_PIXELLED, so restoring the split
-       is a one-line change. If the events come back, they belong here and
-       nowhere else. -->
+       Each reads its event ID from localStorage, where assets/js/main.js mirrors
+       it synchronously on every page load. The IDs are per-visit, so passing the
+       same one to the browser Pixel and to a server-side CAPI call lets Meta
+       deduplicate the pair instead of counting the conversion twice.
+
+       Removed on 2026-09-14 while every registrant was routed to confirmednp,
+       restored on 2026-09-15 with the qualifying question and the split.
+
+       NOTE the survey behind brand-operator-survey.html also raises a Lead, via
+       its Zap, and passes the SAME meta_lead_event_id as event_id. That is what
+       keeps the two from double-counting, so the Zap must map it. -->
+
+  <!-- Lead -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var eid = localStorage.getItem('meta_lead_event_id');
+    if (eid) fbq('track', 'Lead', {}, {eventID: eid});
+  });
+  </script>
+
+  <!-- Submit Application -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var eid = localStorage.getItem('meta_submit_event_id');
+    if (eid) fbq('track', 'SubmitApplication', {}, {eventID: eid});
+  });
+  </script>
+
+  <!-- Complete Registration -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var eid = localStorage.getItem('meta_complete_event_id');
+    if (eid) fbq('track', 'CompleteRegistration', {}, {eventID: eid});
+  });
+  </script>
 
   <title>Your spot is confirmed &middot; The Brand Operator</title>
   <meta name="robots" content="noindex" />
