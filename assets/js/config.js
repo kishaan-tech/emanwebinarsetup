@@ -165,7 +165,7 @@ window.FUNNEL_CONFIG = {
      helper only checks truthiness and would write this placeholder string
      straight into the href. While it is unset the Join Group button stays
      inert rather than shipping a broken link. */
-  whatsappGroupUrl: "[PLACEHOLDER: paste the WhatsApp group invite link]",
+  whatsappGroupUrl: "https://chat.whatsapp.com/FXOYbJU76913XoQAahIu31",
 
   /* Footer legal links. Replace "#" with your real policy pages when ready. */
   privacyUrl: "#",
