@@ -137,10 +137,6 @@
     }
     #survey { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
-    .masthead { margin-bottom: var(--sp-4); }
-    .masthead h1 { margin: 0 0 var(--sp-1); font-size: clamp(20px, 4.4vw, 26px); line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
-    .masthead p  { margin: 0; color: var(--ink-soft); font-size: 15px; }
-
     /* ---------------------------------------------------------------------
        STEPS. Only one is in the document flow at a time. `hidden` rather than
        a class so assistive tech skips the inactive ones outright.
@@ -304,21 +300,16 @@
        MOBILE FIT
 
        Target: question, every option and the button all on one screen at
-       375x667, so nobody scrolls to answer. The savings come from the masthead
-       (which only earns its space on the first screen), a tighter rhythm, and
-       slightly denser cards. Tap targets stay at 48px and inputs stay at 16px,
+       375x667, so nobody scrolls to answer. The savings come from a tighter
+       rhythm and slightly denser cards; the page has no masthead to trim, so
+       the question is the first thing on the screen after the progress bar.
+       Tap targets stay at 48px and inputs stay at 16px,
        both of which are floors: below 48px the cards get hard to hit, and below
        16px iOS zooms the page on focus.
        --------------------------------------------------------------------- */
     @media (max-width: 560px) {
       .progress { padding: 12px var(--sp-2) 10px; }
       .wrap { padding: var(--sp-2) var(--sp-2) var(--sp-2); }
-      .masthead { margin-bottom: var(--sp-3); }
-      .masthead h1 { font-size: 19px; }
-      .masthead p { font-size: 13px; }
-      /* Past the first screen the question carries the context on its own. */
-      body.is-advanced .masthead { display: none; }
-
       .step__q { font-size: 18px; }
       .step__q + .options, .step__q + .fields,
       legend + .options { margin-top: var(--sp-2); }
@@ -333,10 +324,9 @@
       .btn { padding: 13px 20px; min-height: 48px; }
     }
 
-    /* Very short screens (landscape phones, 3rd-gen SE): drop the masthead
-       outright and tighten again, rather than let the button slip below. */
+    /* Very short screens (landscape phones, 3rd-gen SE): tighten again rather
+       than let the button slip below. */
     @media (max-height: 640px) {
-      .masthead { display: none; }
       .progress { padding: 10px var(--sp-2) 8px; }
       .options { gap: 7px; }
       .option__face { padding: 10px 13px; min-height: 48px; }
@@ -354,11 +344,6 @@
   </div>
 
   <main class="wrap">
-    <div class="masthead">
-      <h1>The Brand Operator &mdash; Tell Us About You</h1>
-      <p>Answer 5 quick questions so we know what to focus on for you.</p>
-    </div>
-
     <!-- novalidate: the JS below is the ONLY gate, so the browser never puts up
          a competing bubble. Same convention as initForm() in assets/js/main.js. -->
     <form id="survey" novalidate>
@@ -403,13 +388,16 @@
       <!-- ============================ STEP 3 ============================ -->
       <section class="step" id="step-3" data-step="3" hidden>
         <fieldset>
-          <legend class="step__q" id="q3" tabindex="-1">What&rsquo;s the biggest thing standing in your way right now?</legend>
-          <div class="options" data-group="pain_point">
-            <label class="option"><input type="radio" name="pain_point" value="I don't know what kind of brand to build or what to sell" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I don&rsquo;t know what kind of brand to build or what to sell</span></span></label>
-            <label class="option"><input type="radio" name="pain_point" value="I've invested in this before and didn't see results" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>I&rsquo;ve invested in this before and didn&rsquo;t see results</span></span></label>
-            <label class="option"><input type="radio" name="pain_point" value="Nothing major - I just need a clear path to follow" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>Nothing major &mdash; I just need a clear path to follow</span></span></label>
+          <legend class="step__q" id="q3" tabindex="-1">How much have you invested in the past into starting businesses and/or education?</legend>
+          <p class="step__help">Business opportunities, coaching, mentorships, and anything similar.</p>
+          <div class="options" data-group="past_investment">
+            <label class="option"><input type="radio" name="past_investment" value="Nothing yet, this would be my first real investment in myself" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>Nothing yet, this would be my first real investment in myself</span></span></label>
+            <label class="option"><input type="radio" name="past_investment" value="Under $5,000" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>Under $5,000</span></span></label>
+            <label class="option"><input type="radio" name="past_investment" value="$5,000 to $10,000" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>$5,000 to $10,000</span></span></label>
+            <label class="option"><input type="radio" name="past_investment" value="$10,000 to $30,000" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>$10,000 to $30,000</span></span></label>
+            <label class="option"><input type="radio" name="past_investment" value="$30,000+" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>$30,000+</span></span></label>
           </div>
-          <span class="error choice-error" id="e-pain_point" role="alert">Please choose the one that fits best.</span>
+          <span class="error choice-error" id="e-past_investment" role="alert">Please choose the one that fits best.</span>
         </fieldset>
       </section>
 
@@ -431,7 +419,7 @@
       <section class="step" id="step-5" data-step="5" hidden>
         <fieldset>
           <legend class="step__q" id="q5" tabindex="-1">What could you comfortably put toward building your brand?</legend>
-          <p class="step__help">Think total &mdash; product samples, inventory, launch ads, and any education.</p>
+          <p class="step__help">Think total &mdash; product samples, inventory, ads, and any education.</p>
           <div class="options" data-group="budget">
             <label class="option"><input type="radio" name="budget" value="Under $5,000" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>Under $5,000</span></span></label>
             <label class="option"><input type="radio" name="budget" value="$5,000 to $10,000" /><span class="option__face"><span class="option__dot" aria-hidden="true"></span><span>$5,000 to $10,000</span></span></label>
@@ -669,11 +657,6 @@
       nextBtn.textContent = last ? "Submit" : "Next →";
       backBtn.hidden = at === 0;
 
-      /* Mobile reclaims the masthead's height past the first screen, where the
-         question already carries the context. Kept here so visibility, the bar
-         and the chrome can never disagree about which step is showing. */
-      document.body.classList.toggle("is-advanced", at > 0);
-
       /* Only draws the hairline above the action bar when the step actually
          scrolls, so a step that fits shows no divider at all. Measured after
          paint, since the step was display:none a moment ago and would report a
@@ -713,7 +696,7 @@
         last_name:  get("last_name"),
         email:      get("email"),
         experience: get("experience"),
-        pain_point: get("pain_point"),
+        past_investment: get("past_investment"),
         goal:       get("goal"),
         budget:     get("budget"),
         open_answer: get("open_answer")
@@ -738,7 +721,7 @@
           first_name_sha256: h[1],
           last_name_sha256:  h[2],
           experience:  base.experience,
-          pain_point:  base.pain_point,
+          past_investment: base.past_investment,
           goal:        base.goal,
           budget:      base.budget,
           open_answer: base.open_answer,
