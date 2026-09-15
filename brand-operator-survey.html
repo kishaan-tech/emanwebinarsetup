@@ -527,9 +527,11 @@
     /* ----------------------------------------------------------------------
        STEP MODEL
 
-       `order` is the list of steps actually in play. Step 1 is spliced out
-       entirely when the URL prefilled it, so the progress bar reads "1 of 5"
-       rather than starting at "2 of 6" and looking like something broke.
+       `order` is the list of steps in play. Every step is always in it: an
+       earlier version spliced step 1 out when the prefill succeeded, which is
+       no longer done, so this is a plain 1..6 and the progress bar always reads
+       "of 6". Kept as a list rather than a counter because the render path is
+       written against it and a future variant may want to drop a step again.
        ---------------------------------------------------------------------- */
     var steps = $$(".step").map(function (el) { return Number(el.getAttribute("data-step")); });
     var order = steps.slice();
@@ -556,6 +558,9 @@
             the tab's sessionStorage with the page around it, so the four fields
             they just typed are already here. Nothing goes through a URL, so no
             email or phone lands in the DOM.
+
+            Filling the fields is ALL this does. Step 1 still shows either way;
+            see the note further down.
 
          2. URL parameters, which OVERRIDE the stored values because they are an
             explicit instruction from whoever built the link.
@@ -587,14 +592,18 @@
         return input && input.value.trim() !== "";
       }).length;
 
-      /* All FOUR, and both the email and the phone have to actually validate.
-         Skipping past a required field that is empty or malformed would be
-         worse than showing the step. */
-      if (filled === 4 && EMAIL_RE.test($("#email").value.trim())
-          && NANP_RE.test(phoneDigits($("#phone").value))) {
-        order = order.filter(function (n) { return n !== 1; });
-        prefilled = true;
-      }
+      /* STEP 1 IS NEVER SKIPPED, even when all four fields arrive filled and
+         valid. It used to be, and that was the wrong call: the handoff depends
+         on sessionStorage surviving the trip from the opt-in page, and when it
+         does not — a new tab, private mode, storage cleared — skipping would
+         either strand the visitor on a question they never saw or, worse, hide
+         a prefill that filled the wrong thing. Showing the step costs one tap
+         on a screen that is already filled in, and buys the visitor the chance
+         to see and correct what we guessed. `prefilled` now records that the
+         fields arrived populated, not that anything was skipped. */
+      prefilled = filled === 4
+        && EMAIL_RE.test($("#email").value.trim())
+        && NANP_RE.test(phoneNational($("#phone").value));
       prefillSource = fromUrl ? (fromStore ? "url+session" : "url")
                     : (fromStore ? "session" : "none");
     })();
