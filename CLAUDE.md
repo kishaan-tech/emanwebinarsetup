@@ -23,13 +23,14 @@ do not add redirects for them. Two attributes on `<html>` drive the difference �
 (overrides the yes/no split, so organic always lands on `confirmedig.html`). The organic pages
 are **copies**, not includes: a copy or asset change has to be made in both.
 `fboptin3.html`/`fboptin5.html`/`fboptin6.html`/`fboptinaa.html`/`fboptinab.html`/
-There are now **24 copies of the paid opt-in page**, so a shared copy edit has to land in all
+There are now **29 copies of the paid opt-in page**, so a shared copy edit has to land in all
 of them: `fboptin.html`, `fboptin3.html`, `fboptin5.html`, `fboptin6.html`, `fboptinaa.html`,
 `fboptinab.html`, `fboptinba.html`, `fboptinca.html`, `fboptinda.html`, `igoptin.html`, and
-`fboptin-b3v1.html` … `fboptin-b3v14.html`.
+`fboptin-b3v1.html` … `fboptin-b3v17.html`, `fboptin-b3img1.html`,
+`fboptin-b3img2.html`.
 
 **Do not hand-edit the clones.** Edit `fboptin.html`, then run
-`python3 tools/sync-clones.py`, which copies its body into all 22 byte-identical clones while
+`python3 tools/sync-clones.py`, which copies its body into all 27 byte-identical clones while
 leaving each file's own header comment alone. `--check` reports drift without writing and exits
 non-zero, so it works as a pre-push check.
 

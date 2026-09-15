@@ -2,10 +2,10 @@
 """Regenerate every tracking clone of fboptin.html.
 
 NOT a build step: the site still ships as authored and needs no tooling to run.
-This exists because 22 pages now carry a byte-identical copy of fboptin.html --
-the 14 /fboptin-b3v* clones, the 5 lettered ones and fboptin3/5/6, whose own
-hero copy the universal headline erased -- and hand-editing 22 files is how
-they silently drift apart.
+This exists because 27 pages now carry a byte-identical copy of fboptin.html --
+17 /fboptin-b3v*, 2 /fboptin-b3img*, the 5 lettered ones and fboptin3/5/6,
+whose own hero copy the universal headline erased -- and hand-editing 27 files
+is how they silently drift apart.
 
 Each clone keeps its own header comment and takes its body from fboptin.html.
 
@@ -18,8 +18,9 @@ BASE = "fboptin.html"
 # Every paid opt-in page whose body is identical to fboptin.html. igoptin is
 # deliberately absent: it is the organic page, with no Pixel and 14 attribution
 # fields instead of 20, so it has to be edited by hand.
-CLONES = ["fboptin-b3v%d.html" % i for i in range(1, 15)] + \
-         ["fboptinaa.html", "fboptinab.html", "fboptinba.html",
+CLONES = ["fboptin-b3v%d.html" % i for i in range(1, 18)] + \
+         ["fboptin-b3img1.html", "fboptin-b3img2.html",
+          "fboptinaa.html", "fboptinab.html", "fboptinba.html",
           "fboptinca.html", "fboptinda.html",
           "fboptin3.html", "fboptin5.html", "fboptin6.html"]
 HDR = re.compile(r'^<!DOCTYPE html>\n(<!--.*?-->\n)?', re.S)
