@@ -40,6 +40,10 @@
        firing a browser Lead here as well would double-count it. -->
   <script>
   if (window.self === window.top) {
+  /* Marks the page as being viewed on its own rather than inside the
+     confirmation-page iframe. Set here, in the head, so the standalone heading
+     is present at first paint instead of appearing a frame later. */
+  document.documentElement.className += " is-standalone";
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -125,6 +129,29 @@
       font-size: 12px; font-weight: 600;
       letter-spacing: 0.08em; text-transform: uppercase;
       color: var(--ink-faint);
+    }
+
+    /* Hidden by default: the common case is the iframe, where the parent page
+       supplies the heading. Only html.is-standalone reveals it. */
+    .masthead { display: none; margin-bottom: var(--sp-3); }
+    html.is-standalone .masthead { display: block; }
+    .masthead h1 {
+      margin: 0 0 var(--sp-1);
+      font-size: clamp(21px, 4.4vw, 27px); line-height: 1.22;
+      font-weight: 700; letter-spacing: -0.01em;
+    }
+    .masthead p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+    @media (max-width: 560px) {
+      /* Costs about 60px of the one-screen budget, so it runs tight here.
+         Still fits 375x667 on the longest step; the sticky action bar
+         guarantees the button either way. */
+      .masthead { margin-bottom: var(--sp-2); }
+      .masthead h1 { font-size: 20px; }
+      .masthead p { font-size: 13px; }
+    }
+    @media (max-height: 640px) {
+      /* Short screens need the height more than they need the heading. */
+      html.is-standalone .masthead { display: none; }
     }
 
     .wrap {
@@ -346,6 +373,16 @@
   </div>
 
   <main class="wrap">
+    <!-- Shown ONLY when this page is the top document, i.e. someone opened
+         /brand-operator-survey directly from a link. Inside the iframe on the
+         confirmation pages it stays hidden, because the page around it already
+         carries "Tell Eman Where You're At" and repeating it would read as a
+         duplicated heading. html.is-standalone is set in the head script. -->
+    <div class="masthead">
+      <h1>Tell Eman Where You&rsquo;re At</h1>
+      <p>1 minute. It shapes what gets covered live this week.</p>
+    </div>
+
     <!-- novalidate: the JS below is the ONLY gate, so the browser never puts up
          a competing bubble. Same convention as initForm() in assets/js/main.js. -->
     <form id="survey" novalidate>
