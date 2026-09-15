@@ -118,12 +118,17 @@ a { color: var(--accent-strong); text-underline-offset: 2px; }
   font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
   font-style: italic;
   /* Instrument Serif is a SINGLE-WEIGHT family — Google returns 400 even when
-     500/600/700 are requested — so this is synthesised by the browser rather
-     than a real bold cut. 600 rather than 700 because faux bold thickens the
-     thin strokes of a serif italic and 700 starts to smear them. At 400 the
-     phrase read lighter than the 700 headline around it, which is what made it
-     look thin. */
-  font-weight: 600;
+     500/600/700 are requested — so weight here is synthesised by the browser,
+     never a real bold cut. At 400 the phrase read lighter than the 700 headline
+     around it, which is what made it look thin.
+
+     700 plus a hairline stroke rather than weight alone: synthesis thickens a
+     serif italic unevenly, smearing the thin strokes while the thick ones barely
+     move, and the stroke fills that back in uniformly. currentColor keeps it on
+     --accent-strong from .hl, so it thickens rather than outlines. Dial the
+     stroke down to 0.2px, or drop it and go back to 600, if it looks heavy. */
+  font-weight: 700;
+  -webkit-text-stroke: 0.35px currentColor;
   /* Instrument Serif sits on a smaller x-height than Instrument Sans at the
      same px, so this brings it back level with the words either side. */
   font-size: 1.08em;
