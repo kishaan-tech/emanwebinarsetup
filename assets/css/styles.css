@@ -117,7 +117,13 @@ a { color: var(--accent-strong); text-underline-offset: 2px; }
 .hl em {
   font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
   font-style: italic;
-  font-weight: 400;
+  /* Instrument Serif is a SINGLE-WEIGHT family — Google returns 400 even when
+     500/600/700 are requested — so this is synthesised by the browser rather
+     than a real bold cut. 600 rather than 700 because faux bold thickens the
+     thin strokes of a serif italic and 700 starts to smear them. At 400 the
+     phrase read lighter than the 700 headline around it, which is what made it
+     look thin. */
+  font-weight: 600;
   /* Instrument Serif sits on a smaller x-height than Instrument Sans at the
      same px, so this brings it back level with the words either side. */
   font-size: 1.08em;

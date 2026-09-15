@@ -189,6 +189,8 @@
     }
     .field.has-error input, .field.has-error textarea { border-color: #FF4D4D; }
 
+    .hint { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-faint); }
+
     .error {
       display: none;
       margin-top: 6px; font-size: 13px; font-weight: 500; color: #FF8080;
@@ -367,6 +369,15 @@
             <input id="email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="e-email" />
             <span class="error" id="e-email" role="alert">Please enter a valid email address.</span>
           </div>
+          <div class="field" id="f-phone">
+            <label for="phone">Phone number</label>
+            <!-- US only, 10 digits. maxlength counts characters not digits, so
+                 it is a convenience; validate() holds the real NANP rule. -->
+            <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
+                   maxlength="14" placeholder="(212) 555-0123" aria-describedby="h-phone e-phone" />
+            <span class="hint" id="h-phone">US numbers only. For reminders about the training.</span>
+            <span class="error" id="e-phone" role="alert">Please enter a valid 10-digit US phone number.</span>
+          </div>
         </div>
       </section>
 
@@ -464,7 +475,11 @@
   // Your Zapier "Catch Hook" URL. The Zap is what forwards the Lead to Meta's
   // Conversions API (Facebook Conversions -> Send Lead Event), which is why no
   // pixel id and no access token appear anywhere in this file.
-  const ZAPIER_WEBHOOK_URL = "https://hooks.zapier.com/hooks/catch/2607728/4dt7cno/";
+  // The Zapier hook URL is NO LONGER HERE. It lives in Vercel as
+  // ZAPIER_SURVEY_HOOK_URL and the relay forwards to it, because a Catch Hook
+  // posted to straight from this page can never carry client_ip_address - a
+  // browser cannot read its own public IP. It also keeps the hook URL out of a
+  // file anyone can view-source.
 
   // Same-origin funnel relay. Holds the dashboard webhook secret so this public
   // page never embeds it. Posts event=survey; the relay skips registration Zaps.
@@ -491,6 +506,11 @@
     var done    = $("#done");
 
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+    /* The real NANP pattern rather than a length check: neither the area code
+       nor the exchange may start 0 or 1, which rejects 1234567890 and
+       0000000000. Same rule as isUsablePhone() on the opt-in forms. */
+    var NANP_RE = /^[2-9]\d{2}[2-9]\d{6}$/;
+    function phoneDigits(v) { return String(v || "").replace(/\D/g, ""); }
 
     /* ----------------------------------------------------------------------
        STEP MODEL
@@ -515,7 +535,7 @@
     (function prefill() {
       var q;
       try { q = new URLSearchParams(location.search); } catch (err) { return; }
-      var map = { first_name: "#first_name", last_name: "#last_name", email: "#email" };
+      var map = { first_name: "#first_name", last_name: "#last_name", email: "#email", phone: "#phone" };
       var filled = 0;
       Object.keys(map).forEach(function (key) {
         var v = (q.get(key) || "").trim();
@@ -523,7 +543,11 @@
         var input = $(map[key]);
         if (input) { input.value = v; filled += 1; }
       });
-      if (filled === 3 && EMAIL_RE.test($("#email").value.trim())) {
+      /* FOUR now that phone joined the step. A URL carrying only the original
+         three fills them and still shows step 1 for the phone, which beats
+         skipping past a required field left empty. */
+      if (filled === 4 && EMAIL_RE.test($("#email").value.trim())
+          && NANP_RE.test(phoneDigits($("#phone").value))) {
         order = order.filter(function (n) { return n !== 1; });
         prefilled = true;
       }
@@ -612,10 +636,14 @@
         var okF = f.value.trim().length > 0;
         var okL = l.value.trim().length > 0;
         var okE = EMAIL_RE.test(e.value.trim());
-        setError($("#f-first"), !okF); setError($("#f-last"), !okL); setError($("#f-email"), !okE);
+        var ph = $("#phone");
+        var okP = NANP_RE.test(phoneDigits(ph.value));
+        setError($("#f-first"), !okF); setError($("#f-last"), !okL);
+        setError($("#f-email"), !okE); setError($("#f-phone"), !okP);
         if (!okF) { f.focus(); return false; }
         if (!okL) { l.focus(); return false; }
         if (!okE) { e.focus(); return false; }
+        if (!okP) { ph.focus(); return false; }
         return true;
       }
       if (stepNo === 6) {
@@ -695,6 +723,7 @@
         first_name: get("first_name"),
         last_name:  get("last_name"),
         email:      get("email"),
+        phone:      get("phone"),
         experience: get("experience"),
         past_investment: get("past_investment"),
         goal:       get("goal"),
@@ -716,6 +745,10 @@
           first_name: base.first_name,
           last_name:  base.last_name,
           email:      base.email,
+          // E.164, built from digits only. validate() has already confirmed the
+          // NANP pattern by this point, so a half-typed number is never stamped.
+          phone:      "+1" + phoneDigits(base.phone),
+          phone_country_iso: "US",
           // Meta's customer-information parameters, pre-normalised and hashed.
           email_sha256:      h[0],
           first_name_sha256: h[1],
@@ -743,10 +776,10 @@
       });
     }
 
-    function sendTo(url, payload) {
-      if (!url || url === "ZAPIER_WEBHOOK_URL") {
-        console.warn("[survey] ZAPIER_WEBHOOK_URL is still the placeholder - nothing was sent.");
-        return Promise.reject(new Error("placeholder"));
+    function sendTo(url, payload, label) {
+      if (!url) {
+        console.warn("[survey] " + (label || "destination") + " is empty - nothing was sent.");
+        return Promise.reject(new Error("no destination"));
       }
       return fetch(url, {
         method: "POST",
@@ -776,10 +809,11 @@
       buildPayload().then(function (payload) {
         // One destination today. The array is the seam for adding another
         // without restructuring anything around it.
-        var sends = [
-          sendTo(ZAPIER_WEBHOOK_URL, payload),
-          sendTo(OPSHUB_RELAY_URL, payload)
-        ];
+        /* One destination, and one only. The relay fans out from there to the
+           dashboard AND to ZAPIER_SURVEY_HOOK_URL, stamping client_ip_address
+           on the way. Posting to Zapier from here as well would deliver a
+           second, IP-less copy of the same submission. */
+        var sends = [sendTo(OPSHUB_RELAY_URL, payload, "OPSHUB_RELAY_URL")];
         var settled = Promise.allSettled(sends);
         var timeout = new Promise(function (res) { setTimeout(res, SEND_TIMEOUT_MS); });
         return Promise.race([settled, timeout]);
@@ -807,7 +841,7 @@
         markChoice(groupEl.getAttribute("data-group"), false);
       });
     });
-    $$("#first_name, #last_name, #email, #open_answer").forEach(function (input) {
+    $$("#first_name, #last_name, #email, #phone, #open_answer").forEach(function (input) {
       input.addEventListener("input", function () {
         var field = input.closest(".field");
         if (field) field.classList.remove("has-error");

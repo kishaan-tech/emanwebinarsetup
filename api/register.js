@@ -30,6 +30,7 @@
      ZAPIER_HOOK_URL             https://a,https://b   optional, one or more
                                  REGISTRATIONS ONLY: skipped for replay opt-ins
      ZAPIER_REPLAY_HOOK_URL      https://a,https://b   optional, replay opt-ins only
+     ZAPIER_SURVEY_HOOK_URL      https://a,https://b   optional, survey submissions only
      ALLOWED_ORIGINS             https://a,https://b   only for a cross-origin relay
    ============================================================================ */
 "use strict";
@@ -258,14 +259,18 @@ module.exports = async function handler(req, res) {
      once there is more than one so a single failing hook is still identifiable
      in the response and the ops log.
 
-     Confirmation-page surveys keep their own Zapier Catch Hook in the page
-     (Meta CAPI). They must not hit registration Zaps. */
+     Surveys have their OWN hook (ZAPIER_SURVEY_HOOK_URL) rather than sending
+     nothing: routing them through here instead of straight from the page is
+     what gets client_ip_address onto the row the Zap receives. A browser cannot
+     read its own IP, so a Catch Hook posted to directly from the page can never
+     have one. They still never touch the registration Zaps. */
   const zapierUrls = isReplayOptin
     ? envList("ZAPIER_REPLAY_HOOK_URL")
     : isSurvey
-      ? []
+      ? envList("ZAPIER_SURVEY_HOOK_URL")
       : envList("ZAPIER_HOOK_URL");
-  const zapierLabel = isReplayOptin ? "zapierReplay" : "zapier";
+  const zapierLabel = isReplayOptin ? "zapierReplay"
+    : isSurvey ? "zapierSurvey" : "zapier";
   zapierUrls.forEach(function (url, i) {
     dests.push({
       name: zapierUrls.length > 1 ? zapierLabel + (i + 1) : zapierLabel,
